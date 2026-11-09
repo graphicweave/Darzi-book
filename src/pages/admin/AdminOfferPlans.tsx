@@ -72,7 +72,8 @@ export default function AdminOfferPlans() {
 
   async function load() {
     try {
-      const data = await adminApi('/api/admin/offer-plans');
+      const res = await adminApi('/api/admin/offer-plans');
+      const data = res?.data ?? res;
       setItems(Array.isArray(data) ? data : []);
     } catch {
       setError('Failed to load offer plans');

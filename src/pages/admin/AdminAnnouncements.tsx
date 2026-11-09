@@ -52,7 +52,8 @@ export default function AdminAnnouncements() {
 
   async function load() {
     try {
-      const data = await adminApi('/api/admin/announcements');
+      const res = await adminApi('/api/admin/announcements');
+      const data = res?.data ?? res;
       setItems(Array.isArray(data) ? data : []);
     } catch {
       setError('Failed to load announcements');
