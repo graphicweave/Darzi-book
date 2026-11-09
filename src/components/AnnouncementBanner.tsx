@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { X, Megaphone, AlertTriangle, Sparkles } from 'lucide-react';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3050';
+import { getPublicData } from '../api/publicData';
 
 interface Announcement {
   id: number;
@@ -39,12 +38,9 @@ export default function AnnouncementBanner() {
   const timerRef = useRef<ReturnType<typeof setInterval>>();
 
   useEffect(() => {
-    fetch(`${API_URL}/api/public/announcements`)
-      .then(r => r.ok ? r.json() : null)
-      .then(data => {
-        if (data?.announcements?.length) setAnnouncements(data.announcements);
-      })
-      .catch(() => {});
+    getPublicData().then(data => {
+      if (data?.announcements?.length) setAnnouncements(data.announcements);
+    });
   }, []);
 
   const visible = announcements.filter(a => !dismissed.has(a.id));

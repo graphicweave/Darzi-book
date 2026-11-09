@@ -2,8 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, Sparkles, Tag } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/context';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3050';
+import { getPublicData } from '../api/publicData';
 
 interface OfferPlan {
   id: number;
@@ -53,8 +52,7 @@ export default function OfferModal() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    fetch(`${API_URL}/api/public/announcements`)
-      .then(r => r.ok ? r.json() : null)
+    getPublicData()
       .then(data => {
         if (!data?.offers?.length) return;
         const seen = getSeenOffers();
