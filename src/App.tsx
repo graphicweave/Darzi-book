@@ -38,11 +38,14 @@ import AdminCustomers from './pages/admin/AdminCustomers';
 import AdminOrders from './pages/admin/AdminOrders';
 import AdminSubscriptions from './pages/admin/AdminSubscriptions';
 import AdminMeasurements from './pages/admin/AdminMeasurements';
+import AdminAnnouncements from './pages/admin/AdminAnnouncements';
+import AdminOfferPlans from './pages/admin/AdminOfferPlans';
 import AdminSettings from './pages/admin/AdminSettings';
 import AdminResetPassword from './pages/admin/AdminResetPassword';
 import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
 import NotFound from './pages/NotFound';
+import AnnouncementBanner from './components/AnnouncementBanner';
 
 function AdminGuard() {
   const token = localStorage.getItem('darzibook-admin-token');
@@ -76,6 +79,8 @@ function AppRoutes() {
             <Route path="subscriptions" element={<AdminSubscriptions />} />
             <Route path="measurements" element={<AdminMeasurements />} />
             <Route path="garments" element={<AdminGarments />} />
+            <Route path="announcements" element={<AdminAnnouncements />} />
+            <Route path="offers" element={<AdminOfferPlans />} />
             <Route path="settings" element={<AdminSettings />} />
           </Route>
         </Route>
@@ -94,18 +99,23 @@ function AppRoutes() {
 
   if (!user) {
     return (
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/auth" element={<Auth />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <>
+        <AnnouncementBanner />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/auth" element={<Auth />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </>
     );
   }
 
   if (user.role === 'CUSTOMER') {
     return (
+      <>
+      <AnnouncementBanner />
       <Routes>
         <Route element={<CustomerLayout />}>
           <Route path="/" element={<CustomerDashboard />} />
@@ -118,11 +128,14 @@ function AppRoutes() {
         <Route path="/auth" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </>
     );
   }
 
   if (user.studioRole === 'KARIGAR') {
     return (
+      <>
+      <AnnouncementBanner />
       <Routes>
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
@@ -136,10 +149,13 @@ function AppRoutes() {
         <Route path="/auth" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </>
     );
   }
 
   return (
+    <>
+    <AnnouncementBanner />
     <Routes>
       <Route path="/terms" element={<Terms />} />
       <Route path="/privacy" element={<Privacy />} />
@@ -164,6 +180,7 @@ function AppRoutes() {
       <Route path="/auth" element={<Navigate to="/" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 }
 

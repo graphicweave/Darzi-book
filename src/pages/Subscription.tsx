@@ -1,13 +1,27 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Scissors, Check, Crown, AlertCircle, ArrowLeft, Loader2, LogOut } from 'lucide-react';
+import { Scissors, Check, Crown, AlertCircle, ArrowLeft, Loader2, LogOut, Tag, Clock } from 'lucide-react';
 import { useI18n } from '../i18n/context';
 import { useToast } from '../components/Toast';
 import { useAuth } from '../auth/context';
 import { useSubscriptionStatus } from '../hooks/useSubscription';
 import { apiFetch } from '../api/client';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3050';
+
 type Plan = 'MONTHLY' | 'YEARLY' | 'STUDIO_MONTHLY' | 'STUDIO_YEARLY';
+
+interface OfferPlan {
+  id: number;
+  name: string;
+  description: string;
+  plan: Plan;
+  originalAmount: number;
+  offerAmount: number;
+  currency: string;
+  startsAt: string;
+  expiresAt: string;
+}
 
 export default function Subscription() {
   const { t } = useI18n();
@@ -20,6 +34,8 @@ export default function Subscription() {
   const [processing, setProcessing] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
+  const [offers, setOffers] = useState<OfferPlan[]>([]);
+  const [selectedOffer, setSelectedOffer] = useState<OfferPlan | null>(null);
 
   useEffect(() => {
     if (!document.getElementById('razorpay-script')) {
@@ -29,6 +45,15 @@ export default function Subscription() {
       script.async = true;
       document.body.appendChild(script);
     }
+  }, []);
+
+  useEffect(() => {
+    fetch(`${API_URL}/api/public/announcements`)
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data?.offers?.length) setOffers(data.offers);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -46,7 +71,7 @@ export default function Subscription() {
     try {
       const data = await apiFetch('/api/tailor/subscription/create-order', {
         method: 'POST',
-        body: JSON.stringify({ plan: selectedPlan }),
+        body: JSON.stringify({ plan: selectedOffer?.plan || selectedPlan, ...(selectedOffer && { offerId: selectedOffer.id }) }),
       });
 
       const options = {
@@ -251,6 +276,61 @@ export default function Subscription() {
                 ))}
               </div>
             </div>
+
+            {/* Active Offers */}
+            {offers.length > 0 && (
+              <div className="mb-6">
+                <div className="flex items-center gap-2 mb-3">
+                  <Tag size={16} className="text-purple-600" />
+                  <p className="text-sm font-semibold text-slate-700">Special Offers</p>
+                </div>
+                <div className="space-y-3">
+                  {offers.map(offer => {
+                    const discount = Math.round((1 - offer.offerAmount / offer.originalAmount) * 100);
+                    const isSelected = selectedOffer?.id === offer.id;
+                    const expiresDate = new Date(offer.expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+                    return (
+                      <button
+                        key={offer.id}
+                        onClick={() => {
+                          if (isSelected) {
+                            setSelectedOffer(null);
+                          } else {
+                            setSelectedOffer(offer);
+                            setSelectedPlan(offer.plan);
+                          }
+                        }}
+                        className={`w-full text-left bg-white rounded-2xl p-4 border-2 transition-all ${
+                          isSelected ? 'border-purple-500 shadow-lg shadow-purple-100' : 'border-slate-200'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-sm font-bold text-slate-900">{offer.name}</span>
+                              <span className="bg-red-100 text-red-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                {discount}% OFF
+                              </span>
+                            </div>
+                            {offer.description && (
+                              <p className="text-xs text-slate-500 mt-1">{offer.description}</p>
+                            )}
+                            <div className="flex items-center gap-1.5 mt-2">
+                              <Clock size={12} className="text-slate-400" />
+                              <span className="text-[11px] text-slate-400">Ends {expiresDate}</span>
+                            </div>
+                          </div>
+                          <div className="text-right flex-shrink-0">
+                            <p className="text-xs text-slate-400 line-through">₹{(offer.originalAmount / 100).toLocaleString('en-IN')}</p>
+                            <p className="text-lg font-extrabold text-purple-700">₹{(offer.offerAmount / 100).toLocaleString('en-IN')}</p>
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Error */}
             {error && (
