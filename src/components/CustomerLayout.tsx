@@ -39,7 +39,7 @@ function MobileHeader() {
   const { user } = useAuth();
 
   return (
-    <div className="bg-primary-600 text-white px-4 py-3 flex items-center justify-between">
+    <div className="bg-primary-600 text-white px-4 py-3 flex items-center justify-between" dir="ltr">
       <div className="flex items-center gap-2">
         <div className="w-8 h-8 bg-primary-500 rounded-lg flex items-center justify-center">
           <Scissors size={18} />
@@ -97,7 +97,7 @@ function DesktopHeader() {
   const { user } = useAuth();
 
   return (
-    <header className="bg-primary-600 text-white px-6 py-3 flex items-center justify-between shadow-sm z-50">
+    <header className="bg-primary-600 text-white px-6 py-3 flex items-center justify-between shadow-sm z-50" dir="ltr">
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 bg-primary-500 rounded-lg flex items-center justify-center">
           <Scissors size={20} />

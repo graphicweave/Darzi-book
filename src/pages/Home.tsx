@@ -26,7 +26,7 @@ export default function Home() {
 
         {/* Nav */}
         <nav className="relative z-10">
-          <div className="max-w-5xl mx-auto flex items-center justify-between px-5 h-14">
+          <div className="max-w-5xl mx-auto flex items-center justify-between px-5 h-14" dir="ltr">
             <Link to="/" className="flex items-center gap-2">
               <div className="w-9 h-9 bg-primary-600 rounded-xl flex items-center justify-center">
                 <Scissors size={16} className="text-white" />

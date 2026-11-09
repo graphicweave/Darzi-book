@@ -11,7 +11,7 @@ export default function KarigarLayout() {
   return (
     <div className="min-h-dvh flex flex-col bg-white md:bg-slate-50">
       {/* Header */}
-      <div className="bg-violet-600 text-white px-4 py-3 flex items-center justify-between">
+      <div className="bg-violet-600 text-white px-4 py-3 flex items-center justify-between" dir="ltr">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 bg-violet-500 rounded-lg flex items-center justify-center">
             <Scissors size={18} />
