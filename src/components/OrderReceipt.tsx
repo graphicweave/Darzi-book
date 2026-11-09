@@ -1,0 +1,231 @@
+import { useRef, useState } from 'react';
+import { X, Download, Share2, Scissors, Loader2 } from 'lucide-react';
+import { toPng } from 'html-to-image';
+import { useI18n } from '../i18n/context';
+import { useAuth } from '../auth/context';
+
+const isNativeApp = navigator.userAgent.includes('DarziBook');
+const canShare = isNativeApp || !!navigator.share;
+
+async function nativeSaveAndShare(base64: string, fileName: string, title?: string) {
+  const { Filesystem, Directory } = await import('@capacitor/filesystem');
+  const { Share } = await import('@capacitor/share');
+  const saved = await Filesystem.writeFile({
+    path: fileName,
+    data: base64,
+    directory: Directory.Cache,
+  });
+  await Share.share({ title: title || fileName, url: saved.uri, dialogTitle: title || fileName });
+}
+
+interface ReceiptProps {
+  order: {
+    id: number;
+    garmentType: string;
+    garmentName: string;
+    dueDate: string;
+    totalAmount: number;
+    paidAmount: number;
+    createdAt: Date | string;
+    status: string;
+  };
+  customer: { name: string; phone: string };
+  tailor?: { name: string; shopName?: string | null } | null;
+  familyMember?: { name: string } | null;
+  onClose: () => void;
+}
+
+function formatDate(d: string | Date) {
+  return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+export default function OrderReceipt({ order, customer, tailor, familyMember, onClose }: ReceiptProps) {
+  const { t } = useI18n();
+  const { user } = useAuth();
+  const shopName = tailor?.shopName || user?.shopName || null;
+  const tailorName = tailor?.name || user?.name || null;
+  const receiptRef = useRef<HTMLDivElement>(null);
+
+  const balance = order.totalAmount - order.paidAmount;
+  const [downloading, setDownloading] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const fileName = `DarziBook-Receipt-${order.id}.png`;
+
+  async function captureReceipt(): Promise<string | null> {
+    if (!receiptRef.current) return null;
+    try {
+      return await toPng(receiptRef.current, {
+        pixelRatio: 2,
+        backgroundColor: '#ffffff',
+        cacheBust: true,
+      });
+    } catch (err) {
+      console.error('Capture error:', err);
+      return null;
+    }
+  }
+
+  async function handleDownload() {
+    setDownloading(true);
+    try {
+      const dataUrl = await captureReceipt();
+      if (!dataUrl) { setDownloading(false); return; }
+
+      if (isNativeApp) {
+        await nativeSaveAndShare(dataUrl.split(',')[1], fileName);
+      } else {
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    } catch (err) {
+      console.error('Download error:', err);
+    }
+    setDownloading(false);
+  }
+
+  async function handleShare() {
+    setSharing(true);
+    try {
+      const dataUrl = await captureReceipt();
+      if (!dataUrl) { setSharing(false); return; }
+
+      if (isNativeApp) {
+        await nativeSaveAndShare(dataUrl.split(',')[1], fileName, `${t.order.receipt} #${order.id}`);
+      } else {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], fileName, { type: 'image/png' });
+
+        if (navigator.share && navigator.canShare?.({ files: [file] })) {
+          await navigator.share({ files: [file], title: `${t.order.receipt} #${order.id}` });
+        } else {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = fileName;
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }
+      }
+    } catch (err) {
+      console.error('Share error:', err);
+    }
+    setSharing(false);
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+      <div className="bg-white rounded-2xl w-full max-w-sm max-h-[90dvh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        {/* Modal header */}
+        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+          <h2 className="text-base font-bold text-slate-900">{t.order.receipt}</h2>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-100 active:bg-slate-200 transition-colors" title={t.common.close}>
+            <X size={20} className="text-slate-500" />
+          </button>
+        </div>
+
+        {/* Receipt content (captured as image) */}
+        <div ref={receiptRef} className="bg-white p-5">
+          {/* Shop header */}
+          <div className="text-center mb-4 pb-3 border-b-2 border-dashed border-slate-200">
+            <div className="flex items-center justify-center gap-2 mb-1">
+              <div className="w-7 h-7 bg-emerald-600 rounded-lg flex items-center justify-center">
+                <Scissors size={14} className="text-white" />
+              </div>
+              <span className="text-lg font-bold text-slate-900">
+                {shopName || tailorName || 'DarziBook'}
+              </span>
+            </div>
+            {shopName && tailorName && (
+              <p className="text-xs text-slate-500">{tailorName}</p>
+            )}
+          </div>
+
+          {/* Bill info */}
+          <div className="flex justify-between text-xs text-slate-500 mb-3">
+            <span>{t.order.billNo}: #{order.id}</span>
+            <span>{t.order.orderDate}: {formatDate(order.createdAt)}</span>
+          </div>
+
+          {/* Customer info */}
+          <div className="bg-slate-50 rounded-xl p-3 mb-3">
+            <div className="text-sm font-semibold text-slate-800">
+              {customer.name}
+              {familyMember && (
+                <span className="text-xs font-normal text-slate-500 ml-1">
+                  ({t.common.forLabel} {familyMember.name})
+                </span>
+              )}
+            </div>
+            <div className="text-xs text-slate-400 mt-0.5">{customer.phone}</div>
+          </div>
+
+          {/* Order details */}
+          <div className="mb-3">
+            <div className="flex justify-between py-2 border-b border-slate-100">
+              <span className="text-sm text-slate-600">{order.garmentName}</span>
+              <span className="text-sm font-semibold text-slate-800">₹{order.totalAmount.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+
+          {/* Payment summary */}
+          <div className="space-y-1.5 mb-3">
+            <div className="flex justify-between text-sm">
+              <span className="text-slate-500">{t.payment.total}</span>
+              <span className="font-semibold text-slate-800">₹{order.totalAmount.toLocaleString('en-IN')}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-slate-500">{t.payment.paid}</span>
+              <span className="font-semibold text-emerald-600">₹{order.paidAmount.toLocaleString('en-IN')}</span>
+            </div>
+            <div className="flex justify-between text-sm pt-1.5 border-t border-slate-200">
+              <span className="font-semibold text-slate-700">{t.order.balance}</span>
+              <span className={`font-bold ${balance > 0 ? 'text-rose-500' : 'text-emerald-600'}`}>
+                ₹{balance.toLocaleString('en-IN')}
+              </span>
+            </div>
+          </div>
+
+          {/* Due date & status */}
+          <div className="flex justify-between text-xs text-slate-500 mb-4">
+            <span>{t.order.expectedReady}: {formatDate(order.dueDate + 'T00:00:00')}</span>
+            <span className="capitalize">{t.status[order.status as keyof typeof t.status]}</span>
+          </div>
+
+          {/* Footer */}
+          <div className="text-center pt-3 border-t-2 border-dashed border-slate-200">
+            <p className="text-[10px] text-slate-400">{t.order.generatedBy}</p>
+          </div>
+        </div>
+
+        {/* Action buttons */}
+        <div className="flex gap-3 px-4 pb-4">
+          <button
+            onClick={handleDownload}
+            disabled={downloading || sharing}
+            className="flex-1 flex items-center justify-center gap-2 py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold text-sm active:bg-slate-200 transition-colors disabled:opacity-50"
+          >
+            {downloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+            {t.order.download}
+          </button>
+          {canShare && (
+            <button
+              onClick={handleShare}
+              disabled={downloading || sharing}
+              className="flex-1 flex items-center justify-center gap-2 py-3 bg-primary-600 text-white rounded-xl font-semibold text-sm active:bg-primary-700 transition-colors disabled:opacity-50"
+            >
+              {sharing ? <Loader2 size={16} className="animate-spin" /> : <Share2 size={16} />}
+              {t.order.share}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

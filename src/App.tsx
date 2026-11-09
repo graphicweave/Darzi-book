@@ -1,0 +1,235 @@
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from './auth/context';
+import { setSubscriptionExpiredHandler } from './api/client';
+import { useSubscriptionStatus } from './hooks/useSubscription';
+import { useKarigarStudioInfo } from './hooks/useDB';
+import { useI18n } from './i18n/context';
+import Layout from './components/Layout';
+import Home from './pages/Home';
+import Auth from './pages/Auth';
+import Dashboard from './pages/Dashboard';
+import Subscription from './pages/Subscription';
+import CustomerLayout from './components/CustomerLayout';
+import CustomerDashboard from './pages/CustomerDashboard';
+import CustomerTailorDetail from './pages/CustomerTailorDetail';
+import CustomerSettings from './pages/CustomerSettings';
+import CustomerTailors from './pages/CustomerTailors';
+import Customers from './pages/Customers';
+import CustomerForm from './pages/CustomerForm';
+import CustomerDetail from './pages/CustomerDetail';
+import MeasurementForm from './pages/MeasurementForm';
+import Orders from './pages/Orders';
+import OrderForm from './pages/OrderForm';
+import OrderDetail from './pages/OrderDetail';
+import Settings from './pages/Settings';
+import MyTeam from './pages/MyTeam';
+import KarigarDetailOwner from './pages/KarigarDetailOwner';
+import KarigarDashboard from './pages/KarigarDashboard';
+import KarigarOrderDetail from './pages/KarigarOrderDetail';
+import KarigarCustomerDetail from './pages/KarigarCustomerDetail';
+import KarigarLayout from './components/KarigarLayout';
+import AdminLogin from './pages/admin/AdminLogin';
+import AdminLayout from './components/AdminLayout';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminTailors from './pages/admin/AdminTailors';
+import AdminGarments from './pages/admin/AdminGarments';
+import AdminCustomers from './pages/admin/AdminCustomers';
+import AdminOrders from './pages/admin/AdminOrders';
+import AdminSubscriptions from './pages/admin/AdminSubscriptions';
+import AdminMeasurements from './pages/admin/AdminMeasurements';
+import AdminSettings from './pages/admin/AdminSettings';
+import AdminResetPassword from './pages/admin/AdminResetPassword';
+import Terms from './pages/Terms';
+import Privacy from './pages/Privacy';
+import NotFound from './pages/NotFound';
+
+function AdminGuard() {
+  const token = localStorage.getItem('darzibook-admin-token');
+  if (!token) {
+    return <NotFound />;
+  }
+  return <Outlet />;
+}
+
+function ScrollToTop() {
+  const location = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [location.key]);
+  return null;
+}
+
+function AppRoutes() {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+
+  if (location.pathname.startsWith('/admin')) {
+    return (
+      <Routes>
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/reset-password" element={<AdminResetPassword />} />
+        <Route path="/admin" element={<AdminGuard />}>
+          <Route element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="tailors" element={<AdminTailors />} />
+            <Route path="customers" element={<AdminCustomers />} />
+            <Route path="orders" element={<AdminOrders />} />
+            <Route path="subscriptions" element={<AdminSubscriptions />} />
+            <Route path="measurements" element={<AdminMeasurements />} />
+            <Route path="garments" element={<AdminGarments />} />
+            <Route path="settings" element={<AdminSettings />} />
+          </Route>
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-dvh flex items-center justify-center bg-white">
+        <div className="w-10 h-10 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/auth" element={<Auth />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    );
+  }
+
+  if (user.role === 'CUSTOMER') {
+    return (
+      <Routes>
+        <Route element={<CustomerLayout />}>
+          <Route path="/" element={<CustomerDashboard />} />
+          <Route path="/tailors" element={<CustomerTailors />} />
+          <Route path="/tailor/:tailorId" element={<CustomerTailorDetail />} />
+          <Route path="/settings" element={<CustomerSettings />} />
+        </Route>
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/auth" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    );
+  }
+
+  if (user.studioRole === 'KARIGAR') {
+    return (
+      <Routes>
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route element={<KarigarSubscriptionGate />}>
+          <Route element={<KarigarLayout />}>
+            <Route path="/" element={<KarigarDashboard />} />
+            <Route path="/orders/:id" element={<KarigarOrderDetail />} />
+            <Route path="/customers/:id" element={<KarigarCustomerDetail />} />
+          </Route>
+        </Route>
+        <Route path="/auth" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    );
+  }
+
+  return (
+    <Routes>
+      <Route path="/terms" element={<Terms />} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/subscription" element={<Subscription />} />
+      <Route element={<SubscriptionGate />}>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/customers" element={<Customers />} />
+          <Route path="/customers/new" element={<CustomerForm />} />
+          <Route path="/customers/:id" element={<CustomerDetail />} />
+          <Route path="/customers/:id/edit" element={<CustomerForm />} />
+          <Route path="/customers/:customerId/measurements/new" element={<MeasurementForm />} />
+          <Route path="/customers/:customerId/measurements/:measurementId" element={<MeasurementForm />} />
+          <Route path="/orders" element={<Orders />} />
+          <Route path="/orders/new" element={<OrderForm />} />
+          <Route path="/orders/:id" element={<OrderDetail />} />
+          <Route path="/team" element={<MyTeam />} />
+          <Route path="/team/:userId" element={<KarigarDetailOwner />} />
+          <Route path="/settings" element={<Settings />} />
+        </Route>
+      </Route>
+      <Route path="/auth" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+function SubscriptionGate() {
+  const navigate = useNavigate();
+  const { data: sub, loading } = useSubscriptionStatus();
+
+  useEffect(() => {
+    setSubscriptionExpiredHandler(() => navigate('/subscription', { replace: true }));
+    return () => setSubscriptionExpiredHandler(() => {});
+  }, [navigate]);
+
+  if (loading) {
+    return (
+      <div className="min-h-dvh flex items-center justify-center bg-white">
+        <div className="w-10 h-10 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (sub && !sub.hasAccess) {
+    return <Navigate to="/subscription" replace />;
+  }
+
+  return <Outlet />;
+}
+
+function KarigarSubscriptionGate() {
+  const { data, loading } = useKarigarStudioInfo();
+  const { logout } = useAuth();
+  const { t } = useI18n();
+
+  if (loading) {
+    return (
+      <div className="min-h-dvh flex items-center justify-center bg-white">
+        <div className="w-10 h-10 border-4 border-violet-200 border-t-violet-600 rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (data && !data.ownerHasAccess) {
+    return (
+      <div className="min-h-dvh flex flex-col items-center justify-center bg-white px-6 text-center">
+        <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mb-6">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-red-500"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <h2 className="text-xl font-bold text-slate-900 mb-2">{t.studio.ownerSubExpired}</h2>
+        <p className="text-sm text-slate-500 mb-6 max-w-xs">{t.studio.ownerSubExpiredDesc}</p>
+        <button
+          onClick={logout}
+          className="text-sm text-slate-400 active:text-slate-600 py-2"
+        >
+          Logout
+        </button>
+      </div>
+    );
+  }
+
+  return <Outlet />;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ScrollToTop />
+      <AppRoutes />
+    </BrowserRouter>
+  );
+}

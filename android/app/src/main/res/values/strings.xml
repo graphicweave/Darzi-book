@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DarziBook</string>
+    <string name="title_activity_main">DarziBook</string>
+    <string name="package_name">com.darzibook.app</string>
+    <string name="custom_url_scheme">com.darzibook.app</string>
+</resources>
