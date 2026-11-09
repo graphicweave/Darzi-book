@@ -44,6 +44,7 @@ import AdminSettings from './pages/admin/AdminSettings';
 import AdminResetPassword from './pages/admin/AdminResetPassword';
 import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
+import Refund from './pages/Refund';
 import NotFound from './pages/NotFound';
 import AnnouncementBanner from './components/AnnouncementBanner';
 import OfferModal from './components/OfferModal';
@@ -108,6 +109,7 @@ function AppRoutes() {
           <Route path="/auth" element={<Auth />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/refund" element={<Refund />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </>
@@ -128,6 +130,7 @@ function AppRoutes() {
         </Route>
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/refund" element={<Refund />} />
         <Route path="/auth" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -143,6 +146,7 @@ function AppRoutes() {
       <Routes>
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/refund" element={<Refund />} />
         <Route element={<KarigarSubscriptionGate />}>
           <Route element={<KarigarLayout />}>
             <Route path="/" element={<KarigarDashboard />} />
@@ -164,6 +168,7 @@ function AppRoutes() {
     <Routes>
       <Route path="/terms" element={<Terms />} />
       <Route path="/privacy" element={<Privacy />} />
+      <Route path="/refund" element={<Refund />} />
       <Route path="/subscription" element={<Subscription />} />
       <Route element={<SubscriptionGate />}>
         <Route element={<Layout />}>

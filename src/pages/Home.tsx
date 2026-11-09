@@ -205,6 +205,8 @@ export default function Home() {
             <Link to="/terms" className="text-xs text-primary-600 font-medium hover:underline">{t.auth.termsAndConditions}</Link>
             <span className="text-slate-300">·</span>
             <Link to="/privacy" className="text-xs text-primary-600 font-medium hover:underline">{t.auth.privacyPolicy}</Link>
+            <span className="text-slate-300">·</span>
+            <Link to="/refund" className="text-xs text-primary-600 font-medium hover:underline">{t.auth.refundPolicy}</Link>
           </div>
         </div>
       </footer>

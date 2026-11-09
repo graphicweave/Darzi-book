@@ -99,7 +99,10 @@ export default function Terms() {
             <Link to="/privacy" className="text-primary-600 font-medium hover:underline">
               Privacy Policy
             </Link>{' '}
-            for how we handle your data.
+            and{' '}
+            <Link to="/refund" className="text-primary-600 font-medium hover:underline">
+              Refund & Cancellation Policy
+            </Link>.
           </div>
         </div>
 
