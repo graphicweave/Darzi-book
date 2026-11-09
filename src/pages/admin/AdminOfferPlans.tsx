@@ -65,6 +65,7 @@ export default function AdminOfferPlans() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -146,11 +147,14 @@ export default function AdminOfferPlans() {
       };
       if (editId) {
         await adminApi(`/api/admin/offer-plans/${editId}`, { method: 'PUT', body: JSON.stringify(body) });
+        setSuccess('Offer plan updated successfully');
       } else {
         await adminApi('/api/admin/offer-plans', { method: 'POST', body: JSON.stringify(body) });
+        setSuccess('Offer plan created successfully');
       }
       closeForm();
       await load();
+      setTimeout(() => setSuccess(''), 3000);
     } catch {
       setError('Failed to save offer plan');
     } finally {
@@ -164,7 +168,9 @@ export default function AdminOfferPlans() {
     try {
       await adminApi(`/api/admin/offer-plans/${deleteId}`, { method: 'DELETE' });
       setDeleteId(null);
+      setSuccess('Offer plan deleted');
       await load();
+      setTimeout(() => setSuccess(''), 3000);
     } catch {
       setError('Failed to delete offer plan');
     } finally {
@@ -191,6 +197,7 @@ export default function AdminOfferPlans() {
         )}
       </div>
 
+      {success && <div className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">{success}</div>}
       {error && <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</div>}
 
       {/* Form */}

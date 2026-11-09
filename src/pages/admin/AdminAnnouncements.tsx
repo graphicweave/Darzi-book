@@ -45,6 +45,7 @@ export default function AdminAnnouncements() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -112,11 +113,14 @@ export default function AdminAnnouncements() {
       };
       if (editId) {
         await adminApi(`/api/admin/announcements/${editId}`, { method: 'PUT', body: JSON.stringify(body) });
+        setSuccess('Announcement updated successfully');
       } else {
         await adminApi('/api/admin/announcements', { method: 'POST', body: JSON.stringify(body) });
+        setSuccess('Announcement created successfully');
       }
       closeForm();
       await load();
+      setTimeout(() => setSuccess(''), 3000);
     } catch {
       setError('Failed to save announcement');
     } finally {
@@ -130,7 +134,9 @@ export default function AdminAnnouncements() {
     try {
       await adminApi(`/api/admin/announcements/${deleteId}`, { method: 'DELETE' });
       setDeleteId(null);
+      setSuccess('Announcement deleted');
       await load();
+      setTimeout(() => setSuccess(''), 3000);
     } catch {
       setError('Failed to delete announcement');
     } finally {
@@ -157,6 +163,7 @@ export default function AdminAnnouncements() {
         )}
       </div>
 
+      {success && <div className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">{success}</div>}
       {error && <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</div>}
 
       {/* Form */}
