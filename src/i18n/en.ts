@@ -103,6 +103,7 @@ const en = {
     removePhoto: 'Remove',
     photoUploading: 'Uploading...',
     all: 'All', self: 'Self', showMore: 'Show More',
+    notes: 'Notes',
   },
 
   payment: {

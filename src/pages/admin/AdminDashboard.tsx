@@ -365,7 +365,7 @@ export default function AdminDashboard() {
                         ))}
                       </Pie>
                       <Tooltip
-                        formatter={(value: number, name: string) => [value, name]}
+                        formatter={(value: unknown, name: unknown) => [Number(value), String(name)]}
                         contentStyle={{ fontSize: 12, borderRadius: 8 }}
                       />
                     </PieChart>
@@ -417,7 +417,7 @@ export default function AdminDashboard() {
                         ))}
                       </Pie>
                       <Tooltip
-                        formatter={(value: number, name: string) => [value, name]}
+                        formatter={(value: unknown, name: unknown) => [Number(value), String(name)]}
                         contentStyle={{ fontSize: 12, borderRadius: 8 }}
                       />
                     </PieChart>

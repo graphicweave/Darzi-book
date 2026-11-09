@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { Scissors, ArrowLeft, Eye, EyeOff, Users, Store, Building2, Check, User, UsersRound, Lock } from 'lucide-react';
+import { Scissors, ArrowLeft, Eye, EyeOff, Users, Store, Building2, Check } from 'lucide-react';
 import { useAuth } from '../auth/context';
 import { useI18n } from '../i18n/context';
 import { useToast } from '../components/Toast';

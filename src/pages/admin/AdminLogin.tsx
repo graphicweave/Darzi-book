@@ -15,7 +15,7 @@ export default function AdminLogin() {
   }, [navigate]);
   const [phase, setPhase] = useState<Phase>('gate');
   const [gateToken, setGateToken] = useState('');
-  const [maskedEmail, setMaskedEmail] = useState('');
+  const [, setMaskedEmail] = useState('');
   const [code, setCode] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

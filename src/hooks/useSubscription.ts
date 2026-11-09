@@ -7,12 +7,12 @@ export interface SubscriptionStatus {
     expired: boolean;
   };
   subscription: {
-    plan: 'MONTHLY' | 'YEARLY';
+    plan: 'MONTHLY' | 'YEARLY' | 'STUDIO_MONTHLY' | 'STUDIO_YEARLY';
     status: 'ACTIVE' | 'EXPIRED' | 'CANCELLED';
     expiresAt: string;
   } | null;
   lastExpiredPlan: {
-    plan: 'MONTHLY' | 'YEARLY';
+    plan: 'MONTHLY' | 'YEARLY' | 'STUDIO_MONTHLY' | 'STUDIO_YEARLY';
     expiresAt: string;
   } | null;
   hasAccess: boolean;

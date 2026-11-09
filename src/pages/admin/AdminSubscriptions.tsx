@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Search, Loader2, Filter, CreditCard, Calendar } from 'lucide-react';
+import { Search, Loader2, Filter, Calendar } from 'lucide-react';
 import { adminApi } from '../../api/adminClient';
 import type { StatsPeriod } from '../../hooks/useDB';
 import ScrollPills from '../../components/ScrollPills';
@@ -44,7 +44,7 @@ export default function AdminSubscriptions() {
   const [hasMore, setHasMore] = useState(false);
   const [total, setTotal] = useState(0);
   const pageRef = useRef(1);
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const fetchData = useCallback((page: number, append = false) => {
     if (!append) setLoading(true);

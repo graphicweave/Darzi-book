@@ -334,7 +334,7 @@ export default function AdminMeasurements() {
                 <Pie data={distData} cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={2} dataKey="count" nameKey="garmentType" stroke="none">
                   {distData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                 </Pie>
-                <Tooltip formatter={(v: number, n: string) => [v, n]} contentStyle={{ fontSize: 12, borderRadius: 8 }} />
+                <Tooltip formatter={(v: unknown, n: unknown) => [Number(v), String(n)]} contentStyle={{ fontSize: 12, borderRadius: 8 }} />
               </PieChart>
             </ResponsiveContainer>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">

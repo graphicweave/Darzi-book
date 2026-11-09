@@ -105,6 +105,7 @@ const ur: Translations = {
     removePhoto: 'ہٹائیں',
     photoUploading: 'اپلوڈ ہو رہا ہے...',
     all: 'سب', self: 'خود', showMore: 'مزید دکھائیں',
+    notes: 'نوٹس',
   },
 
   payment: {

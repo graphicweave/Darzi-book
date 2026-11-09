@@ -30,6 +30,8 @@ export interface FamilyMember {
   name: string;
   relation: Relation;
   phone: string;
+  addedBy?: { name: string; role: string } | null;
+  addedByRole?: string;
   createdAt: Date;
 }
 
@@ -42,6 +44,8 @@ export interface Measurement {
   notes: string;
   createdBy?: { name: string; role: string } | null;
   updatedBy?: { name: string; role: string } | null;
+  createdByRole?: string;
+  updatedByRole?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -60,6 +64,8 @@ export interface Order {
   paidAmount: number;
   fabricPhotoUrl: string | null;
   finishedPhotoUrl: string | null;
+  assignedTo?: { id: number; name: string } | null;
+  assignedToId?: number | null;
   createdAt: Date;
   updatedAt: Date;
 }

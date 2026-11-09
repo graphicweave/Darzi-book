@@ -105,6 +105,7 @@ const hi: Translations = {
     removePhoto: 'हटाएं',
     photoUploading: 'अपलोड हो रहा है...',
     all: 'सभी', self: 'स्वयं', showMore: 'और दिखाएं',
+    notes: 'नोट्स',
   },
 
   payment: {

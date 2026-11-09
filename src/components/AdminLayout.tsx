@@ -1,5 +1,5 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Users, Shirt, Settings, LogOut, Scissors, CreditCard, ClipboardList, UserCheck, Ruler } from 'lucide-react';
+import { LayoutDashboard, Users, Shirt, Settings, LogOut, Scissors, CreditCard, ClipboardList, Ruler } from 'lucide-react';
 
 const navItems = [
   { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', end: true },

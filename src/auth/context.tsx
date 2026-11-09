@@ -39,7 +39,7 @@ interface RegisterData {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 let logoutHandler: (() => void) | null = null;
-export function setLogoutHandler(handler: () => void) { logoutHandler = handler; }
+export function setLogoutHandler(handler: (() => void) | null) { logoutHandler = handler; }
 export function triggerLogout() { logoutHandler?.(); }
 
 export function AuthProvider({ children }: { children: ReactNode }) {

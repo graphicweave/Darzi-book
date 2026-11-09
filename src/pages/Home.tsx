@@ -2,7 +2,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import {
   Scissors, Ruler, ClipboardList, Users, Shield, Smartphone,
   ChevronRight, UserPlus, Pencil, Package, Wallet,
-  Search, Eye, QrCode, TrendingUp, IndianRupee, UsersRound,
+  Search, Eye, QrCode, TrendingUp, UsersRound,
   Camera, Globe, ChevronDown, Download, UserPen,
   Mic, Building2, UserCheck,
 } from 'lucide-react';
@@ -265,7 +265,7 @@ function StoreButton({ type }: { type: 'google' | 'apple' }) {
 function AnimatedNumber({ end, suffix, start }: { end: number; suffix: string; decimals: number; start: boolean }) {
   const countUpRef = useRef<HTMLSpanElement>(null);
   const { start: startAnim, reset } = useCountUp({
-    ref: countUpRef,
+    ref: countUpRef as React.RefObject<HTMLElement>,
     end,
     duration: 2.5,
     formattingFn: (n: number) => formatNumber(n) + suffix,

@@ -107,6 +107,8 @@ export default function OrderForm() {
       status: 'pending',
       totalAmount: total,
       paidAmount: advance,
+      fabricPhotoUrl: null,
+      finishedPhotoUrl: null,
       ...(isStudioOwner && assignedToId ? { assignedToId } : {}),
     });
 
