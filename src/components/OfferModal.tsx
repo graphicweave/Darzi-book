@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, Sparkles, Tag } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/context';
+import { useI18n } from '../i18n/context';
 import { getPublicData } from '../api/publicData';
 
 interface OfferPlan {
@@ -47,6 +48,7 @@ function isForStudio(plan: string) {
 
 export default function OfferModal() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [offer, setOffer] = useState<OfferPlan | null>(null);
   const [visible, setVisible] = useState(false);
@@ -130,14 +132,14 @@ export default function OfferModal() {
           <div className="bg-white rounded-xl shadow-lg border border-slate-100 p-4 text-center">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-bold mb-3">
               <Tag size={12} />
-              {discount}% OFF
+              {discount}% {t.subscription.off}
             </span>
             <div className="flex items-center justify-center gap-3">
               <span className="text-slate-400 line-through text-lg">₹{(offer.originalAmount / 100).toFixed(0)}</span>
               <span className="text-3xl font-bold text-slate-900">₹{(offer.offerAmount / 100).toFixed(0)}</span>
             </div>
             <p className="text-xs text-slate-500 mt-1.5">
-              {PLAN_LABELS[offer.plan] || offer.plan} plan
+              {PLAN_LABELS[offer.plan] || offer.plan} {t.subscription.plan}
             </p>
           </div>
         </div>
@@ -148,10 +150,10 @@ export default function OfferModal() {
             onClick={handleViewOffer}
             className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-500 text-white font-bold text-base active:opacity-90 transition-opacity"
           >
-            {user && user.role === 'TAILOR' ? 'Subscribe Now' : 'Get Started'}
+            {user && user.role === 'TAILOR' ? t.subscription.subscribeNow : t.subscription.getStarted}
           </button>
           <p className="text-xs text-center text-slate-400">
-            Valid till {expiryDate}
+            {t.subscription.validTill} {expiryDate}
           </p>
         </div>
       </div>

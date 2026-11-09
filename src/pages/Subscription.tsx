@@ -282,7 +282,7 @@ export default function Subscription() {
               <div className="mb-6">
                 <div className="flex items-center gap-2 mb-3">
                   <Tag size={16} className="text-purple-600" />
-                  <p className="text-sm font-semibold text-slate-700">Special Offers</p>
+                  <p className="text-sm font-semibold text-slate-700">{t.subscription.specialOffers}</p>
                 </div>
                 <div className="space-y-3">
                   {offers.map(offer => {
@@ -309,7 +309,7 @@ export default function Subscription() {
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="text-sm font-bold text-slate-900">{offer.name}</span>
                               <span className="bg-red-100 text-red-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                                {discount}% OFF
+                                {discount}% {t.subscription.off}
                               </span>
                             </div>
                             {offer.description && (
@@ -317,7 +317,7 @@ export default function Subscription() {
                             )}
                             <div className="flex items-center gap-1.5 mt-2">
                               <Clock size={12} className="text-slate-400" />
-                              <span className="text-[11px] text-slate-400">Ends {expiresDate}</span>
+                              <span className="text-[11px] text-slate-400">{t.subscription.ends} {expiresDate}</span>
                             </div>
                           </div>
                           <div className="text-right flex-shrink-0">

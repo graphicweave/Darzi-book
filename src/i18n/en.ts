@@ -523,6 +523,13 @@ const en = {
     subExpiringToday: 'Your subscription expires today! Renew now to keep using DarziBook.',
     subExpiringTomorrow: 'Your subscription expires tomorrow! Renew to avoid interruption.',
     renewNow: 'Renew',
+    specialOffers: 'Special Offers',
+    off: 'OFF',
+    ends: 'Ends',
+    validTill: 'Valid till',
+    subscribeNow: 'Subscribe Now',
+    getStarted: 'Get Started',
+    plan: 'plan',
   },
 
   notFound: {

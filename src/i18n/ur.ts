@@ -525,6 +525,13 @@ const ur: Translations = {
     subExpiringToday: 'آپ کی سبسکرپشن آج ختم ہو رہی ہے! DarziBook استعمال جاری رکھنے کے لیے ابھی ریناو کریں۔',
     subExpiringTomorrow: 'آپ کی سبسکرپشن کل ختم ہو رہی ہے! رکاوٹ سے بچنے کے لیے ریناو کریں۔',
     renewNow: 'ریناو',
+    specialOffers: 'خصوصی آفرز',
+    off: 'چھوٹ',
+    ends: 'اختتام',
+    validTill: 'تک معتبر',
+    subscribeNow: 'ابھی سبسکرائب کریں',
+    getStarted: 'شروع کریں',
+    plan: 'پلان',
   },
 
   notFound: {
