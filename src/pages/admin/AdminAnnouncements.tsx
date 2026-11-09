@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Megaphone, Plus, Pencil, Trash2, X, Loader2 } from 'lucide-react';
 import { adminApi } from '../../api/adminClient';
+import { useToast } from '../../components/Toast';
+import AdminConfirmDialog from '../../components/AdminConfirmDialog';
 
 interface Announcement {
   id: number;
@@ -45,7 +47,7 @@ export default function AdminAnnouncements() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const { toast } = useToast();
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -113,14 +115,13 @@ export default function AdminAnnouncements() {
       };
       if (editId) {
         await adminApi(`/api/admin/announcements/${editId}`, { method: 'PUT', body: JSON.stringify(body) });
-        setSuccess('Announcement updated successfully');
+        toast('Announcement updated successfully');
       } else {
         await adminApi('/api/admin/announcements', { method: 'POST', body: JSON.stringify(body) });
-        setSuccess('Announcement created successfully');
+        toast('Announcement created successfully');
       }
       closeForm();
       await load();
-      setTimeout(() => setSuccess(''), 3000);
     } catch {
       setError('Failed to save announcement');
     } finally {
@@ -134,9 +135,8 @@ export default function AdminAnnouncements() {
     try {
       await adminApi(`/api/admin/announcements/${deleteId}`, { method: 'DELETE' });
       setDeleteId(null);
-      setSuccess('Announcement deleted');
+      toast('Announcement deleted');
       await load();
-      setTimeout(() => setSuccess(''), 3000);
     } catch {
       setError('Failed to delete announcement');
     } finally {
@@ -163,7 +163,6 @@ export default function AdminAnnouncements() {
         )}
       </div>
 
-      {success && <div className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">{success}</div>}
       {error && <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</div>}
 
       {/* Form */}
@@ -220,16 +219,15 @@ export default function AdminAnnouncements() {
         </form>
       )}
 
-      {/* Delete confirmation */}
-      {deleteId && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center justify-between">
-          <span className="text-sm text-red-700">Delete this announcement?</span>
-          <div className="flex gap-2">
-            <button onClick={() => setDeleteId(null)} className="px-3 py-1.5 text-sm font-medium text-slate-600 border border-slate-300 rounded-lg hover:bg-white">Cancel</button>
-            <button onClick={handleDelete} disabled={saving} className="px-3 py-1.5 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50">Delete</button>
-          </div>
-        </div>
-      )}
+      <AdminConfirmDialog
+        open={!!deleteId}
+        title="Delete Announcement"
+        message="Are you sure you want to delete this announcement? This action cannot be undone."
+        confirmLabel="Delete"
+        danger
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteId(null)}
+      />
 
       {/* List */}
       {items.length === 0 ? (

@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Tag, Plus, Pencil, Trash2, X, Loader2 } from 'lucide-react';
 import { adminApi } from '../../api/adminClient';
+import { useToast } from '../../components/Toast';
+import AdminConfirmDialog from '../../components/AdminConfirmDialog';
 
 interface OfferPlan {
   id: number;
@@ -65,7 +67,7 @@ export default function AdminOfferPlans() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const { toast } = useToast();
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -147,14 +149,13 @@ export default function AdminOfferPlans() {
       };
       if (editId) {
         await adminApi(`/api/admin/offer-plans/${editId}`, { method: 'PUT', body: JSON.stringify(body) });
-        setSuccess('Offer plan updated successfully');
+        toast('Offer plan updated successfully');
       } else {
         await adminApi('/api/admin/offer-plans', { method: 'POST', body: JSON.stringify(body) });
-        setSuccess('Offer plan created successfully');
+        toast('Offer plan created successfully');
       }
       closeForm();
       await load();
-      setTimeout(() => setSuccess(''), 3000);
     } catch {
       setError('Failed to save offer plan');
     } finally {
@@ -168,9 +169,8 @@ export default function AdminOfferPlans() {
     try {
       await adminApi(`/api/admin/offer-plans/${deleteId}`, { method: 'DELETE' });
       setDeleteId(null);
-      setSuccess('Offer plan deleted');
+      toast('Offer plan deleted');
       await load();
-      setTimeout(() => setSuccess(''), 3000);
     } catch {
       setError('Failed to delete offer plan');
     } finally {
@@ -197,7 +197,6 @@ export default function AdminOfferPlans() {
         )}
       </div>
 
-      {success && <div className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">{success}</div>}
       {error && <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</div>}
 
       {/* Form */}
@@ -265,16 +264,15 @@ export default function AdminOfferPlans() {
         </form>
       )}
 
-      {/* Delete confirmation */}
-      {deleteId && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center justify-between">
-          <span className="text-sm text-red-700">Delete this offer plan?</span>
-          <div className="flex gap-2">
-            <button onClick={() => setDeleteId(null)} className="px-3 py-1.5 text-sm font-medium text-slate-600 border border-slate-300 rounded-lg hover:bg-white">Cancel</button>
-            <button onClick={handleDelete} disabled={saving} className="px-3 py-1.5 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50">Delete</button>
-          </div>
-        </div>
-      )}
+      <AdminConfirmDialog
+        open={!!deleteId}
+        title="Delete Offer Plan"
+        message="Are you sure you want to delete this offer plan? This action cannot be undone."
+        confirmLabel="Delete"
+        danger
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteId(null)}
+      />
 
       {/* List */}
       {items.length === 0 ? (
