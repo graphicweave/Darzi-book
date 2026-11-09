@@ -46,6 +46,7 @@ import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
 import NotFound from './pages/NotFound';
 import AnnouncementBanner from './components/AnnouncementBanner';
+import OfferModal from './components/OfferModal';
 
 function AdminGuard() {
   const token = localStorage.getItem('darzibook-admin-token');
@@ -101,6 +102,7 @@ function AppRoutes() {
     return (
       <>
         <AnnouncementBanner />
+        <OfferModal />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/auth" element={<Auth />} />
@@ -116,6 +118,7 @@ function AppRoutes() {
     return (
       <>
       <AnnouncementBanner />
+      <OfferModal />
       <Routes>
         <Route element={<CustomerLayout />}>
           <Route path="/" element={<CustomerDashboard />} />
@@ -136,6 +139,7 @@ function AppRoutes() {
     return (
       <>
       <AnnouncementBanner />
+      <OfferModal />
       <Routes>
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
@@ -156,6 +160,7 @@ function AppRoutes() {
   return (
     <>
     <AnnouncementBanner />
+    <OfferModal />
     <Routes>
       <Route path="/terms" element={<Terms />} />
       <Route path="/privacy" element={<Privacy />} />
