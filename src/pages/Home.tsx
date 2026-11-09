@@ -4,7 +4,7 @@ import {
   ChevronRight, UserPlus, Pencil, Package, Wallet,
   Search, Eye, QrCode, TrendingUp, UsersRound,
   Camera, Globe, ChevronDown, Download, UserPen,
-  Mic, Building2, UserCheck,
+  Mic, Building2, UserCheck, Check, Sparkles,
 } from 'lucide-react';
 import { useCountUp } from 'react-countup';
 import { useInView } from 'react-intersection-observer';
@@ -168,6 +168,9 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── Pricing ── */}
+      <PricingSection />
+
       {/* ── Animated Stats ── */}
       <StatsSection />
 
@@ -324,6 +327,102 @@ function StatsSection() {
           {stats.map((s, i) => (
             <StatCard key={i} s={s} i={i} />
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PricingSection() {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+
+  return (
+    <section className="py-14 md:py-20 bg-gradient-to-b from-white to-slate-50">
+      <div className="max-w-5xl mx-auto px-5">
+        <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 text-center mb-2">{t.home.pricingTitle}</h2>
+        <p className="text-sm md:text-base text-slate-400 text-center mb-10">{t.home.pricingSubtitle}</p>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 max-w-4xl mx-auto">
+
+          {/* Customer — Free */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col">
+            <div className="mb-4">
+              <h3 className="text-lg font-bold text-slate-900">{t.home.pricingCustomerTitle}</h3>
+              <div className="mt-2 flex items-baseline gap-1">
+                <span className="text-3xl font-extrabold text-slate-900">{t.home.pricingCustomerPrice}</span>
+              </div>
+              <p className="text-sm text-slate-400 mt-1">{t.home.pricingCustomerDesc}</p>
+            </div>
+            <ul className="space-y-2.5 flex-1">
+              {[t.home.pricingCustomerFeat1, t.home.pricingCustomerFeat2, t.home.pricingCustomerFeat3, t.home.pricingCustomerFeat4].map((f, i) => (
+                <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
+                  <Check size={16} className="text-green-500 shrink-0 mt-0.5" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <button onClick={() => navigate('/auth?role=CUSTOMER')} className="mt-6 w-full py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold text-sm hover:bg-slate-200 transition-colors">
+              {t.home.getStarted}
+            </button>
+          </div>
+
+          {/* Solo Tailor */}
+          <div className="relative bg-white border-2 border-primary-500 rounded-2xl p-6 flex flex-col shadow-lg shadow-primary-100">
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-primary-600 text-white text-xs font-bold px-3 py-1 rounded-full">
+              <Sparkles size={12} />
+              {t.home.pricingPopular}
+            </div>
+            <div className="mb-4">
+              <h3 className="text-lg font-bold text-slate-900">{t.home.pricingSoloTitle}</h3>
+              <div className="mt-2 flex items-baseline gap-1">
+                <span className="text-3xl font-extrabold text-slate-900">{t.subscription.monthlyPrice}</span>
+                <span className="text-sm text-slate-400">{t.subscription.perMonth}</span>
+              </div>
+              <p className="text-sm text-slate-400 mt-1">{t.subscription.yearlyPrice}{t.subscription.perYear} · {t.subscription.save}</p>
+            </div>
+            <div className="bg-primary-50 text-primary-700 text-xs font-semibold px-3 py-1.5 rounded-lg mb-4 inline-block w-fit">
+              {t.home.pricingTrialBadge}
+            </div>
+            <ul className="space-y-2.5 flex-1">
+              {[t.home.pricingSoloFeat1, t.home.pricingSoloFeat2, t.home.pricingSoloFeat3, t.home.pricingSoloFeat4].map((f, i) => (
+                <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
+                  <Check size={16} className="text-primary-500 shrink-0 mt-0.5" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <button onClick={() => navigate('/auth?role=TAILOR')} className="mt-6 w-full py-3 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors">
+              {t.home.getStarted}
+            </button>
+          </div>
+
+          {/* Studio */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col">
+            <div className="mb-4">
+              <h3 className="text-lg font-bold text-slate-900">{t.home.pricingStudioTitle}</h3>
+              <div className="mt-2 flex items-baseline gap-1">
+                <span className="text-3xl font-extrabold text-slate-900">{t.subscription.studioMonthlyPrice}</span>
+                <span className="text-sm text-slate-400">{t.subscription.perMonth}</span>
+              </div>
+              <p className="text-sm text-slate-400 mt-1">{t.subscription.studioYearlyPrice}{t.subscription.perYear} · {t.subscription.save}</p>
+            </div>
+            <div className="bg-violet-50 text-violet-700 text-xs font-semibold px-3 py-1.5 rounded-lg mb-4 inline-block w-fit">
+              {t.home.pricingTrialBadge}
+            </div>
+            <ul className="space-y-2.5 flex-1">
+              {[t.home.pricingStudioFeat1, t.home.pricingStudioFeat2, t.home.pricingStudioFeat3, t.home.pricingStudioFeat4].map((f, i) => (
+                <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
+                  <Check size={16} className="text-violet-500 shrink-0 mt-0.5" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <button onClick={() => navigate('/auth?role=TAILOR')} className="mt-6 w-full py-3 bg-violet-600 text-white rounded-xl font-semibold text-sm hover:bg-violet-700 transition-colors">
+              {t.home.getStarted}
+            </button>
+          </div>
+
         </div>
       </div>
     </section>
