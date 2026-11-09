@@ -19,7 +19,8 @@ export default function Auth() {
 
   const role = (params.get('role') as 'TAILOR' | 'CUSTOMER') || 'TAILOR';
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>(params.get('mode') === 'signup' ? 'signup' : 'login');
-  const [businessType, setBusinessType] = useState<BusinessType>(null);
+  const bizParam = params.get('biz');
+  const [businessType, setBusinessType] = useState<BusinessType>(bizParam === 'studio' ? 'studio' : bizParam === 'solo' ? 'small_shop' : null);
   const [showBusinessPicker, setShowBusinessPicker] = useState(false);
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
