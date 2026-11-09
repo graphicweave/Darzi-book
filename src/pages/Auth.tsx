@@ -121,19 +121,6 @@ export default function Auth() {
     try {
       await sendOtp();
     } catch (err: any) {
-      if (err.message === 'OTP service not configured') {
-        const result = await register({
-          phone, pin, name: name.trim(), role,
-          shopName: shopName.trim() || undefined,
-          address: address.trim() || undefined,
-          termsAccepted,
-          businessType: isTailor && businessType === 'studio' ? 'STUDIO' : 'SMALL_SHOP',
-        });
-        setLoading(false);
-        if (result.error) setError(result.error);
-        else { toast(t.toast.registerSuccess); navigate('/'); }
-        return;
-      }
       setError(err.message || 'Failed to send verification code.');
     }
     setLoading(false);
