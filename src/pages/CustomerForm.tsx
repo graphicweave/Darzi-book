@@ -61,10 +61,14 @@ export default function CustomerForm() {
       : 'border-slate-200 focus:ring-primary-500';
   }
 
+  const [saving, setSaving] = useState(false);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (validate()) return;
+    if (validate() || saving) return;
+    setSaving(true);
 
+    try {
     if (isEdit && id) {
       await updateCustomer(Number(id), { name: name.trim(), phone: phone.trim(), address: address.trim(), notes: '' });
       if (voiceBlob) {
@@ -79,6 +83,9 @@ export default function CustomerForm() {
       }
       toast(t.toast.customerAdded);
       navigate(`/customers/${newId}`, { replace: true });
+    }
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -157,9 +164,10 @@ export default function CustomerForm() {
 
         <button
           type="submit"
-          className="w-full py-4 bg-primary-600 text-white rounded-xl font-semibold text-base active:bg-primary-700 transition-colors mt-4"
+          disabled={saving}
+          className="w-full py-4 bg-primary-600 text-white rounded-xl font-semibold text-base active:bg-primary-700 transition-colors mt-4 disabled:opacity-50"
         >
-          {isEdit ? t.common.saveChanges : t.customer.addCustomer}
+          {saving ? '...' : isEdit ? t.common.saveChanges : t.customer.addCustomer}
         </button>
       </form>
     </div>
