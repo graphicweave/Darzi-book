@@ -94,7 +94,7 @@ export default function Auth() {
     const res = await fetch(`${API_URL}/api/auth/send-otp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone }),
+      body: JSON.stringify({ phone, purpose: 'register' }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
