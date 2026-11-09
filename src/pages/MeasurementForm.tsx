@@ -68,9 +68,13 @@ export default function MeasurementForm() {
 
   const selectedGarment = resolveGarment(garmentType, apiGarments);
 
+  const [saving, setSaving] = useState(false);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!garmentType || !customerId) return;
+    if (!garmentType || !customerId || saving) return;
+    setSaving(true);
+    try {
 
     const numValues: Record<string, number> = {};
     for (const [k, v] of Object.entries(values)) {
@@ -102,6 +106,9 @@ export default function MeasurementForm() {
     }
     toast(t.toast.measurementSaved);
     navigate(-1);
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handleDelete() {
@@ -175,9 +182,10 @@ export default function MeasurementForm() {
 
             <button
               type="submit"
-              className="w-full py-4 bg-primary-600 text-white rounded-xl font-semibold text-base active:bg-primary-700 transition-colors"
+              disabled={saving}
+              className="w-full py-4 bg-primary-600 text-white rounded-xl font-semibold text-base active:bg-primary-700 transition-colors disabled:opacity-50"
             >
-              {isEdit ? t.common.saveChanges : t.measurement.saveMeasurement}
+              {saving ? '...' : isEdit ? t.common.saveChanges : t.measurement.saveMeasurement}
             </button>
           </>
         )}

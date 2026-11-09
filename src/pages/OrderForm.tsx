@@ -68,8 +68,12 @@ export default function OrderForm() {
     setMeasurementVoiceDuration(0);
   }, [garmentType, familyMemberId]);
 
+  const [saving, setSaving] = useState(false);
+
   async function handleSubmit() {
-    if (!customerId || !garmentType || !totalAmount) return;
+    if (!customerId || !garmentType || !totalAmount || saving) return;
+    setSaving(true);
+    try {
 
     const total = parseFloat(totalAmount);
     const advance = parseFloat(advanceAmount) || 0;
@@ -122,6 +126,9 @@ export default function OrderForm() {
 
     toast(t.toast.orderCreated);
     navigate(`/orders/${orderId}`, { replace: true });
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -383,10 +390,10 @@ export default function OrderForm() {
 
               <button
                 onClick={handleSubmit}
-                disabled={!totalAmount}
+                disabled={!totalAmount || saving}
                 className="w-full py-4 bg-primary-600 text-white rounded-xl font-semibold text-base active:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {t.order.createOrder}
+                {saving ? '...' : t.order.createOrder}
               </button>
             </>
           )}
