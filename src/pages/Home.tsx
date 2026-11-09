@@ -362,7 +362,7 @@ function PricingSection() {
                 </li>
               ))}
             </ul>
-            <button onClick={() => navigate('/auth?role=CUSTOMER')} className="mt-6 w-full py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold text-sm hover:bg-slate-200 transition-colors">
+            <button onClick={() => navigate('/auth?role=CUSTOMER&mode=signup')} className="mt-6 w-full py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold text-sm hover:bg-slate-200 transition-colors">
               {t.home.getStarted}
             </button>
           </div>
@@ -392,7 +392,7 @@ function PricingSection() {
                 </li>
               ))}
             </ul>
-            <button onClick={() => navigate('/auth?role=TAILOR')} className="mt-6 w-full py-3 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors">
+            <button onClick={() => navigate('/auth?role=TAILOR&mode=signup')} className="mt-6 w-full py-3 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors">
               {t.home.getStarted}
             </button>
           </div>
@@ -418,7 +418,7 @@ function PricingSection() {
                 </li>
               ))}
             </ul>
-            <button onClick={() => navigate('/auth?role=TAILOR')} className="mt-6 w-full py-3 bg-violet-600 text-white rounded-xl font-semibold text-sm hover:bg-violet-700 transition-colors">
+            <button onClick={() => navigate('/auth?role=TAILOR&mode=signup')} className="mt-6 w-full py-3 bg-violet-600 text-white rounded-xl font-semibold text-sm hover:bg-violet-700 transition-colors">
               {t.home.getStarted}
             </button>
           </div>

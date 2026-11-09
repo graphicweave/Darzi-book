@@ -18,7 +18,7 @@ export default function Auth() {
   const { toast } = useToast();
 
   const role = (params.get('role') as 'TAILOR' | 'CUSTOMER') || 'TAILOR';
-  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
+  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>(params.get('mode') === 'signup' ? 'signup' : 'login');
   const [businessType, setBusinessType] = useState<BusinessType>(null);
   const [showBusinessPicker, setShowBusinessPicker] = useState(false);
   const [phone, setPhone] = useState('');
