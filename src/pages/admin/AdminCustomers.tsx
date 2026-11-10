@@ -10,9 +10,10 @@ interface Customer {
   phone: string;
   address: string;
   createdAt: string;
-  tailor: { name: string; shopName: string | null };
+  tailor: { name: string; shopName: string | null } | null;
   orderCount: number;
   measurementCount: number;
+  source?: 'tailor' | 'account';
 }
 
 const PERIOD_OPTIONS: { key: StatsPeriod; label: string }[] = [
@@ -73,7 +74,7 @@ export default function AdminCustomers() {
       <div className="flex items-center justify-between gap-4">
         <div className="shrink-0">
           <h1 className="text-2xl font-bold text-slate-800">Customers</h1>
-          {!loading && <p className="text-sm text-slate-500">{total} total across all tailors</p>}
+          {!loading && <p className="text-sm text-slate-500">{total} total (tailor-added + self-registered)</p>}
         </div>
         <ScrollPills options={PERIOD_OPTIONS} value={period} onChange={setPeriod} />
       </div>
@@ -120,8 +121,14 @@ export default function AdminCustomers() {
                     <td className="px-4 py-3 text-slate-600">{c.phone}</td>
                     <td className="px-4 py-3 text-slate-500 max-w-[200px] truncate">{c.address || '—'}</td>
                     <td className="px-4 py-3">
-                      <div className="text-slate-700">{c.tailor.name}</div>
-                      {c.tailor.shopName && <div className="text-xs text-slate-400">{c.tailor.shopName}</div>}
+                      {c.tailor ? (
+                        <>
+                          <div className="text-slate-700">{c.tailor.name}</div>
+                          {c.tailor.shopName && <div className="text-xs text-slate-400">{c.tailor.shopName}</div>}
+                        </>
+                      ) : (
+                        <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Self-registered</span>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-right text-purple-600 font-medium">{c.orderCount}</td>
                     <td className="px-4 py-3 text-right text-amber-600 font-medium">{c.measurementCount}</td>
@@ -139,7 +146,9 @@ export default function AdminCustomers() {
                 <div className="flex items-start justify-between mb-2">
                   <div>
                     <div className="font-semibold text-slate-800">{c.name}</div>
-                    <div className="text-xs text-slate-500">Tailor: {c.tailor.name}</div>
+                    <div className="text-xs text-slate-500">
+                      {c.tailor ? `Tailor: ${c.tailor.name}` : <span className="font-medium text-blue-600">Self-registered</span>}
+                    </div>
                   </div>
                   <span className="text-xs text-slate-400">{formatDate(c.createdAt)}</span>
                 </div>
