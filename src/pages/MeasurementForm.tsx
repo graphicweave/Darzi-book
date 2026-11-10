@@ -69,12 +69,12 @@ export default function MeasurementForm() {
 
   const selectedGarment = resolveGarment(garmentType, apiGarments);
 
-  const [fieldError, setFieldError] = useState('');
+  const [fieldError, setFieldError] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!garmentType || !customerId || saving) return;
-    setFieldError('');
+    setFieldError(false);
 
     const numValues: Record<string, number> = {};
     for (const [k, v] of Object.entries(values)) {
@@ -83,7 +83,7 @@ export default function MeasurementForm() {
     }
 
     if (Object.keys(numValues).length === 0) {
-      setFieldError(t.measurement.atLeastOne ?? 'Please add at least one measurement.');
+      setFieldError(true);
       return;
     }
 
@@ -189,7 +189,7 @@ export default function MeasurementForm() {
             </div>
 
             {fieldError && (
-              <p className="text-sm text-rose-600 font-medium">{fieldError}</p>
+              <p className="text-sm text-rose-600 font-medium">{t.measurement.atLeastOne}</p>
             )}
 
             <button
