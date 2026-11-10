@@ -216,7 +216,7 @@ const en = {
     faq7Q: 'Can I speak measurements instead of typing?',
     faq7A: 'Yes! When adding measurements, tap the microphone button and say the value — DarziBook will fill it in for you. Great when your hands are busy measuring.',
     faq8Q: 'Can I add a photo of the finished garment?',
-    faq8A: 'Yes — once an order is delivered, you can upload a photo of the finished garment. It helps customers see your work and builds trust.',
+    faq8A: 'Yes — once an order is ready, you can upload a photo of the finished garment. It helps customers see your work and builds trust.',
     faq9Q: 'Can I customize garment types and measurement fields?',
     faq9A: 'Yes! Go to Settings and add your own garment types with custom measurement fields. Whether it\'s a sherwani, suit, or blouse — you define what to measure.',
     faq10Q: 'Can I save measurements for a customer\'s family members?',
