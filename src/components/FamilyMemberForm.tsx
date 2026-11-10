@@ -14,6 +14,7 @@ export default function FamilyMemberForm({ existing, onSave, onCancel }: Props) 
   const [name, setName] = useState('');
   const [relation, setRelation] = useState<Relation>('other');
   const [phone, setPhone] = useState('');
+  const [nameError, setNameError] = useState(false);
 
   useEffect(() => {
     if (existing) {
@@ -25,7 +26,11 @@ export default function FamilyMemberForm({ existing, onSave, onCancel }: Props) 
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      setNameError(true);
+      return;
+    }
+    setNameError(false);
     onSave({ name: name.trim(), relation, phone: phone.trim() });
   }
 
@@ -36,12 +41,12 @@ export default function FamilyMemberForm({ existing, onSave, onCancel }: Props) 
         <input
           type="text"
           value={name}
-          onChange={e => setName(e.target.value)}
+          onChange={e => { setName(e.target.value); setNameError(false); }}
           placeholder={t.family.memberNamePlaceholder}
-          required
           autoFocus
-          className="w-full px-4 py-3 bg-white rounded-xl border border-slate-200 text-base focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
+          className={`w-full px-4 py-3 bg-white rounded-xl border text-base focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400 ${nameError ? 'border-rose-400' : 'border-slate-200'}`}
         />
+        {nameError && <p className="text-xs text-rose-600 mt-1">{t.family.nameRequired}</p>}
       </div>
 
       <div>

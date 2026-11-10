@@ -46,6 +46,7 @@ const hi: Translations = {
     title: 'परिवार', noMembers: 'कोई परिवार का सदस्य नहीं जोड़ा',
     addMember: 'जोड़ें', memberName: 'नाम', memberNamePlaceholder: 'परिवार के सदस्य का नाम',
     relation: 'रिश्ता', phone: 'फ़ोन', phonePlaceholder: 'फ़ोन (वैकल्पिक)',
+    nameRequired: 'नाम ज़रूरी है।',
     whoIsThisFor: 'यह किसके लिए है?',
     deleteTitle: 'परिवार का सदस्य हटाएं?',
     deleteMessage: 'उनकी नाप रहेगी लेकिन अनलिंक हो जाएगी।',

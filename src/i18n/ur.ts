@@ -46,6 +46,7 @@ const ur: Translations = {
     title: 'خاندان', noMembers: 'کوئی خاندان کا فرد شامل نہیں',
     addMember: 'شامل', memberName: 'نام', memberNamePlaceholder: 'خاندان کے فرد کا نام',
     relation: 'رشتہ', phone: 'فون', phonePlaceholder: 'فون (اختیاری)',
+    nameRequired: 'نام ضروری ہے۔',
     whoIsThisFor: 'یہ کس کے لیے ہے؟',
     deleteTitle: 'خاندان کا فرد ہٹائیں؟',
     deleteMessage: 'ان کی پیمائشیں رکھی جائیں گی لیکن ان لنک ہو جائیں گی۔',

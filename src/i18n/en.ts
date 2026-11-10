@@ -44,6 +44,7 @@ const en = {
     title: 'Family', noMembers: 'No family members added',
     addMember: 'Add', memberName: 'Name', memberNamePlaceholder: 'Family member name',
     relation: 'Relation', phone: 'Phone', phonePlaceholder: 'Phone (optional)',
+    nameRequired: 'Name is required.',
     whoIsThisFor: 'Who is this for?',
     deleteTitle: 'Remove Family Member?',
     deleteMessage: 'Their measurements will be kept but unlinked.',
