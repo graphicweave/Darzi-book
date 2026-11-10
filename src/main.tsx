@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { I18nProvider } from './i18n/context';
 import { AuthProvider } from './auth/context';
 import { ToastProvider } from './components/Toast';
+import ErrorBoundary from './components/ErrorBoundary';
 import { db } from './db';
 import './index.css';
 import App from './App';
@@ -23,7 +24,9 @@ createRoot(document.getElementById('root')!).render(
     <I18nProvider>
       <AuthProvider>
         <ToastProvider>
-          <App />
+          <ErrorBoundary>
+            <App />
+          </ErrorBoundary>
         </ToastProvider>
       </AuthProvider>
     </I18nProvider>
