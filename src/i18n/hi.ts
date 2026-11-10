@@ -63,6 +63,7 @@ const hi: Translations = {
     noMeasurements: 'कोई नाप सेव नहीं',
     notesPlaceholder: 'इस नाप के बारे में नोट्स...',
     saveMeasurement: 'नाप सेव करें',
+    atLeastOne: 'कम से कम एक नाप दर्ज करें।',
     addNew: 'नई नाप जोड़ें',
     measurementNotes: 'नाप नोट्स (वैकल्पिक)',
     valuesSaved: 'वैल्यू सेव हुईं',

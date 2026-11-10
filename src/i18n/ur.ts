@@ -63,6 +63,7 @@ const ur: Translations = {
     noMeasurements: 'کوئی پیمائش محفوظ نہیں',
     notesPlaceholder: 'اس پیمائش کے بارے میں نوٹس...',
     saveMeasurement: 'پیمائش محفوظ کریں',
+    atLeastOne: 'کم از کم ایک پیمائش درج کریں۔',
     addNew: 'نئی پیمائش شامل کریں',
     measurementNotes: 'پیمائش کے نوٹس (اختیاری)',
     valuesSaved: 'اقدار محفوظ',

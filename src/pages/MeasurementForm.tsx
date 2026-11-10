@@ -69,17 +69,26 @@ export default function MeasurementForm() {
 
   const selectedGarment = resolveGarment(garmentType, apiGarments);
 
+  const [fieldError, setFieldError] = useState('');
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!garmentType || !customerId || saving) return;
-    setSaving(true);
-    try {
+    setFieldError('');
 
     const numValues: Record<string, number> = {};
     for (const [k, v] of Object.entries(values)) {
       const n = parseFloat(v);
       if (!isNaN(n) && n > 0) numValues[k] = n;
     }
+
+    if (Object.keys(numValues).length === 0) {
+      setFieldError(t.measurement.atLeastOne ?? 'Please add at least one measurement.');
+      return;
+    }
+
+    setSaving(true);
+    try {
 
     if (isEdit && measurementId) {
       await updateMeasurement(Number(measurementId), {
@@ -178,6 +187,10 @@ export default function MeasurementForm() {
                 onChange={(blob, dur) => { setVoiceBlob(blob); setExistingAudioUrl(undefined); setVoiceDuration(dur); }}
               />
             </div>
+
+            {fieldError && (
+              <p className="text-sm text-rose-600 font-medium">{fieldError}</p>
+            )}
 
             <button
               type="submit"

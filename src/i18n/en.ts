@@ -61,6 +61,7 @@ const en = {
     noMeasurements: 'No measurements saved',
     notesPlaceholder: 'Any notes about this measurement...',
     saveMeasurement: 'Save Measurement',
+    atLeastOne: 'Please add at least one measurement value.',
     addNew: 'Add New Measurement',
     measurementNotes: 'Measurement notes (optional)',
     valuesSaved: 'values saved',
