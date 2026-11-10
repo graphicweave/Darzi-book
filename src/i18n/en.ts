@@ -202,7 +202,7 @@ const en = {
     faqShowMore: 'Show More Questions',
     faqShowLess: 'Show Less',
     faq1Q: 'Is DarziBook free to use?',
-    faq1A: 'DarziBook offers a 30-day free trial for tailors. After that, you can choose a monthly (₹149) or yearly (₹1,199) plan. Customers can use DarziBook for free.',
+    faq1A: 'Yes! DarziBook offers a free trial for tailors to explore all features. After the trial, affordable plans are available. Customers can always use DarziBook for free.',
     faq2Q: 'Can I use DarziBook on my phone?',
     faq2A: 'Yes! DarziBook is designed for mobile. Download it from the Play Store or App Store, or use it directly in your browser.',
     faq3Q: 'Is my data safe?',
