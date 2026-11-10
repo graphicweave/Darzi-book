@@ -6,6 +6,7 @@ import { useToast } from '../components/Toast';
 import { useAuth } from '../auth/context';
 import { useSubscriptionStatus } from '../hooks/useSubscription';
 import { apiFetch } from '../api/client';
+import { invalidateAll } from '../hooks/useDB';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3050';
 
@@ -79,7 +80,7 @@ export default function Subscription() {
         amount: data.amount,
         currency: data.currency,
         name: 'DarziBook',
-        description: `${selectedPlan === 'MONTHLY' ? t.subscription.monthly : t.subscription.yearly} Subscription`,
+        description: `${(selectedPlan === 'MONTHLY' || selectedPlan === 'STUDIO_MONTHLY') ? t.subscription.monthly : t.subscription.yearly} Subscription`,
         order_id: data.orderId,
         handler: async function (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) {
           try {
@@ -91,6 +92,7 @@ export default function Subscription() {
                 razorpay_signature: response.razorpay_signature,
               }),
             });
+            invalidateAll();
             toast(t.toast.planActivated);
             setSuccess(true);
           } catch {
@@ -105,6 +107,12 @@ export default function Subscription() {
         theme: { color: '#059669' },
         method: { upi: true, card: true, netbanking: true, wallet: true },
       };
+
+      if (!(window as any).Razorpay) {
+        setError('Payment gateway is loading. Please wait a moment and try again.');
+        setProcessing(false);
+        return;
+      }
 
       const rzp = new (window as any).Razorpay(options);
       rzp.on('payment.failed', () => {
@@ -364,6 +372,7 @@ export default function Subscription() {
                       method: 'POST',
                       body: JSON.stringify({ plan: selectedPlan }),
                     });
+                    invalidateAll();
                     setSuccess(true);
                   } catch {
                     setError(t.subscription.paymentFailed);

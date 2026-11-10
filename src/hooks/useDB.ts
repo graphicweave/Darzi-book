@@ -20,6 +20,8 @@ function notify() {
   listeners.forEach(fn => fn());
 }
 
+export const invalidateAll = notify;
+
 function useDataVersion() {
   return useSyncExternalStore(
     (cb) => { listeners.add(cb); return () => listeners.delete(cb); },
