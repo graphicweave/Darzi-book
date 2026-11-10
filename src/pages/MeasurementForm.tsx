@@ -36,6 +36,7 @@ export default function MeasurementForm() {
   const [existingAudioUrl, setExistingAudioUrl] = useState<string | undefined>(undefined);
   const [voiceLoaded, setVoiceLoaded] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (existing) {
@@ -67,8 +68,6 @@ export default function MeasurementForm() {
   }
 
   const selectedGarment = resolveGarment(garmentType, apiGarments);
-
-  const [saving, setSaving] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
