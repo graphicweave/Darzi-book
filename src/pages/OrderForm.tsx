@@ -281,6 +281,7 @@ export default function OrderForm() {
                 )}
 
                 {!showNewMeasurement ? (
+                  !measurementId && (
                   <button
                     type="button"
                     onClick={() => {
@@ -292,6 +293,7 @@ export default function OrderForm() {
                     <Plus size={16} />
                     {t.measurement.addNew}
                   </button>
+                  )
                 ) : (
                   <div className="bg-slate-50 rounded-2xl p-4 space-y-3">
                     <div className="flex items-center justify-between">
