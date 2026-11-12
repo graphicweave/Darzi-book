@@ -233,6 +233,7 @@ type Stats = {
   readyOrders: number;
   pendingAmount: number;
   dueTodayCount: number;
+  overdueCount: number;
   totalDelivered: number;
   totalRevenue: number;
   totalCollected: number;

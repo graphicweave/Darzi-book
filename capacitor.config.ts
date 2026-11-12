@@ -8,8 +8,17 @@ const config: CapacitorConfig = {
     androidScheme: 'https',
   },
   android: {
-    allowMixedContent: true,
     appendUserAgent: 'DarziBook',
+  },
+  plugins: {
+    SplashScreen: {
+      launchShowDuration: 2000,
+      backgroundColor: '#4f46e5',
+      showSpinner: false,
+    },
+    StatusBar: {
+      backgroundColor: '#4f46e5',
+    },
   },
 };
 
