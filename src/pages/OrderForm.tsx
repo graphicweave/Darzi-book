@@ -228,21 +228,55 @@ export default function OrderForm() {
 
                 {filteredMeasurements && filteredMeasurements.length > 0 && !showNewMeasurement && (
                   <div className="space-y-2 mb-3">
-                    {filteredMeasurements.map(m => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => setMeasurementId(m.id!)}
-                        className={`w-full p-3 rounded-xl border-2 text-left text-sm transition-colors ${
-                          measurementId === m.id ? 'border-primary-500 bg-primary-50' : 'border-slate-100'
-                        }`}
-                      >
-                        <span className="font-medium">{garmentDisplayName(m.garmentType, apiGarments, t)}</span>
-                        <span className="text-xs text-slate-400 ml-2">
-                          ({Object.keys(m.values).length} {t.measurement.valuesSaved})
-                        </span>
-                      </button>
-                    ))}
+                    {filteredMeasurements.map(m => {
+                      const isSelected = measurementId === m.id;
+                      const vals = m.values as Record<string, number>;
+                      return (
+                        <div key={m.id}>
+                          <button
+                            type="button"
+                            onClick={() => setMeasurementId(m.id!)}
+                            className={`w-full p-3 rounded-xl border-2 text-left text-sm transition-colors ${
+                              isSelected ? 'border-primary-500 bg-primary-50' : 'border-slate-100'
+                            }`}
+                          >
+                            <span className="font-medium">{garmentDisplayName(m.garmentType, apiGarments, t)}</span>
+                            <span className="text-xs text-slate-400 ml-2">
+                              ({Object.keys(vals).length} {t.measurement.valuesSaved})
+                            </span>
+                          </button>
+                          {isSelected && Object.keys(vals).length > 0 && (
+                            <div className="mt-2 p-3 bg-slate-50 rounded-xl">
+                              <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 mb-3">
+                                {Object.entries(vals).map(([key, val]) => {
+                                  const fieldDef = selectedGarment?.fields.find(f => f.key === key);
+                                  const label = fieldDef ? (t.field[fieldDef.label as keyof typeof t.field] ?? fieldDef.label) : key;
+                                  return (
+                                    <div key={key} className="flex justify-between">
+                                      <span className="text-xs text-slate-500">{label}</span>
+                                      <span className="text-xs font-semibold text-slate-800">{val}"</span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const prefill: Record<string, string> = {};
+                                  for (const [k, v] of Object.entries(vals)) prefill[k] = String(v);
+                                  setMeasurementValues(prefill);
+                                  setShowNewMeasurement(true);
+                                  setMeasurementId(null);
+                                }}
+                                className="w-full flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-primary-700 bg-primary-50 rounded-lg active:bg-primary-100 transition-colors"
+                              >
+                                {t.common.edit} {t.measurement.title}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
 
