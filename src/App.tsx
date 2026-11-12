@@ -147,8 +147,8 @@ function AppRoutes() {
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/refund" element={<Refund />} />
-        <Route element={<KarigarSubscriptionGate />}>
-          <Route element={<KarigarLayout />}>
+        <Route element={<KarigarLayout />}>
+          <Route element={<KarigarSubscriptionGate />}>
             <Route path="/" element={<KarigarDashboard />} />
             <Route path="/orders/:id" element={<KarigarOrderDetail />} />
             <Route path="/customers/:id" element={<KarigarCustomerDetail />} />
@@ -170,8 +170,8 @@ function AppRoutes() {
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/refund" element={<Refund />} />
       <Route path="/subscription" element={<Subscription />} />
-      <Route element={<SubscriptionGate />}>
-        <Route element={<Layout />}>
+      <Route element={<Layout />}>
+        <Route element={<SubscriptionGate />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/customers" element={<Customers />} />
           <Route path="/customers/new" element={<CustomerForm />} />
@@ -205,7 +205,7 @@ function SubscriptionGate() {
 
   if (loading) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-white">
+      <div className="flex items-center justify-center py-32">
         <div className="w-10 h-10 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin" />
       </div>
     );
@@ -225,7 +225,7 @@ function KarigarSubscriptionGate() {
 
   if (loading) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-white">
+      <div className="flex items-center justify-center py-32">
         <div className="w-10 h-10 border-4 border-violet-200 border-t-violet-600 rounded-full animate-spin" />
       </div>
     );
@@ -233,7 +233,7 @@ function KarigarSubscriptionGate() {
 
   if (data && !data.ownerHasAccess) {
     return (
-      <div className="min-h-dvh flex flex-col items-center justify-center bg-white px-6 text-center">
+      <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
         <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mb-6">
           <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-red-500"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         </div>
