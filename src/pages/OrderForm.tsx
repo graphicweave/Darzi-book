@@ -15,15 +15,18 @@ export default function OrderForm() {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const presetCustomer = searchParams.get('customer');
+  const presetFamily = searchParams.get('family');
+  const presetGarment = searchParams.get('garment');
+  const presetMeasurement = searchParams.get('measurement');
   const navigate = useNavigate();
   const isStudioOwner = user?.businessType === 'STUDIO' && user?.studioRole === 'OWNER';
   const { data: studioMembers } = useStudioMembers(isStudioOwner);
 
   const [step, setStep] = useState(presetCustomer ? 2 : 1);
   const [customerId, setCustomerId] = useState(presetCustomer ? Number(presetCustomer) : 0);
-  const [familyMemberId, setFamilyMemberId] = useState<number | null>(null);
-  const [garmentType, setGarmentType] = useState('');
-  const [measurementId, setMeasurementId] = useState<number | null>(null);
+  const [familyMemberId, setFamilyMemberId] = useState<number | null>(presetFamily ? Number(presetFamily) : null);
+  const [garmentType, setGarmentType] = useState(presetGarment || '');
+  const [measurementId, setMeasurementId] = useState<number | null>(presetMeasurement ? Number(presetMeasurement) : null);
   const [voiceBlob, setVoiceBlob] = useState<Blob | null>(null);
   const [voiceDuration, setVoiceDuration] = useState(0);
   const [dueDate, setDueDate] = useState('');
@@ -55,12 +58,17 @@ export default function OrderForm() {
   });
 
   const selectedGarment = resolveGarment(garmentType, apiGarments);
+  const isInitialMount = useRef(true);
 
   useEffect(() => {
     setDueDate(new Date().toISOString().slice(0, 10));
   }, []);
 
   useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
     setMeasurementId(null);
     setShowNewMeasurement(false);
     setMeasurementValues({});

@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Calendar, Ruler, IndianRupee, Plus, ChevronRight,
-  Trash2, ArrowRight, Mic, Play, Pause, Shirt, FileText, Receipt, Camera, X, UsersRound
+  Trash2, ArrowRight, Mic, Play, Pause, Shirt, FileText, Receipt, Camera, X, UsersRound, RefreshCw
 } from 'lucide-react';
 import { useOrderLoading, useVoiceNote, useGarments, updateOrderStatus, addPayment, deleteOrder, uploadOrderPhoto, removeOrderPhoto, uploadFabricPhoto, removeFabricPhoto, useStudioMembers, assignOrder } from '../hooks/useDB';
 import { imageUrl } from '../api/client';
@@ -599,8 +599,8 @@ export default function OrderDetail() {
           )}
         </div>
 
-        {/* Receipt button */}
-        <div className="px-4 md:px-0 pb-6">
+        {/* Receipt & Reorder buttons */}
+        <div className="px-4 md:px-0 pb-6 space-y-3">
           <button
             onClick={() => setShowReceipt(true)}
             className="w-full flex items-center justify-center gap-2 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-semibold text-sm active:bg-slate-50 transition-colors"
@@ -608,6 +608,22 @@ export default function OrderDetail() {
             <Receipt size={16} />
             {t.order.receipt}
           </button>
+
+          {order.status === 'delivered' && (
+            <button
+              onClick={() => {
+                const params = new URLSearchParams({ customer: String(order.customerId) });
+                if (order.familyMemberId) params.set('family', String(order.familyMemberId));
+                params.set('garment', order.garmentType);
+                if (order.measurementId) params.set('measurement', String(order.measurementId));
+                navigate(`/orders/new?${params.toString()}`);
+              }}
+              className="w-full flex items-center justify-center gap-2 py-3 bg-primary-50 border border-primary-200 text-primary-700 rounded-xl font-semibold text-sm active:bg-primary-100 transition-colors"
+            >
+              <RefreshCw size={16} />
+              {t.order.reorder}
+            </button>
+          )}
         </div>
       </div>
 

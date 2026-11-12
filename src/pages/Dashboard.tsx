@@ -77,6 +77,18 @@ export default function Dashboard() {
         />
       </div>
 
+      {stats?.overdueCount != null && stats.overdueCount > 0 && (
+        <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 mb-6">
+          <div className="flex items-center gap-2 mb-2">
+            <AlertCircle size={18} className="text-rose-600" />
+            <span className="text-sm font-semibold text-rose-700">{t.dashboard.overdue}</span>
+          </div>
+          <p className="text-sm text-rose-600">
+            {t.dashboard.ordersOverdue.replace('{count}', String(stats.overdueCount))}
+          </p>
+        </div>
+      )}
+
       {stats?.dueTodayCount != null && stats.dueTodayCount > 0 && (
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6">
           <div className="flex items-center gap-2 mb-2">

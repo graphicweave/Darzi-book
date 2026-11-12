@@ -23,6 +23,8 @@ const en = {
     totalDelivered: 'Delivered', totalRevenue: 'Total Revenue',
     totalCollected: 'Collected', totalMeasurements: 'Measurements',
     topGarment: 'Most Stitched',
+    overdue: 'Overdue Orders',
+    ordersOverdue: '{count} order(s) are past their due date',
   },
 
   customer: {
@@ -106,6 +108,8 @@ const en = {
     photoUploading: 'Uploading...',
     all: 'All', self: 'Self', showMore: 'Show More',
     notes: 'Notes',
+    reorder: 'Reorder',
+    reorderDesc: 'Create a new order with same details',
   },
 
   payment: {

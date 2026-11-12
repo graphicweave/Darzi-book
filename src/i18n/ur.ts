@@ -25,6 +25,8 @@ const ur: Translations = {
     totalDelivered: 'ڈیلیور ہوئے', totalRevenue: 'کل آمدنی',
     totalCollected: 'وصول شدہ', totalMeasurements: 'ناپ',
     topGarment: 'سب سے زیادہ سلا',
+    overdue: 'تاخیر والے آرڈرز',
+    ordersOverdue: '{count} آرڈر کی تاریخ گزر چکی ہے',
   },
 
   customer: {
@@ -108,6 +110,8 @@ const ur: Translations = {
     photoUploading: 'اپلوڈ ہو رہا ہے...',
     all: 'سب', self: 'خود', showMore: 'مزید دکھائیں',
     notes: 'نوٹس',
+    reorder: 'دوبارہ آرڈر',
+    reorderDesc: 'انہی تفصیلات سے نیا آرڈر بنائیں',
   },
 
   payment: {

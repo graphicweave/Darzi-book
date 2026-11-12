@@ -25,6 +25,8 @@ const hi: Translations = {
     totalDelivered: 'डिलीवर हुए', totalRevenue: 'कुल आय',
     totalCollected: 'प्राप्त राशि', totalMeasurements: 'नाप',
     topGarment: 'सबसे ज़्यादा सिला',
+    overdue: 'देरी वाले ऑर्डर',
+    ordersOverdue: '{count} ऑर्डर की तारीख निकल चुकी है',
   },
 
   customer: {
@@ -108,6 +110,8 @@ const hi: Translations = {
     photoUploading: 'अपलोड हो रहा है...',
     all: 'सभी', self: 'स्वयं', showMore: 'और दिखाएं',
     notes: 'नोट्स',
+    reorder: 'दोबारा ऑर्डर',
+    reorderDesc: 'समान जानकारी से नया ऑर्डर बनाएं',
   },
 
   payment: {
