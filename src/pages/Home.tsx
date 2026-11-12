@@ -194,7 +194,7 @@ export default function Home() {
       {/* ── Footer ── */}
       <footer className="py-8 bg-slate-50 border border-slate-100">
         <div className="max-w-5xl mx-auto px-5 flex flex-col items-center gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2" dir="ltr">
             <div className="w-7 h-7 bg-primary-600 rounded-md flex items-center justify-center">
               <Scissors size={13} className="text-white" />
             </div>
