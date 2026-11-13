@@ -283,7 +283,7 @@ export default function Auth() {
       <div className="flex-1 px-5 pb-8">
         {/* Business Type Picker */}
         {(needsBusinessPicker || showBusinessPicker) ? (
-          <div className="max-w-lg mx-auto">
+          <div className="max-w-lg md:max-w-2xl mx-auto">
             <div className="text-center mb-8 mt-2">
               <div className="w-16 h-16 rounded-2xl bg-primary-100 flex items-center justify-center mx-auto mb-4">
                 <Scissors size={28} className="text-primary-600" />
@@ -292,7 +292,7 @@ export default function Auth() {
               <p className="text-sm text-slate-400 mt-1.5 max-w-xs mx-auto">{t.businessType.subtitle}</p>
             </div>
 
-            <div className="grid grid-cols-1 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {/* Small Shop Card */}
               <button
                 type="button"
