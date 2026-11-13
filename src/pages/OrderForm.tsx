@@ -250,7 +250,7 @@ export default function OrderForm() {
                               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 mb-3">
                                 {Object.entries(vals).map(([key, val]) => {
                                   const fieldDef = selectedGarment?.fields.find(f => f.key === key);
-                                  const label = fieldDef ? (t.field[fieldDef.label as keyof typeof t.field] ?? fieldDef.label) : key;
+                                  const label = fieldDef ? (t.field[fieldDef.label as keyof typeof t.field] ?? fieldDef.label) : key.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
                                   return (
                                     <div key={key} className="flex justify-between">
                                       <span className="text-xs text-slate-500">{label}</span>

@@ -345,16 +345,24 @@ export default function OrderDetail() {
               <span className="text-xs text-slate-400">({t.measurement.inInches})</span>
             </div>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-              {garment?.fields.map(f => {
-                const val = (measurement.values as Record<string, number>)[f.key];
-                if (!val) return null;
-                return (
-                  <div key={f.key} className="flex justify-between">
-                    <span className="text-xs text-slate-500">{t.field[f.label as keyof typeof t.field] ?? f.label}</span>
-                    <span className="text-xs font-semibold text-slate-800">{val}"</span>
-                  </div>
-                );
-              })}
+              {(garment?.fields && garment.fields.length > 0
+                ? garment.fields.map(f => {
+                    const val = (measurement.values as Record<string, number>)[f.key];
+                    if (!val) return null;
+                    return (
+                      <div key={f.key} className="flex justify-between">
+                        <span className="text-xs text-slate-500">{t.field[f.label as keyof typeof t.field] ?? f.label}</span>
+                        <span className="text-xs font-semibold text-slate-800">{val}"</span>
+                      </div>
+                    );
+                  })
+                : Object.entries(measurement.values as Record<string, number>).filter(([, v]) => v > 0).map(([key, val]) => (
+                    <div key={key} className="flex justify-between">
+                      <span className="text-xs text-slate-500">{key.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</span>
+                      <span className="text-xs font-semibold text-slate-800">{val}"</span>
+                    </div>
+                  ))
+              )}
             </div>
           </div>
         )}
