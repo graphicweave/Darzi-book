@@ -2,6 +2,22 @@ import { useState, useRef, useEffect } from 'react';
 import { Mic, Square, Play, Pause, Trash2, RotateCcw } from 'lucide-react';
 import { useI18n } from '../i18n/context';
 
+function getRecordingMime(): string {
+  if (typeof MediaRecorder === 'undefined') return 'audio/webm';
+  if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) return 'audio/webm;codecs=opus';
+  if (MediaRecorder.isTypeSupported('audio/webm')) return 'audio/webm';
+  if (MediaRecorder.isTypeSupported('audio/mp4')) return 'audio/mp4';
+  if (MediaRecorder.isTypeSupported('audio/aac')) return 'audio/aac';
+  return '';
+}
+
+function mimeToExt(mime: string): string {
+  if (mime.includes('mp4')) return 'mp4';
+  if (mime.includes('aac')) return 'aac';
+  if (mime.includes('ogg')) return 'ogg';
+  return 'webm';
+}
+
 interface Props {
   audio?: Blob;
   audioUrl?: string;
@@ -51,7 +67,10 @@ export default function VoiceRecorder({ audio, audioUrl, duration: initDuration,
         return;
       }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
+      const mime = getRecordingMime();
+      const recorder = mime
+        ? new MediaRecorder(stream, { mimeType: mime })
+        : new MediaRecorder(stream);
       mediaRecorder.current = recorder;
       chunks.current = [];
 
@@ -61,7 +80,8 @@ export default function VoiceRecorder({ audio, audioUrl, duration: initDuration,
 
       recorder.onstop = () => {
         stream.getTracks().forEach(track => track.stop());
-        const blob = new Blob(chunks.current, { type: 'audio/webm' });
+        const actualMime = recorder.mimeType || mime || 'audio/webm';
+        const blob = new Blob(chunks.current, { type: actualMime });
         setCurrentBlob(blob);
         setDuration(elapsed);
         onChange(blob, elapsed);
@@ -107,8 +127,16 @@ export default function VoiceRecorder({ audio, audioUrl, duration: initDuration,
     el.ontimeupdate = () => {
       if (el.duration) setPlayProgress(el.currentTime / el.duration);
     };
+    el.onerror = () => {
+      setPlaying(false);
+      setPlayProgress(0);
+      setError(t.voice.playbackFailed);
+    };
 
-    el.play();
+    el.play().catch(() => {
+      setPlaying(false);
+      setError(t.voice.playbackFailed);
+    });
     setPlaying(true);
   }
 
@@ -203,6 +231,10 @@ export default function VoiceRecorder({ audio, audioUrl, duration: initDuration,
           <div className="text-xs text-primary-600 font-medium mt-1">{formatTime(duration)}</div>
         </div>
       </div>
+
+      {error && (
+        <p className="text-xs text-rose-500 text-center">{error}</p>
+      )}
 
       <div className="flex gap-2">
         <button

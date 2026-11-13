@@ -406,6 +406,7 @@ const en = {
     orderNotes: 'Order Notes (Fabric, Design, Instructions)',
     needsHttps: 'Microphone needs a secure connection (HTTPS)',
     micDenied: 'Microphone permission denied. Please allow access.',
+    playbackFailed: 'Cannot play this voice note in your browser.',
   },
 
   settings: {

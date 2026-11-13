@@ -54,7 +54,8 @@ export default function CustomerDetail() {
     const el = new Audio(url);
     voiceAudioRef.current = el;
     el.onended = () => setVoicePlaying(false);
-    el.play();
+    el.onerror = () => setVoicePlaying(false);
+    el.play().catch(() => setVoicePlaying(false));
     setVoicePlaying(true);
   }
 

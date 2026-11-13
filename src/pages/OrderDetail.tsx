@@ -113,7 +113,8 @@ export default function OrderDetail() {
     voiceAudioRef.current = el;
     el.onended = () => { setVoicePlaying(false); setVoiceProgress(0); };
     el.ontimeupdate = () => { if (el.duration) setVoiceProgress(el.currentTime / el.duration); };
-    el.play();
+    el.onerror = () => { setVoicePlaying(false); setVoiceProgress(0); };
+    el.play().catch(() => setVoicePlaying(false));
     setVoicePlaying(true);
   }
 

@@ -426,7 +426,8 @@ export function useVoiceNote(entityType: VoiceNoteEntity, entityId: number | und
 
 export async function addVoiceNote(data: { entityType: VoiceNoteEntity; entityId: number; audio: Blob; duration: number }) {
   const fd = new FormData();
-  fd.append('audio', data.audio, 'recording.webm');
+  const ext = data.audio.type.includes('mp4') ? 'mp4' : data.audio.type.includes('aac') ? 'aac' : 'webm';
+  fd.append('audio', data.audio, `recording.${ext}`);
   fd.append('duration', String(data.duration));
   return api.upload(`/api/voice-notes/${data.entityType}/${data.entityId}`, fd);
 }
