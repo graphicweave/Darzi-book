@@ -1,5 +1,5 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Users, Shirt, Settings, LogOut, Scissors, CreditCard, ClipboardList, Ruler, Megaphone, Tag } from 'lucide-react';
+import { LayoutDashboard, Users, Shirt, Settings, LogOut, Scissors, CreditCard, ClipboardList, Ruler, Megaphone, Tag, Activity } from 'lucide-react';
 
 const navItems = [
   { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', end: true },
@@ -11,6 +11,7 @@ const navItems = [
   { to: '/admin/garments', icon: Shirt, label: 'Garments', end: false },
   { to: '/admin/announcements', icon: Megaphone, label: 'Announce', end: false },
   { to: '/admin/offers', icon: Tag, label: 'Offers', end: false },
+  { to: '/admin/analytics', icon: Activity, label: 'Analytics', end: false },
   { to: '/admin/settings', icon: Settings, label: 'Settings', end: false },
 ];
 
