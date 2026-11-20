@@ -187,6 +187,13 @@ export default function AdminLogin() {
               >
                 {loading ? 'Sending...' : 'Send Security Code'}
               </button>
+              <button
+                type="button"
+                onClick={() => setPhase('login')}
+                className="w-full text-sm text-slate-400 font-medium py-1"
+              >
+                Login with email &amp; password
+              </button>
             </div>
           </div>
         )}
