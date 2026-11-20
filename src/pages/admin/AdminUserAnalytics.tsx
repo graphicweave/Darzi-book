@@ -14,11 +14,25 @@ import {
   MapPin,
   Wifi,
 } from 'lucide-react';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { adminApi } from '../../api/adminClient';
 
 interface DeviceInfo {
   os: string;
+  osVersion: string;
   browser: string;
+  browserVersion: string;
+  model: string;
+  raw: string;
+}
+
+interface LocationInfo {
+  city?: string;
+  region?: string;
+  country?: string;
+  isp?: string | null;
+  lat?: number | null;
+  lon?: number | null;
 }
 
 interface ActiveUser {
@@ -30,7 +44,13 @@ interface ActiveUser {
   lastActiveAt: string;
   device: DeviceInfo;
   ip: string | null;
-  location: string | null;
+  location: LocationInfo | null;
+}
+
+interface PlatformStats {
+  android: number;
+  ios: number;
+  web: number;
 }
 
 interface AnalyticsData {
@@ -41,6 +61,7 @@ interface AnalyticsData {
     activeMonth: number;
     totalUsers: number;
   };
+  platformStats: PlatformStats;
   activeUsers: ActiveUser[];
 }
 
@@ -54,6 +75,12 @@ const relativeTime = (iso: string) => {
   if (hrs < 24) return `${hrs}h ago`;
   return `${Math.floor(hrs / 24)}d ago`;
 };
+
+function compactNum(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1)}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(n >= 10_000 ? 0 : 1)}K`;
+  return n.toLocaleString('en-IN');
+}
 
 function deviceIcon(os: string) {
   if (os === 'iOS' || os === 'Android') return Smartphone;
@@ -79,7 +106,7 @@ function StatCard({ label, value, icon: Icon, color, bg, pulse }: StatCardProps)
         <p className="text-xs text-slate-500 font-medium">{label}</p>
         <div className="flex items-center gap-2">
           <p className="text-xl font-bold text-slate-800 leading-tight">
-            {value.toLocaleString('en-IN')}
+            {compactNum(value)}
           </p>
           {pulse && value > 0 && (
             <span className="relative flex h-2.5 w-2.5">
@@ -120,30 +147,22 @@ export default function AdminUserAnalytics() {
     return () => clearInterval(interval);
   }, [fetchData]);
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-32">
-        <Loader2 size={32} className="text-emerald-500 animate-spin" />
-      </div>
-    );
-  }
+  const stats = data?.stats;
+  const platformStats = data?.platformStats;
+  const activeUsers = data?.activeUsers;
 
-  if (error || !data) {
-    return (
-      <div className="flex flex-col items-center justify-center py-32 text-slate-500">
-        <AlertCircle size={40} className="text-rose-400 mb-3" />
-        <p className="font-semibold">Failed to load analytics</p>
-        <button
-          onClick={() => fetchData()}
-          className="mt-3 text-sm text-emerald-600 hover:underline"
-        >
-          Retry
-        </button>
-      </div>
-    );
-  }
+  const mobileTotal = platformStats ? platformStats.android + platformStats.ios : 0;
+  const platformData = platformStats ? [
+    { name: 'Android', value: platformStats.android, color: '#10b981' },
+    { name: 'iOS', value: platformStats.ios, color: '#3b82f6' },
+    { name: 'Web', value: platformStats.web, color: '#8b5cf6' },
+  ].filter(d => d.value > 0) : [];
+  const platformTotal = platformStats ? platformStats.android + platformStats.ios + platformStats.web : 0;
 
-  const { stats, activeUsers } = data;
+  const mobileBreakdown = platformStats ? [
+    { name: 'Android', value: platformStats.android, color: '#10b981' },
+    { name: 'iOS', value: platformStats.ios, color: '#3b82f6' },
+  ].filter(d => d.value > 0) : [];
 
   return (
     <div className="space-y-6">
@@ -159,6 +178,22 @@ export default function AdminUserAnalytics() {
         </button>
       </div>
 
+      {loading ? (
+        <div className="flex items-center justify-center py-32">
+          <Loader2 size={32} className="text-emerald-500 animate-spin" />
+        </div>
+      ) : (error || !data) ? (
+        <div className="flex flex-col items-center justify-center py-32 text-slate-500">
+          <AlertCircle size={40} className="text-rose-400 mb-3" />
+          <p className="font-semibold">Failed to load analytics</p>
+          <button
+            onClick={() => fetchData()}
+            className="mt-3 text-sm text-emerald-600 hover:underline"
+          >
+            Retry
+          </button>
+        </div>
+      ) : (<>
       {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <StatCard
@@ -199,6 +234,119 @@ export default function AdminUserAnalytics() {
         />
       </div>
 
+      {/* Platform distribution */}
+      {platformTotal > 0 && (
+        <div className="grid md:grid-cols-2 gap-4">
+          {/* Web vs Mobile */}
+          <div className="bg-white rounded-xl border border-slate-200 p-5">
+            <h2 className="text-sm font-bold text-slate-700 mb-4">Platform Distribution</h2>
+            <div className="flex justify-center">
+              <div className="relative w-48 h-48">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={platformData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={50}
+                      outerRadius={80}
+                      paddingAngle={3}
+                      dataKey="value"
+                      stroke="none"
+                    >
+                      {platformData.map((entry, i) => (
+                        <Cell key={i} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      formatter={(value: unknown, name: unknown) => {
+                        const v = Number(value);
+                        const pct = platformTotal > 0 ? Math.round((v / platformTotal) * 100) : 0;
+                        return [`${v} (${pct}%)`, String(name)];
+                      }}
+                      contentStyle={{ fontSize: 12, borderRadius: 8 }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span className="text-xl font-bold text-slate-800">{compactNum(platformTotal)}</span>
+                  <span className="text-[10px] text-slate-400 font-medium">USERS</span>
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 mt-4">
+              {platformData.map(d => (
+                <div key={d.name} className="flex items-center gap-1.5 text-xs text-slate-600">
+                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: d.color }} />
+                  <span>{d.name}</span>
+                  <span className="font-semibold">{compactNum(d.value)}</span>
+                  <span className="text-slate-400">
+                    ({platformTotal > 0 ? Math.round((d.value / platformTotal) * 100) : 0}%)
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Mobile breakdown: Android vs iOS */}
+          <div className="bg-white rounded-xl border border-slate-200 p-5">
+            <h2 className="text-sm font-bold text-slate-700 mb-4">Mobile Breakdown</h2>
+            {mobileTotal > 0 ? (
+              <>
+                <div className="flex justify-center">
+                  <div className="relative w-48 h-48">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={mobileBreakdown}
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={50}
+                          outerRadius={80}
+                          paddingAngle={3}
+                          dataKey="value"
+                          stroke="none"
+                        >
+                          {mobileBreakdown.map((entry, i) => (
+                            <Cell key={i} fill={entry.color} />
+                          ))}
+                        </Pie>
+                        <Tooltip
+                          formatter={(value: unknown, name: unknown) => {
+                            const v = Number(value);
+                            const pct = mobileTotal > 0 ? Math.round((v / mobileTotal) * 100) : 0;
+                            return [`${v} (${pct}%)`, String(name)];
+                          }}
+                          contentStyle={{ fontSize: 12, borderRadius: 8 }}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                      <span className="text-xl font-bold text-slate-800">{compactNum(mobileTotal)}</span>
+                      <span className="text-[10px] text-slate-400 font-medium">MOBILE</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 mt-4">
+                  {mobileBreakdown.map(d => (
+                    <div key={d.name} className="flex items-center gap-1.5 text-xs text-slate-600">
+                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: d.color }} />
+                      <span>{d.name}</span>
+                      <span className="font-semibold">{compactNum(d.value)}</span>
+                      <span className="text-slate-400">
+                        ({mobileTotal > 0 ? Math.round((d.value / mobileTotal) * 100) : 0}%)
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="text-sm text-slate-400 text-center py-8">No mobile users yet</p>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Active users list */}
       <div className="bg-white rounded-xl border border-slate-200 p-5">
         <div className="flex items-center gap-2 mb-4">
@@ -219,87 +367,23 @@ export default function AdminUserAnalytics() {
           </p>
         ) : (
           <>
-            {/* Desktop table */}
-            <div className="hidden md:block overflow-hidden rounded-lg border border-slate-100">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-100">
-                    <th className="text-left px-4 py-2.5 text-slate-500 font-medium">User</th>
-                    <th className="text-center px-4 py-2.5 text-slate-500 font-medium">Role</th>
-                    <th className="text-left px-4 py-2.5 text-slate-500 font-medium">Device</th>
-                    <th className="text-left px-4 py-2.5 text-slate-500 font-medium">Location</th>
-                    <th className="text-right px-4 py-2.5 text-slate-500 font-medium">Last Seen</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {activeUsers.map(u => {
-                    const DeviceIcon = deviceIcon(u.device.os);
-                    return (
-                      <tr key={u.id} className="border-b border-slate-50 hover:bg-slate-50">
-                        <td className="px-4 py-3">
-                          <div className="font-semibold text-slate-800">{u.name}</div>
-                          <div className="flex items-center gap-1 text-xs text-slate-400 mt-0.5">
-                            <Phone size={10} />
-                            {u.phone}
-                            {u.shopName && (
-                              <>
-                                <span className="mx-1">·</span>
-                                <span>{u.shopName}</span>
-                              </>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-center">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                            u.role === 'TAILOR'
-                              ? 'bg-emerald-100 text-emerald-700'
-                              : 'bg-blue-100 text-blue-700'
-                          }`}>
-                            {u.role}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-1.5 text-slate-600">
-                            <DeviceIcon size={14} className="text-slate-400" />
-                            <span className="text-xs">
-                              {u.device.os} · {u.device.browser}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          {u.location ? (
-                            <div className="flex items-center gap-1 text-xs text-slate-600">
-                              <MapPin size={12} className="text-slate-400 shrink-0" />
-                              <span className="truncate max-w-[180px]">{u.location}</span>
-                            </div>
-                          ) : u.ip ? (
-                            <div className="flex items-center gap-1 text-xs text-slate-400">
-                              <Wifi size={12} className="shrink-0" />
-                              <span>{u.ip}</span>
-                            </div>
-                          ) : (
-                            <span className="text-xs text-slate-300">—</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-right text-xs text-slate-400">
-                          {relativeTime(u.lastActiveAt)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Mobile cards */}
-            <div className="md:hidden space-y-2">
+            <div className="space-y-3">
               {activeUsers.map(u => {
                 const DeviceIcon = deviceIcon(u.device.os);
+                const deviceLine = [
+                  u.device.model || null,
+                  [u.device.os, u.device.osVersion].filter(Boolean).join(' '),
+                ].filter(Boolean).join(' · ');
+                const browserLine = [u.device.browser, u.device.browserVersion].filter(Boolean).join(' ');
+                const locationLine = u.location
+                  ? [u.location.city, u.location.region, u.location.country].filter(Boolean).join(', ')
+                  : null;
                 return (
-                  <div key={u.id} className="border border-slate-100 rounded-lg p-3 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                  <div key={u.id} className="border border-slate-100 rounded-xl p-4 hover:bg-slate-50/50 transition-colors">
+                    {/* Row 1: User info + last seen */}
+                    <div className="flex items-center justify-between gap-3 mb-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                           u.role === 'TAILOR' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'
                         }`}>
                           {u.name.charAt(0).toUpperCase()}
@@ -315,23 +399,64 @@ export default function AdminUserAnalytics() {
                           </div>
                           <div className="flex items-center gap-1 text-[11px] text-slate-400 mt-0.5">
                             <Phone size={9} />
-                            {u.phone}
+                            <span>{u.phone}</span>
+                            {u.shopName && (
+                              <>
+                                <span className="mx-1">·</span>
+                                <span className="truncate">{u.shopName}</span>
+                              </>
+                            )}
                           </div>
                         </div>
                       </div>
-                      <span className="text-[11px] text-slate-400 shrink-0">{relativeTime(u.lastActiveAt)}</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-[11px] text-slate-500">
-                      <div className="flex items-center gap-1">
-                        <DeviceIcon size={12} className="text-slate-400" />
-                        {u.device.os} · {u.device.browser}
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                        </span>
+                        <span className="text-[11px] text-slate-400">{relativeTime(u.lastActiveAt)}</span>
                       </div>
-                      {u.location && (
-                        <div className="flex items-center gap-1">
-                          <MapPin size={12} className="text-slate-400 shrink-0" />
-                          <span className="truncate">{u.location}</span>
+                    </div>
+
+                    {/* Row 2: Detail grid */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 ml-[46px]">
+                      {/* Device */}
+                      <div className="flex items-start gap-1.5">
+                        <DeviceIcon size={13} className="text-slate-400 mt-0.5 shrink-0" />
+                        <div className="text-xs text-slate-600 min-w-0">
+                          <div className="font-medium">{deviceLine}</div>
+                          <div className="text-slate-400">{browserLine}</div>
                         </div>
-                      )}
+                      </div>
+
+                      {/* Location */}
+                      <div className="flex items-start gap-1.5">
+                        <MapPin size={13} className="text-slate-400 mt-0.5 shrink-0" />
+                        <div className="text-xs text-slate-600 min-w-0">
+                          {locationLine ? (
+                            <>
+                              <div className="font-medium">{locationLine}</div>
+                              {u.location?.isp && (
+                                <div className="text-slate-400 truncate">{u.location.isp}</div>
+                              )}
+                            </>
+                          ) : (
+                            <div className="text-slate-400">Unknown</div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* IP */}
+                      <div className="flex items-start gap-1.5">
+                        <Wifi size={13} className="text-slate-400 mt-0.5 shrink-0" />
+                        <div className="text-xs min-w-0">
+                          {u.ip ? (
+                            <div className="font-mono text-slate-500">{u.ip}</div>
+                          ) : (
+                            <div className="text-slate-400">No IP</div>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 );
@@ -340,6 +465,7 @@ export default function AdminUserAnalytics() {
           </>
         )}
       </div>
+      </>)}
     </div>
   );
 }

@@ -93,32 +93,13 @@ export default function AdminMeasurements() {
     setSelectedField(fields.length > 0 ? fields[0] : '');
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-4 border-slate-200 border-t-purple-500 rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  if (!data) return <div className="text-center py-20 text-slate-500">Failed to load analytics</div>;
-
-  if (data.totalMeasurements === 0) {
-    return (
-      <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-slate-800">Measurement Analytics</h1>
-        <div className="text-center py-16 text-slate-500">No measurement data yet</div>
-      </div>
-    );
-  }
-
-  const distData = data.garmentDistribution.slice(0, 6);
-  const garmentFields = data.sizeDistribution[selectedGarment] || {};
+  const distData = data ? data.garmentDistribution.slice(0, 6) : [];
+  const garmentFields = data ? (data.sizeDistribution[selectedGarment] || {}) : {};
   const fieldNames = Object.keys(garmentFields);
   const currentBuckets = selectedField ? (garmentFields[selectedField] || []) : [];
-  const selectedStats = data.avgMeasurements[selectedGarment] || [];
+  const selectedStats = data ? (data.avgMeasurements[selectedGarment] || []) : [];
   const currentFieldStat = selectedStats.find(s => s.field === selectedField);
-  const trendData = data.monthlyTrend.map(m => ({ month: formatMonth(m.month), total: m.total }));
+  const trendData = data ? data.monthlyTrend.map(m => ({ month: formatMonth(m.month), total: m.total })) : [];
 
   return (
     <div className="space-y-6">
@@ -127,6 +108,15 @@ export default function AdminMeasurements() {
         <p className="text-sm text-slate-500 mt-0.5">Aggregate size data — no personal information</p>
       </div>
 
+      {loading ? (
+        <div className="flex items-center justify-center py-20">
+          <div className="w-8 h-8 border-4 border-slate-200 border-t-purple-500 rounded-full animate-spin" />
+        </div>
+      ) : !data ? (
+        <div className="text-center py-20 text-slate-500">Failed to load analytics</div>
+      ) : data.totalMeasurements === 0 ? (
+        <div className="text-center py-16 text-slate-500">No measurement data yet</div>
+      ) : (<>
       {/* KPI */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3">
@@ -370,6 +360,7 @@ export default function AdminMeasurements() {
           </div>
         )}
       </div>
+      </>)}
     </div>
   );
 }

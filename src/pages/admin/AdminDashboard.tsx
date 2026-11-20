@@ -202,48 +202,23 @@ export default function AdminDashboard() {
       .finally(() => setRecentUsersLoading(false));
   }, [recentUsersFilter]);
 
-  /* loading */
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-32">
-        <Loader2 size={32} className="text-emerald-500 animate-spin" />
-      </div>
-    );
-  }
-
-  /* error */
-  if (error || !stats) {
-    return (
-      <div className="flex flex-col items-center justify-center py-32 text-slate-500">
-        <AlertCircle size={40} className="text-rose-400 mb-3" />
-        <p className="font-semibold">Failed to load dashboard data</p>
-        <button
-          onClick={() => window.location.reload()}
-          className="mt-3 text-sm text-emerald-600 hover:underline"
-        >
-          Retry
-        </button>
-      </div>
-    );
-  }
-
   /* ---------- derived data ---------- */
 
   // Orders by status pie data
-  const orderStatusData = Object.entries(stats.ordersByStatus).map(([name, value]) => ({
+  const orderStatusData = stats ? Object.entries(stats.ordersByStatus).map(([name, value]) => ({
     name,
     value,
     color: ORDER_STATUS_COLORS[name] || '#94a3b8',
-  }));
+  })) : [];
   const totalOrdersCount = orderStatusData.reduce((s, d) => s + d.value, 0);
 
   // Subscriptions by plan pie data
-  const planData = Object.entries(stats.subscriptionsByPlan).map(([name, data]) => ({
+  const planData = stats ? Object.entries(stats.subscriptionsByPlan).map(([name, data]) => ({
     name,
     value: data.count,
     revenue: data.revenue,
     color: PLAN_COLORS[name] || '#94a3b8',
-  }));
+  })) : [];
 
   // Revenue chart data (convert paise to rupees)
   const revenueData = (revenue?.months || []).map((m) => ({
@@ -253,11 +228,11 @@ export default function AdminDashboard() {
   }));
 
   // Registrations data
-  const registrationData = stats.registrationsByMonth.map((r) => ({
+  const registrationData = stats ? stats.registrationsByMonth.map((r) => ({
     month: formatMonth(r.month),
     tailors: r.tailors,
     customers: r.customers,
-  }));
+  })) : [];
 
   // Top tailors max for bar
   const maxCustomerCount = customers?.topTailors.length
@@ -279,6 +254,22 @@ export default function AdminDashboard() {
         />
       </div>
 
+      {loading ? (
+        <div className="flex items-center justify-center py-32">
+          <Loader2 size={32} className="text-emerald-500 animate-spin" />
+        </div>
+      ) : (error || !stats) ? (
+        <div className="flex flex-col items-center justify-center py-32 text-slate-500">
+          <AlertCircle size={40} className="text-rose-400 mb-3" />
+          <p className="font-semibold">Failed to load dashboard data</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-3 text-sm text-emerald-600 hover:underline"
+          >
+            Retry
+          </button>
+        </div>
+      ) : (<>
       {/* ===== Row 1: KPI Cards ===== */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <KpiCard
@@ -698,6 +689,7 @@ export default function AdminDashboard() {
           )}
         </div>
       </div>
+      </>)}
     </div>
   );
 }

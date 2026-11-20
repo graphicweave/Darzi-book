@@ -91,14 +91,6 @@ export default function AdminPlans() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 size={24} className="animate-spin text-slate-400" />
-      </div>
-    );
-  }
-
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
@@ -110,6 +102,11 @@ export default function AdminPlans() {
         Update plan names, prices, and features. Changes take effect immediately for new subscriptions.
       </p>
 
+      {loading ? (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 size={24} className="animate-spin text-slate-400" />
+        </div>
+      ) : (
       <div className="grid gap-4">
         {plans.map(plan => (
           <div key={plan.id} className="bg-white rounded-xl border border-slate-200 p-5">
@@ -239,6 +236,7 @@ export default function AdminPlans() {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }

@@ -104,33 +104,22 @@ export default function AdminGarments() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-4 border-slate-200 border-t-emerald-500 rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  if (!data) {
-    return <div className="text-center py-20 text-slate-500">Failed to load garment analytics</div>;
-  }
-
-  if (data.garmentDistribution.length === 0) {
-    return (
-      <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-slate-800">Garment Analytics</h1>
-        <div className="text-center py-16 text-slate-500">No garment data yet</div>
-      </div>
-    );
-  }
-
-  const distData = groupTop5(data.garmentDistribution, 'garmentType', 'count');
-  const revData = groupTop5(data.garmentRevenue, 'garmentType', 'totalRevenue');
+  const distData = data ? groupTop5(data.garmentDistribution, 'garmentType', 'count') : [];
+  const revData = data ? groupTop5(data.garmentRevenue, 'garmentType', 'totalRevenue') : [];
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-slate-800">Garment Analytics</h1>
+
+      {loading ? (
+        <div className="flex items-center justify-center py-20">
+          <div className="w-8 h-8 border-4 border-slate-200 border-t-emerald-500 rounded-full animate-spin" />
+        </div>
+      ) : !data ? (
+        <div className="text-center py-20 text-slate-500">Failed to load garment analytics</div>
+      ) : data.garmentDistribution.length === 0 ? (
+        <div className="text-center py-16 text-slate-500">No garment data yet</div>
+      ) : (<>
 
       <div className="grid md:grid-cols-2 gap-4">
         {/* Most Stitched */}
@@ -189,6 +178,7 @@ export default function AdminGarments() {
           </div>
         </div>
       )}
+      </>)}
     </div>
   );
 }
