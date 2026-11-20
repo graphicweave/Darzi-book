@@ -11,6 +11,8 @@ import VoiceRecorder from '../components/VoiceRecorder';
 import { useI18n } from '../i18n/context';
 import { useToast } from '../components/Toast';
 import { DetailLoader } from '../components/PageLoader';
+import { HAS_SPEECH, startSpeech } from '../hooks/useSpeech';
+import type { SpeechSession } from '../hooks/useSpeech';
 import { Trash2, Plus, X, Mic, MicOff } from 'lucide-react';
 
 export default function MeasurementForm() {
@@ -297,9 +299,6 @@ function parseVoiceText(text: string): { label: string; value: string } | null {
   return { label, value };
 }
 
-const HAS_SPEECH = typeof window !== 'undefined' &&
-  ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
-
 const SPEECH_LANG: Record<string, string> = { en: 'en-IN', hi: 'hi-IN', ur: 'ur-PK' };
 
 export function DefinedMeasurementFields({ fields, values, onChange }: {
@@ -312,7 +311,7 @@ export function DefinedMeasurementFields({ fields, values, onChange }: {
   const [activeField, setActiveField] = useState<string | null>(null);
   const [lastHeard, setLastHeard] = useState('');
   const [flash, setFlash] = useState(false);
-  const recognitionRef = useRef<any>(null);
+  const sessionRef = useRef<SpeechSession | null>(null);
   const valuesRef = useRef(values);
   valuesRef.current = values;
   const activeFieldRef = useRef(activeField);
@@ -330,10 +329,8 @@ export function DefinedMeasurementFields({ fields, values, onChange }: {
 
   useEffect(() => {
     return () => {
-      if (recognitionRef.current) {
-        try { recognitionRef.current.stop(); } catch {}
-        recognitionRef.current = null;
-      }
+      sessionRef.current?.stop();
+      sessionRef.current = null;
     };
   }, []);
 
@@ -419,52 +416,29 @@ export function DefinedMeasurementFields({ fields, values, onChange }: {
     setLastHeard(cleaned);
   }
 
-  function toggleVoice() {
+  async function toggleVoice() {
     if (listening) {
-      const rec = recognitionRef.current;
-      recognitionRef.current = null;
-      try { rec?.stop(); } catch {}
+      sessionRef.current?.stop();
+      sessionRef.current = null;
       setListening(false);
       return;
     }
 
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) return;
+    setListening(true);
+    setLastHeard('');
+    if (!activeField && fields.length > 0) setActiveField(fields[0].key);
 
-    const recognition = new SR();
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.lang = SPEECH_LANG[lang] || 'en-IN';
+    const session = await startSpeech(
+      SPEECH_LANG[lang] || 'en-IN',
+      (text) => handleVoiceResult(text),
+      () => { sessionRef.current = null; setListening(false); },
+    );
 
-    recognition.onresult = (event: any) => {
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        if (event.results[i].isFinal) {
-          handleVoiceResult(event.results[i][0].transcript);
-        }
-      }
-    };
-
-    recognition.onerror = (e: any) => {
-      if (e.error !== 'no-speech') {
-        recognitionRef.current = null;
-        setListening(false);
-      }
-    };
-
-    recognition.onend = () => {
-      recognitionRef.current = null;
+    if (!session) {
       setListening(false);
-    };
-
-    recognitionRef.current = recognition;
-    try {
-      recognition.start();
-      setListening(true);
-      setLastHeard('');
-      if (!activeField && fields.length > 0) setActiveField(fields[0].key);
-    } catch {
-      setListening(false);
+      return;
     }
+    sessionRef.current = session;
   }
 
   function startVoiceForField(fieldKey: string) {
@@ -473,9 +447,8 @@ export function DefinedMeasurementFields({ fields, values, onChange }: {
       return;
     }
     if (listening) {
-      const rec = recognitionRef.current;
-      recognitionRef.current = null;
-      try { rec?.stop(); } catch {}
+      sessionRef.current?.stop();
+      sessionRef.current = null;
       setListening(false);
     }
     setActiveField(fieldKey);
@@ -605,17 +578,14 @@ export function FreeMeasurementFields({ values, onChange }: {
   const [listening, setListening] = useState(false);
   const [lastHeard, setLastHeard] = useState('');
   const [flash, setFlash] = useState(false);
-  const recognitionRef = useRef<any>(null);
+  const sessionRef = useRef<SpeechSession | null>(null);
   const entriesRef = useRef(entries);
   entriesRef.current = entries;
 
   useEffect(() => {
     return () => {
-      if (recognitionRef.current) {
-        const rec = recognitionRef.current;
-        recognitionRef.current = null;
-        try { rec.stop(); } catch {}
-      }
+      sessionRef.current?.stop();
+      sessionRef.current = null;
     };
   }, []);
 
@@ -666,56 +636,34 @@ export function FreeMeasurementFields({ values, onChange }: {
     setTimeout(() => setFlash(false), 600);
   }
 
-  function toggleVoice() {
+  async function toggleVoice() {
     if (listening) {
-      const rec = recognitionRef.current;
-      recognitionRef.current = null;
-      try { rec?.stop(); } catch {}
+      sessionRef.current?.stop();
+      sessionRef.current = null;
       setListening(false);
       return;
     }
 
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) return;
+    setListening(true);
+    setLastHeard('');
 
-    const recognition = new SR();
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.lang = SPEECH_LANG[lang] || 'en-IN';
-
-    recognition.onresult = (event: any) => {
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        if (event.results[i].isFinal) {
-          const text = event.results[i][0].transcript;
-          setLastHeard(text.trim());
-          const parsed = parseVoiceText(text);
-          if (parsed) {
-            addVoiceEntry(parsed.label, parsed.value);
-          }
+    const session = await startSpeech(
+      SPEECH_LANG[lang] || 'en-IN',
+      (text) => {
+        setLastHeard(text.trim());
+        const parsed = parseVoiceText(text);
+        if (parsed) {
+          addVoiceEntry(parsed.label, parsed.value);
         }
-      }
-    };
+      },
+      () => { sessionRef.current = null; setListening(false); },
+    );
 
-    recognition.onerror = (e: any) => {
-      if (e.error !== 'no-speech') {
-        recognitionRef.current = null;
-        setListening(false);
-      }
-    };
-
-    recognition.onend = () => {
-      recognitionRef.current = null;
+    if (!session) {
       setListening(false);
-    };
-
-    recognitionRef.current = recognition;
-    try {
-      recognition.start();
-      setListening(true);
-      setLastHeard('');
-    } catch {
-      setListening(false);
+      return;
     }
+    sessionRef.current = session;
   }
 
   return (
