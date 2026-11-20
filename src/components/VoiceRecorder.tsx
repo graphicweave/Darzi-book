@@ -11,13 +11,6 @@ function getRecordingMime(): string {
   return '';
 }
 
-function mimeToExt(mime: string): string {
-  if (mime.includes('mp4')) return 'mp4';
-  if (mime.includes('aac')) return 'aac';
-  if (mime.includes('ogg')) return 'ogg';
-  return 'webm';
-}
-
 interface Props {
   audio?: Blob;
   audioUrl?: string;

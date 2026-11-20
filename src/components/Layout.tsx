@@ -2,7 +2,6 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Home, Users, ClipboardList, Settings, Scissors, UsersRound } from 'lucide-react';
 import { useI18n } from '../i18n/context';
 import { useAuth } from '../auth/context';
-import LangDropdown from './LangDropdown';
 
 export default function Layout() {
   return (
@@ -35,10 +34,10 @@ export default function Layout() {
 // ─── Mobile (unchanged) ─────────────────────────────────────────
 
 function MobileHeader() {
-  const { lang, setLang, t } = useI18n();
+  const { t } = useI18n();
 
   return (
-    <div className="bg-primary-600 text-white px-4 py-3 flex items-center justify-between" dir="ltr">
+    <div className="bg-primary-600 text-white px-4 py-3 flex items-center" dir="ltr">
       <div className="flex items-center gap-2">
         <div className="w-8 h-8 bg-primary-500 rounded-lg flex items-center justify-center">
           <Scissors size={18} />
@@ -48,7 +47,6 @@ function MobileHeader() {
           <p className="text-[10px] text-primary-200 leading-tight">{t.app.tagline}</p>
         </div>
       </div>
-      <LangDropdown lang={lang} setLang={setLang} />
     </div>
   );
 }
@@ -101,10 +99,10 @@ function MobileBottomNav() {
 // ─── Desktop ────────────────────────────────────────────────────
 
 function DesktopHeader() {
-  const { lang, setLang, t } = useI18n();
+  const { t } = useI18n();
 
   return (
-    <header className="bg-primary-600 text-white px-6 py-3 flex items-center justify-between shadow-sm z-50" dir="ltr">
+    <header className="bg-primary-600 text-white px-6 py-3 flex items-center shadow-sm z-50" dir="ltr">
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 bg-primary-500 rounded-lg flex items-center justify-center">
           <Scissors size={20} />
@@ -114,7 +112,6 @@ function DesktopHeader() {
           <p className="text-[11px] text-primary-200 leading-tight">{t.app.tagline}</p>
         </div>
       </div>
-      <LangDropdown lang={lang} setLang={setLang} />
     </header>
   );
 }

@@ -1,5 +1,16 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3050';
 
+let cachedDeviceModel: string | null = null;
+(async () => {
+  try {
+    const ua = (navigator as any).userAgentData;
+    if (ua?.getHighEntropyValues) {
+      const h = await ua.getHighEntropyValues(['model']);
+      if (h.model) cachedDeviceModel = h.model;
+    }
+  } catch {}
+})();
+
 function getToken(): string | null {
   return localStorage.getItem('darzibook-token');
 }
@@ -52,6 +63,7 @@ export async function apiFetch(path: string, opts: RequestInit = {}): Promise<an
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;
   if (opts.body && typeof opts.body === 'string') headers['Content-Type'] = 'application/json';
+  if (cachedDeviceModel) headers['X-Device-Model'] = cachedDeviceModel;
 
   const res = await fetch(`${API_URL}${path}`, { ...opts, headers });
 

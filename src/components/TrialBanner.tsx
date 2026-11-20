@@ -10,12 +10,12 @@ export default function TrialBanner() {
 
   if (loading || !sub) return null;
 
-  // Subscription expiring reminder (within 1 day)
+  // Subscription expiring reminder (within 3 days)
   if (sub.subscription?.status === 'ACTIVE' && sub.subscription.expiresAt) {
     const msLeft = new Date(sub.subscription.expiresAt).getTime() - Date.now();
-    const hoursLeft = msLeft / (1000 * 60 * 60);
-    if (hoursLeft <= 24 && hoursLeft > 0) {
-      const isToday = hoursLeft <= 12;
+    const daysLeft = msLeft / (1000 * 60 * 60 * 24);
+    if (daysLeft <= 3 && daysLeft > 0) {
+      const isToday = daysLeft <= 0.5;
       return (
         <div className="bg-red-50 border border-red-200 rounded-2xl p-3 mb-4 flex items-center gap-3">
           <AlertTriangle size={18} className="text-red-500 shrink-0" />
@@ -36,17 +36,18 @@ export default function TrialBanner() {
     return null;
   }
 
-  // Trial banner
+  // Trial banner — only show when 3 or fewer days left
   if (sub.trial.expired) return null;
 
   const days = sub.trial.daysLeft;
-  const urgent = days <= 3;
+  if (days > 3) return null;
+
   const lastDay = days <= 1;
 
-  const bg = lastDay ? 'bg-red-50 border-red-200' : urgent ? 'bg-amber-50 border-amber-200' : 'bg-primary-50 border-primary-200';
-  const text = lastDay ? 'text-red-700' : urgent ? 'text-amber-700' : 'text-primary-700';
-  const iconColor = lastDay ? 'text-red-500' : urgent ? 'text-amber-500' : 'text-primary-500';
-  const btnBg = lastDay ? 'bg-red-600 active:bg-red-700' : urgent ? 'bg-amber-600 active:bg-amber-700' : 'bg-primary-600 active:bg-primary-700';
+  const bg = lastDay ? 'bg-red-50 border-red-200' : 'bg-amber-50 border-amber-200';
+  const text = lastDay ? 'text-red-700' : 'text-amber-700';
+  const iconColor = lastDay ? 'text-red-500' : 'text-amber-500';
+  const btnBg = lastDay ? 'bg-red-600 active:bg-red-700' : 'bg-amber-600 active:bg-amber-700';
 
   const message = lastDay
     ? t.subscription.trialLastDay

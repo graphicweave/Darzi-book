@@ -174,7 +174,11 @@ export default function MeasurementForm() {
                 <h3 className="text-sm font-bold text-slate-800">{selectedGarment.name} {t.measurement.title}</h3>
                 <span className="text-xs text-slate-400">{t.measurement.inInches}</span>
               </div>
-              <FreeMeasurementFields values={values} onChange={setValues} />
+              {selectedGarment.fields.length > 0 ? (
+                <DefinedMeasurementFields fields={selectedGarment.fields} values={values} onChange={setValues} />
+              ) : (
+                <FreeMeasurementFields values={values} onChange={setValues} />
+              )}
             </div>
 
             <div>
@@ -296,11 +300,300 @@ function parseVoiceText(text: string): { label: string; value: string } | null {
 const HAS_SPEECH = typeof window !== 'undefined' &&
   ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
 
+const SPEECH_LANG: Record<string, string> = { en: 'en-IN', hi: 'hi-IN', ur: 'ur-PK' };
+
+export function DefinedMeasurementFields({ fields, values, onChange }: {
+  fields: { key: string; label: string }[];
+  values: Record<string, string>;
+  onChange: (v: Record<string, string>) => void;
+}) {
+  const { t, lang } = useI18n();
+  const [listening, setListening] = useState(false);
+  const [activeField, setActiveField] = useState<string | null>(null);
+  const [lastHeard, setLastHeard] = useState('');
+  const [flash, setFlash] = useState(false);
+  const recognitionRef = useRef<any>(null);
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
+  const activeFieldRef = useRef(activeField);
+  activeFieldRef.current = activeField;
+  const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+
+  const [extraFields, setExtraFields] = useState<{ label: string; value: string }[]>(() => {
+    const definedKeys = new Set(fields.map(f => f.key));
+    return Object.entries(values)
+      .filter(([k]) => !definedKeys.has(k))
+      .map(([k, v]) => ({ label: k.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '), value: v }));
+  });
+  const extraRef = useRef(extraFields);
+  extraRef.current = extraFields;
+
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch {}
+        recognitionRef.current = null;
+      }
+    };
+  }, []);
+
+  function updateValue(key: string, val: string) {
+    const updated = { ...values, [key]: val };
+    syncExtraToParent(updated, extraFields);
+  }
+
+  function syncExtraToParent(base: Record<string, string>, extras: { label: string; value: string }[]) {
+    const merged = { ...base };
+    for (const e of extras) {
+      if (!e.label.trim()) continue;
+      const key = e.label.trim().toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+      if (key) merged[key] = e.value;
+    }
+    onChange(merged);
+  }
+
+  function updateExtra(i: number, field: 'label' | 'value', val: string) {
+    const updated = extraFields.map((e, j) => j === i ? { ...e, [field]: val } : e);
+    setExtraFields(updated);
+    syncExtraToParent(values, updated);
+  }
+
+  function addExtra() {
+    setExtraFields([...extraFields, { label: '', value: '' }]);
+  }
+
+  function removeExtra(i: number) {
+    const updated = extraFields.filter((_, j) => j !== i);
+    setExtraFields(updated);
+    syncExtraToParent(values, updated);
+  }
+
+  function handleVoiceResult(text: string) {
+    const cleaned = text.trim().replace(/\s*(inches?|inch|in)\s*$/i, '').trim();
+    const numMatch = cleaned.match(/(\d+(?:[.,]\d+)?)\s*$/);
+
+    if (numMatch) {
+      const numVal = numMatch[1].replace(',', '.');
+      const prefix = cleaned.slice(0, -numMatch[0].length).trim().toLowerCase();
+
+      if (prefix) {
+        const match = fields.find(f =>
+          f.label.toLowerCase() === prefix ||
+          f.key === prefix ||
+          f.label.toLowerCase().startsWith(prefix) ||
+          prefix.startsWith(f.label.toLowerCase())
+        );
+        if (match) {
+          const updated = { ...valuesRef.current, [match.key]: numVal };
+          syncExtraToParent(updated, extraRef.current);
+          setLastHeard(`${match.label} ${numVal}`);
+          setFlash(true);
+          setTimeout(() => setFlash(false), 600);
+          const keys = fields.map(f => f.key);
+          const idx = keys.indexOf(match.key);
+          if (idx < keys.length - 1) {
+            setActiveField(keys[idx + 1]);
+            inputRefs.current[keys[idx + 1]]?.focus();
+          }
+          return;
+        }
+      }
+
+      const currentKey = activeFieldRef.current;
+      if (currentKey) {
+        const updated = { ...valuesRef.current, [currentKey]: numVal };
+        syncExtraToParent(updated, extraRef.current);
+        setLastHeard(`${fields.find(f => f.key === currentKey)?.label ?? currentKey} ${numVal}`);
+        setFlash(true);
+        setTimeout(() => setFlash(false), 600);
+        const keys = fields.map(f => f.key);
+        const idx = keys.indexOf(currentKey);
+        if (idx < keys.length - 1) {
+          setActiveField(keys[idx + 1]);
+          inputRefs.current[keys[idx + 1]]?.focus();
+        }
+        return;
+      }
+    }
+
+    setLastHeard(cleaned);
+  }
+
+  function toggleVoice() {
+    if (listening) {
+      const rec = recognitionRef.current;
+      recognitionRef.current = null;
+      try { rec?.stop(); } catch {}
+      setListening(false);
+      return;
+    }
+
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) return;
+
+    const recognition = new SR();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = SPEECH_LANG[lang] || 'en-IN';
+
+    recognition.onresult = (event: any) => {
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          handleVoiceResult(event.results[i][0].transcript);
+        }
+      }
+    };
+
+    recognition.onerror = (e: any) => {
+      if (e.error !== 'no-speech') {
+        recognitionRef.current = null;
+        setListening(false);
+      }
+    };
+
+    recognition.onend = () => {
+      recognitionRef.current = null;
+      setListening(false);
+    };
+
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+      setListening(true);
+      setLastHeard('');
+      if (!activeField && fields.length > 0) setActiveField(fields[0].key);
+    } catch {
+      setListening(false);
+    }
+  }
+
+  function startVoiceForField(fieldKey: string) {
+    if (listening && activeField === fieldKey) {
+      toggleVoice();
+      return;
+    }
+    if (listening) {
+      const rec = recognitionRef.current;
+      recognitionRef.current = null;
+      try { rec?.stop(); } catch {}
+      setListening(false);
+    }
+    setActiveField(fieldKey);
+    inputRefs.current[fieldKey]?.focus();
+    toggleVoice();
+  }
+
+  return (
+    <div className="space-y-2">
+      {listening && lastHeard && (
+        <div className={`text-center text-xs px-3 py-1.5 rounded-lg transition-colors ${
+          flash ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-50 text-slate-500'
+        }`}>
+          {flash ? t.measureEntry.addedPrefix : t.measureEntry.heardPrefix}&ldquo;{lastHeard}&rdquo;
+        </div>
+      )}
+
+      {fields.map(field => {
+        const isActive = activeField === field.key;
+        const isListeningHere = isActive && listening;
+        return (
+          <div
+            key={field.key}
+            className={`flex items-center gap-2 px-2 py-1.5 -mx-2 rounded-xl transition-colors ${isListeningHere ? 'bg-primary-50' : ''}`}
+          >
+            <span className={`w-24 flex-shrink-0 text-sm font-medium truncate transition-colors ${
+              isListeningHere ? 'text-primary-700 font-bold' : 'text-slate-700'
+            }`}>
+              {field.label}
+            </span>
+            <div className="flex-1 relative">
+              <input
+                ref={el => { inputRefs.current[field.key] = el; }}
+                type="number"
+                step="0.25"
+                min="0"
+                value={values[field.key] ?? ''}
+                onChange={e => updateValue(field.key, e.target.value)}
+                onFocus={() => setActiveField(field.key)}
+                placeholder="0"
+                className={`w-full px-3 py-2.5 bg-slate-50 rounded-xl border text-base text-center font-medium focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors ${
+                  isListeningHere ? 'border-primary-400 bg-primary-50 ring-2 ring-primary-200' : 'border-slate-200'
+                }`}
+              />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">"</span>
+            </div>
+            {HAS_SPEECH && (
+              <button
+                type="button"
+                onClick={() => startVoiceForField(field.key)}
+                className={`p-2 rounded-xl flex-shrink-0 transition-all ${
+                  isListeningHere
+                    ? 'bg-rose-500 text-white shadow-md shadow-rose-200'
+                    : 'text-slate-400 active:bg-slate-100 hover:text-primary-600'
+                }`}
+                title={isListeningHere ? 'Stop' : 'Speak'}
+              >
+                {isListeningHere ? (
+                  <span className="relative flex h-4 w-4">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                    <MicOff size={16} className="relative" />
+                  </span>
+                ) : (
+                  <Mic size={16} />
+                )}
+              </button>
+            )}
+          </div>
+        );
+      })}
+
+      {extraFields.map((entry, i) => (
+        <div key={`extra-${i}`} className="flex items-center gap-2">
+          <input
+            type="text"
+            value={entry.label}
+            onChange={e => updateExtra(i, 'label', e.target.value)}
+            placeholder={t.measureEntry.fieldPlaceholder}
+            className="w-28 flex-shrink-0 px-3 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+          />
+          <div className="flex-1 relative">
+            <input
+              type="number"
+              step="0.25"
+              min="0"
+              value={entry.value}
+              onChange={e => updateExtra(i, 'value', e.target.value)}
+              placeholder="0"
+              className="w-full px-3 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-base text-center font-medium focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            />
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">"</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => removeExtra(i)}
+            className="p-1.5 text-slate-400 hover:text-rose-500 transition-colors flex-shrink-0"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      ))}
+
+      <button
+        type="button"
+        onClick={addExtra}
+        className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg active:bg-slate-200 transition-colors"
+      >
+        <Plus size={14} /> {t.measureEntry.addMoreFields}
+      </button>
+    </div>
+  );
+}
+
 export function FreeMeasurementFields({ values, onChange }: {
   values: Record<string, string>;
   onChange: (v: Record<string, string>) => void;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [entries, setEntries] = useState<{ label: string; value: string }[]>(() => {
     const existing = Object.entries(values);
     if (existing.length === 0) return [{ label: '', value: '' }];
@@ -386,9 +679,9 @@ export function FreeMeasurementFields({ values, onChange }: {
     if (!SR) return;
 
     const recognition = new SR();
-    recognition.continuous = true;
+    recognition.continuous = false;
     recognition.interimResults = false;
-    recognition.lang = 'en-IN';
+    recognition.lang = SPEECH_LANG[lang] || 'en-IN';
 
     recognition.onresult = (event: any) => {
       for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -411,9 +704,8 @@ export function FreeMeasurementFields({ values, onChange }: {
     };
 
     recognition.onend = () => {
-      if (recognitionRef.current === recognition) {
-        try { recognition.start(); } catch { setListening(false); }
-      }
+      recognitionRef.current = null;
+      setListening(false);
     };
 
     recognitionRef.current = recognition;

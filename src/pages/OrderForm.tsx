@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronRight, Ruler, Plus, ArrowLeft, Camera, X, UsersRound } from 'lucide-react';
-import { addOrder, addMeasurement, addVoiceNote, uploadFabricPhoto, useCustomers, useCustomer, useFamilyMembers, useMeasurements, useGarments, useDebouncedValue, useStudioMembers } from '../hooks/useDB';
+import { addOrder, addMeasurement, addVoiceNote, uploadFabricPhoto, useCustomersLoading, useCustomer, useFamilyMembers, useMeasurements, useGarments, useDebouncedValue, useStudioMembers } from '../hooks/useDB';
 import PersonPicker from '../components/PersonPicker';
 import VoiceRecorder from '../components/VoiceRecorder';
 import { useAuth } from '../auth/context';
 import { useI18n } from '../i18n/context';
 import { useToast } from '../components/Toast';
-import { GarmentPicker, resolveGarment, GarmentIcon, garmentDisplayName, FreeMeasurementFields } from './MeasurementForm';
+import { GarmentPicker, resolveGarment, GarmentIcon, garmentDisplayName, FreeMeasurementFields, DefinedMeasurementFields } from './MeasurementForm';
+import { ListLoader } from '../components/PageLoader';
 
 export default function OrderForm() {
   const { t } = useI18n();
@@ -45,7 +46,7 @@ export default function OrderForm() {
 
   const [customerSearch, setCustomerSearch] = useState('');
   const debouncedCustomerSearch = useDebouncedValue(customerSearch);
-  const customers = useCustomers(debouncedCustomerSearch);
+  const { data: customers, loading: customersLoading } = useCustomersLoading(debouncedCustomerSearch);
   const customer = useCustomer(customerId || undefined);
   const familyMembers = useFamilyMembers(customerId || undefined);
   const measurements = useMeasurements(customerId || undefined);
@@ -160,30 +161,33 @@ export default function OrderForm() {
             onChange={e => setCustomerSearch(e.target.value)}
             className="w-full px-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
           />
-          <div className="space-y-2 max-h-[60vh] overflow-y-auto">
-            {customers?.map(c => (
-              <button
-                key={c.id}
-                onClick={() => {
-                  setCustomerId(c.id!);
-                  setStep(2);
-                }}
-                className="w-full flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-100 active:bg-slate-50 transition-colors text-left"
-              >
-                <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
-                  <span className="text-base font-bold text-primary-700">
-                    {c.name.charAt(0).toUpperCase()}
-                  </span>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-semibold text-slate-800">{c.name}</div>
-                  <div className="text-xs text-slate-400">{c.phone}</div>
-                </div>
-                <ChevronRight size={16} className="text-slate-300" />
-              </button>
-            ))}
-          </div>
-          {(!customers || customers.length === 0) && (
+          {customersLoading ? (
+            <ListLoader count={4} />
+          ) : customers && customers.length > 0 ? (
+            <div className="space-y-2 max-h-[60vh] overflow-y-auto">
+              {customers.map(c => (
+                <button
+                  key={c.id}
+                  onClick={() => {
+                    setCustomerId(c.id!);
+                    setStep(2);
+                  }}
+                  className="w-full flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-100 active:bg-slate-50 transition-colors text-left"
+                >
+                  <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
+                    <span className="text-base font-bold text-primary-700">
+                      {c.name.charAt(0).toUpperCase()}
+                    </span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-semibold text-slate-800">{c.name}</div>
+                    <div className="text-xs text-slate-400">{c.phone}</div>
+                  </div>
+                  <ChevronRight size={16} className="text-slate-300" />
+                </button>
+              ))}
+            </div>
+          ) : (
             <div className="text-center py-8">
               <p className="text-sm text-slate-400 mb-3">{t.order.noCustomersFound}</p>
               <button
@@ -315,7 +319,11 @@ export default function OrderForm() {
                         {t.common.cancel}
                       </button>
                     </div>
-                    <FreeMeasurementFields values={measurementValues} onChange={setMeasurementValues} />
+                    {selectedGarment && selectedGarment.fields.length > 0 ? (
+                      <DefinedMeasurementFields fields={selectedGarment.fields} values={measurementValues} onChange={setMeasurementValues} />
+                    ) : (
+                      <FreeMeasurementFields values={measurementValues} onChange={setMeasurementValues} />
+                    )}
                   </div>
                 )}
               </div>

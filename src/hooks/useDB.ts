@@ -120,9 +120,13 @@ export function useCustomersPaginated(search?: string) {
   return usePaginatedApi<Customer>(`/customers${q}`, [search]);
 }
 
-export function useOrdersPaginated(filters?: { status?: OrderStatus }) {
-  const q = filters?.status ? `?status=${filters.status}` : '';
-  return usePaginatedApi<Order & { customer?: { id: number; name: string; phone: string }; familyMember?: { id: number; name: string; relation: string } | null }>(`/orders${q}`, [filters?.status]);
+export function useOrdersPaginated(filters?: { status?: OrderStatus; search?: string; dateFrom?: string }) {
+  const params = new URLSearchParams();
+  if (filters?.status) params.set('status', filters.status);
+  if (filters?.search) params.set('search', filters.search);
+  if (filters?.dateFrom) params.set('dateFrom', filters.dateFrom);
+  const q = params.toString() ? `?${params}` : '';
+  return usePaginatedApi<Order & { customer?: { id: number; name: string; phone: string }; familyMember?: { id: number; name: string; relation: string } | null }>(`/orders${q}`, [filters?.status, filters?.search, filters?.dateFrom]);
 }
 
 export function useCustomers(search?: string) {

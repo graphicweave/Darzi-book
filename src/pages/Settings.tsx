@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Info, LogOut, Plus, Pencil, Trash2, X, Upload, UploadCloud, Loader2, CreditCard, Crown, ChevronRight, Download, AlertTriangle } from 'lucide-react';
-import { useI18n } from '../i18n/context';
+import { Info, LogOut, Plus, Pencil, Trash2, X, Upload, UploadCloud, Loader2, CreditCard, Crown, ChevronRight, Download, AlertTriangle, Globe } from 'lucide-react';
+import { useI18n, type Lang } from '../i18n/context';
 import { useToast } from '../components/Toast';
 import { useAuth } from '../auth/context';
 import { api } from '../api/client';
@@ -13,8 +13,14 @@ import PageHeader from '../components/PageHeader';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { ListLoader } from '../components/PageLoader';
 
+const LANGUAGES: { value: Lang; native: string }[] = [
+  { value: 'en', native: 'English' },
+  { value: 'hi', native: 'हिन्दी' },
+  { value: 'ur', native: 'اردو' },
+];
+
 export default function Settings() {
-  const { t } = useI18n();
+  const { t, lang, setLang } = useI18n();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [showLogout, setShowLogout] = useState(false);
@@ -54,6 +60,29 @@ export default function Settings() {
           </div>
         )}
 
+        {/* Language */}
+        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2.5">
+            <Globe size={18} className="text-primary-600" />
+            <h3 className="text-sm font-bold text-slate-800">{t.settings.language}</h3>
+          </div>
+          <div className="px-4 py-3 flex gap-2">
+            {LANGUAGES.map(l => (
+              <button
+                key={l.value}
+                onClick={() => setLang(l.value)}
+                className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                  lang === l.value
+                    ? 'bg-primary-600 text-white'
+                    : 'bg-slate-100 text-slate-600 active:bg-slate-200'
+                }`}
+              >
+                {l.native}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Subscription */}
         <button
           onClick={() => navigate('/subscription')}
@@ -71,7 +100,7 @@ export default function Settings() {
 
         <GarmentManager />
         <UpiManager />
-        <DataExport />
+        {/* <DataExport /> */}
 
         <div className="bg-primary-50/60 rounded-2xl p-4 flex items-start gap-3">
           <Info size={20} className="text-primary-600 mt-0.5 flex-shrink-0" />
@@ -381,6 +410,11 @@ function GarmentManager() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold text-slate-800">{g.name}</div>
+                {Array.isArray(g.fields) && g.fields.length > 0 && (
+                  <div className="text-[11px] text-slate-400 mt-0.5">
+                    {t.settings.fieldsCount.replace('{count}', String(g.fields.length))}
+                  </div>
+                )}
               </div>
               <div className="flex items-center gap-1">
                 <button
@@ -422,6 +456,14 @@ function GarmentManager() {
   );
 }
 
+function initFields(existing: ApiGarment | null): string[] {
+  if (!existing?.fields) return [''];
+  let raw: any = existing.fields;
+  if (typeof raw === 'string') try { raw = JSON.parse(raw); } catch { raw = []; }
+  if (!Array.isArray(raw) || raw.length === 0) return [''];
+  return raw.map((f: any) => typeof f === 'string' ? f : f.label ?? f.key ?? '');
+}
+
 function GarmentForm({ existing, onSaved, onCancel }: {
   existing: ApiGarment | null;
   onSaved: () => void;
@@ -430,6 +472,7 @@ function GarmentForm({ existing, onSaved, onCancel }: {
   const { t } = useI18n();
   const [name, setName] = useState(existing?.name ?? '');
   const [imgPath, setImgPath] = useState(existing?.imageUrl ?? '');
+  const [fields, setFields] = useState<string[]>(() => initFields(existing));
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -448,16 +491,40 @@ function GarmentForm({ existing, onSaved, onCancel }: {
     }
   }
 
+  function updateField(i: number, val: string) {
+    setFields(fields.map((f, j) => j === i ? val : f));
+  }
+
+  function removeField(i: number) {
+    if (fields.length <= 1) return;
+    setFields(fields.filter((_, j) => j !== i));
+  }
+
+  function addField() {
+    setFields([...fields, '']);
+  }
+
+  function buildFieldsPayload(): { key: string; label: string }[] {
+    return fields
+      .map(f => f.trim())
+      .filter(Boolean)
+      .map(label => ({
+        key: label.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, ''),
+        label,
+      }));
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
     setSaving(true);
 
+    const fieldsPayload = buildFieldsPayload();
     try {
       if (existing) {
-        await updateGarment(existing.id, { name: name.trim(), imageUrl: imgPath || undefined });
+        await updateGarment(existing.id, { name: name.trim(), imageUrl: imgPath || undefined, fields: fieldsPayload });
       } else {
-        await addGarment({ name: name.trim(), imageUrl: imgPath || undefined });
+        await addGarment({ name: name.trim(), imageUrl: imgPath || undefined, fields: fieldsPayload });
       }
       onSaved();
     } catch (err) {
@@ -468,6 +535,7 @@ function GarmentForm({ existing, onSaved, onCancel }: {
   }
 
   const previewSrc = imageUrl(imgPath);
+  const hasNoFields = fields.every(f => !f.trim());
 
   return (
     <form onSubmit={handleSubmit} className="p-4 bg-slate-50 space-y-3">
@@ -536,9 +604,44 @@ function GarmentForm({ existing, onSaved, onCancel }: {
         )}
       </div>
 
+      <div>
+        <label className="text-xs font-medium text-slate-600 mb-1 block">{t.settings.measurementFields} <span className="text-rose-500">*</span></label>
+        <p className="text-[11px] text-primary-500 mb-2">{t.settings.measurementFieldsHint}</p>
+        <div className="space-y-2">
+          {fields.map((field, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <input
+                type="text"
+                value={field}
+                onChange={e => updateField(i, e.target.value)}
+                placeholder={`${t.settings.fieldName} (e.g. Chest, Length)`}
+                className="flex-1 px-3 py-2 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              />
+              <button
+                type="button"
+                onClick={() => removeField(i)}
+                className="p-1.5 text-slate-400 hover:text-rose-500 transition-colors flex-shrink-0"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={addField}
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg active:bg-slate-200 transition-colors"
+          >
+            <Plus size={14} /> {t.settings.addMeasurementField}
+          </button>
+          {hasNoFields && (
+            <p className="text-[11px] text-rose-500 font-medium">{t.settings.measurementFieldsRequired}</p>
+          )}
+        </div>
+      </div>
+
       <button
         type="submit"
-        disabled={saving || uploading || !name.trim()}
+        disabled={saving || uploading || !name.trim() || hasNoFields}
         className="w-full py-3 bg-primary-600 text-white rounded-xl font-semibold text-sm active:bg-primary-700 transition-colors disabled:opacity-50"
       >
         {saving ? '...' : existing ? t.common.saveChanges : t.settings.addGarment}

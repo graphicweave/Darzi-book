@@ -19,28 +19,32 @@ export default function Customers() {
       <PageHeader
         title={t.customer.title}
         action={
-          <button
-            onClick={() => navigate('/customers/new')}
-            className="p-2 rounded-xl bg-primary-600 text-white active:bg-primary-700 transition-colors"
-            title={t.customer.addCustomer}
-          >
-            <UserPlus size={20} />
-          </button>
+          customers.length > 0 || search.trim() ? (
+            <button
+              onClick={() => navigate('/customers/new')}
+              className="p-2 rounded-xl bg-primary-600 text-white active:bg-primary-700 transition-colors"
+              title={t.customer.addCustomer}
+            >
+              <UserPlus size={20} />
+            </button>
+          ) : undefined
         }
       />
 
-      <div className="px-4 md:px-0 py-3">
-        <div className="relative md:max-w-sm">
-          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            placeholder={t.customer.searchPlaceholder}
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
-          />
+      {(customers.length > 0 || search.trim()) && (
+        <div className="px-4 md:px-0 py-3">
+          <div className="relative md:max-w-sm">
+            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              placeholder={t.customer.searchPlaceholder}
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="w-full pl-10 pr-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="px-4 md:px-0">
         {loading ? (

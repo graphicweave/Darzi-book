@@ -1,8 +1,8 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Calendar, Ruler, IndianRupee, Plus, ChevronRight,
-  Trash2, ArrowRight, Mic, Play, Pause, Shirt, FileText, Receipt, Camera, X, UsersRound, RefreshCw
+  Trash2, ArrowRight, Mic, Play, Pause, Shirt, FileText, Receipt, Camera, X, UsersRound, RefreshCw, MessageCircle
 } from 'lucide-react';
 import { useOrderLoading, useVoiceNote, useGarments, updateOrderStatus, addPayment, deleteOrder, uploadOrderPhoto, removeOrderPhoto, uploadFabricPhoto, removeFabricPhoto, useStudioMembers, assignOrder } from '../hooks/useDB';
 import { imageUrl } from '../api/client';
@@ -53,12 +53,23 @@ export default function OrderDetail() {
   const [photoPreview, setPhotoPreview] = useState(false);
   const [fabricPhotoUploading, setFabricPhotoUploading] = useState(false);
   const [fabricPhotoPreview, setFabricPhotoPreview] = useState(false);
+  const [showWhatsAppPrompt, setShowWhatsAppPrompt] = useState(false);
   const voiceAudioRef = useRef<HTMLAudioElement | null>(null);
   const voiceUrlRef = useRef<string | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const fabricPhotoInputRef = useRef<HTMLInputElement | null>(null);
 
-  if (loading || !order) {
+  useEffect(() => {
+    try {
+      const pending = sessionStorage.getItem('darzi-wa-prompt');
+      if (pending === String(orderId) && order?.status === 'ready') {
+        sessionStorage.removeItem('darzi-wa-prompt');
+        setTimeout(() => setShowWhatsAppPrompt(true), 300);
+      }
+    } catch {}
+  });
+
+  if (!order) {
     return (
       <div>
         <PageHeader title={t.order.order} back />
@@ -76,8 +87,71 @@ export default function OrderDetail() {
   const pending = order.totalAmount - order.paidAmount;
   const nextStatus = NEXT_STATUS[order.status as OrderStatus];
 
+  function openWhatsApp(statusOverride?: string) {
+    const shop = user?.shopName || 'DarziBook';
+    const custName = familyMember
+      ? `${customer?.name} (${familyMember.name})`
+      : (customer?.name ?? '');
+    const gName = garmentDisplayName(order.garmentType, apiGarments, t);
+    const st = statusOverride || (t.status[order.status as keyof typeof t.status] || order.status);
+    const due = order.dueDate ? formatDate(order.dueDate + 'T00:00:00') : '—';
+    const balance = order.totalAmount - order.paidAmount;
+
+    const lines: string[] = [];
+    lines.push(`🧵 *${shop}*`);
+    lines.push(`━━━━━━━━━━━━━━━━`);
+    lines.push(`📋 *${t.order.order} #${orderId}*`);
+    lines.push('');
+    lines.push(`👤 ${t.customer.customer}: *${custName}*`);
+    lines.push(`👔 ${t.order.garmentLabel}: *${gName}*`);
+    lines.push(`📌 ${t.order.statusLabel}: *${st}*`);
+    lines.push(`📅 ${t.order.dueDate}: ${due}`);
+
+    if (order.fabricDetails) {
+      lines.push(`🧶 ${t.order.fabric}: ${order.fabricDetails}`);
+    }
+    if (order.designNotes) {
+      lines.push(`📝 ${t.order.designNotes}: ${order.designNotes}`);
+    }
+
+    if (measurement) {
+      lines.push('');
+      lines.push(`📐 *${t.measurement.title}*`);
+      const vals = measurement.values as Record<string, number>;
+      if (garment?.fields && garment.fields.length > 0) {
+        garment.fields.forEach(f => {
+          const v = vals[f.key];
+          if (v) lines.push(`  ${t.field[f.label as keyof typeof t.field] ?? f.label}: ${v}"`);
+        });
+      } else {
+        Object.entries(vals).filter(([, v]) => v > 0).forEach(([key, val]) => {
+          const label = key.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+          lines.push(`  ${label}: ${val}"`);
+        });
+      }
+    }
+
+    lines.push('');
+    lines.push(`💰 *${t.payment.title}*`);
+    lines.push(`  ${t.payment.total}: ₹${order.totalAmount}`);
+    lines.push(`  ${t.payment.paid}: ₹${order.paidAmount}`);
+    lines.push(`  ${t.order.balance}: *₹${balance}*`);
+    lines.push('');
+    lines.push(`— ${shop} ✂️`);
+
+    const msg = lines.join('\n');
+    const phone = customer?.phone?.replace(/\D/g, '') ?? '';
+    const url = phone
+      ? `https://wa.me/${phone.startsWith('91') ? phone : '91' + phone}?text=${encodeURIComponent(msg)}`
+      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+  }
+
   async function handleNextStatus() {
     if (nextStatus) {
+      if (nextStatus === 'ready') {
+        try { sessionStorage.setItem('darzi-wa-prompt', String(orderId)); } catch {}
+      }
       await updateOrderStatus(orderId, nextStatus);
       toast(t.toast.orderStatusUpdated);
     }
@@ -618,6 +692,14 @@ export default function OrderDetail() {
             {t.order.receipt}
           </button>
 
+          <button
+            onClick={() => openWhatsApp()}
+            className="w-full flex items-center justify-center gap-2 py-3 bg-green-600 text-white rounded-xl font-semibold text-sm active:bg-green-700 transition-colors"
+          >
+            <MessageCircle size={16} />
+            {t.order.shareWhatsApp}
+          </button>
+
           {order.status === 'delivered' && (
             <button
               onClick={() => {
@@ -663,6 +745,36 @@ export default function OrderDetail() {
         onConfirm={handleDelete}
         onCancel={() => setShowDelete(false)}
       />
+
+      {showWhatsAppPrompt && (
+        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setShowWhatsAppPrompt(false)} />
+          <div className="relative bg-white rounded-t-2xl sm:rounded-2xl w-full sm:max-w-sm mx-0 sm:mx-4 p-6 pb-8 sm:pb-6 animate-slide-up text-center">
+            <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <MessageCircle size={28} className="text-green-600" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900 mb-2">{t.order.orderReadyTitle}</h3>
+            <p className="text-sm text-slate-500 mb-6">{t.order.orderReadyMessage}</p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowWhatsAppPrompt(false)}
+                className="flex-1 py-3 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 active:bg-slate-200 transition-colors"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                onClick={() => {
+                  setShowWhatsAppPrompt(false);
+                  openWhatsApp(t.status.ready);
+                }}
+                className="flex-1 py-3 rounded-xl text-sm font-semibold bg-green-600 text-white active:bg-green-700 transition-colors"
+              >
+                {t.order.sendMessage}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

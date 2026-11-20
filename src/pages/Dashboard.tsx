@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { UserPlus, Plus, IndianRupee, Clock, Users, ClipboardList, AlertCircle, CheckCircle, Wallet, Ruler, Scissors, UsersRound } from 'lucide-react';
+import { UserPlus, Plus, IndianRupee, Clock, Users, ClipboardList, AlertCircle, CheckCircle, Wallet, Ruler, Scissors } from 'lucide-react';
 import { useStatsLoading, type StatsPeriod } from '../hooks/useDB';
 import ScrollPills from '../components/ScrollPills';
 import { useAuth } from '../auth/context';
@@ -44,6 +44,24 @@ export default function Dashboard() {
   return (
     <div className="px-4 pt-6 pb-4 md:px-0 md:pt-8">
       <TrialBanner />
+
+      {/* Quick actions */}
+      <div className="flex gap-3 mb-5">
+        <button
+          onClick={() => navigate('/customers/new')}
+          className="flex-1 flex items-center justify-center gap-2 py-3 bg-primary-600 text-white rounded-xl active:bg-primary-700 md:hover:bg-primary-700 transition-colors shadow-sm font-semibold text-sm"
+        >
+          <UserPlus size={18} />
+          {t.dashboard.addCustomer}
+        </button>
+        <button
+          onClick={() => navigate('/orders/new')}
+          className="flex-1 flex items-center justify-center gap-2 py-3 bg-white border-2 border-primary-200 text-primary-700 rounded-xl active:bg-primary-50 md:hover:bg-primary-50 transition-colors font-semibold text-sm"
+        >
+          <Plus size={18} />
+          {t.dashboard.newOrder}
+        </button>
+      </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
@@ -168,49 +186,6 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Quick actions */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <button
-          onClick={() => navigate('/customers/new')}
-          className="w-full flex items-center gap-4 p-4 bg-primary-600 text-white rounded-2xl active:bg-primary-700 md:hover:bg-primary-700 transition-colors shadow-sm"
-        >
-          <div className="w-12 h-12 bg-primary-500 rounded-xl flex items-center justify-center">
-            <UserPlus size={24} />
-          </div>
-          <div className="text-left">
-            <div className="font-semibold text-base">{t.dashboard.addCustomer}</div>
-            <div className="text-xs text-primary-200">{t.dashboard.newCustomerDesc}</div>
-          </div>
-        </button>
-
-        <button
-          onClick={() => navigate('/orders/new')}
-          className="w-full flex items-center gap-4 p-4 bg-white border-2 border-primary-200 text-primary-700 rounded-2xl active:bg-primary-50 md:hover:bg-primary-50 transition-colors"
-        >
-          <div className="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center">
-            <Plus size={24} />
-          </div>
-          <div className="text-left">
-            <div className="font-semibold text-base">{t.dashboard.newOrder}</div>
-            <div className="text-xs text-slate-400">{t.dashboard.newOrderDesc}</div>
-          </div>
-        </button>
-
-        {user?.businessType === 'STUDIO' && user?.studioRole === 'OWNER' && (
-          <button
-            onClick={() => navigate('/team')}
-            className="w-full flex items-center gap-4 p-4 bg-violet-50 border-2 border-violet-200 text-violet-700 rounded-2xl active:bg-violet-100 md:hover:bg-violet-100 transition-colors"
-          >
-            <div className="w-12 h-12 bg-violet-100 rounded-xl flex items-center justify-center">
-              <UsersRound size={24} />
-            </div>
-            <div className="text-left">
-              <div className="font-semibold text-base">{t.studio.myTeam}</div>
-              <div className="text-xs text-violet-400">{t.studio.myTeamDesc}</div>
-            </div>
-          </button>
-        )}
-      </div>
 
       {showTour && <AppTour role="TAILOR" onDone={handleTourDone} />}
     </div>

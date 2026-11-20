@@ -2,11 +2,10 @@ import { Outlet } from 'react-router-dom';
 import { Scissors, LogOut } from 'lucide-react';
 import { useI18n } from '../i18n/context';
 import { useAuth } from '../auth/context';
-import LangDropdown from './LangDropdown';
 
 export default function KarigarLayout() {
   const { user, logout } = useAuth();
-  const { lang, setLang, t } = useI18n();
+  const { t } = useI18n();
 
   return (
     <div className="min-h-dvh flex flex-col bg-white md:bg-slate-50">
@@ -23,16 +22,13 @@ export default function KarigarLayout() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <LangDropdown lang={lang} setLang={setLang} />
-          <button
-            onClick={logout}
-            className="p-2 rounded-lg bg-violet-500/50 active:bg-violet-500 transition-colors"
-            title="Logout"
-          >
-            <LogOut size={16} />
-          </button>
-        </div>
+        <button
+          onClick={logout}
+          className="p-2 rounded-lg bg-violet-500/50 active:bg-violet-500 transition-colors"
+          title="Logout"
+        >
+          <LogOut size={16} />
+        </button>
       </div>
 
       {/* Content */}

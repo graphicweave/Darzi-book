@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, ChevronRight, Calendar, Loader2 } from 'lucide-react';
-import { useOrdersPaginated, useGarments } from '../hooks/useDB';
+import { Plus, Search, ChevronRight, Calendar, Loader2 } from 'lucide-react';
+import { useOrdersPaginated, useGarments, useDebouncedValue } from '../hooks/useDB';
 import { ORDER_STATUS_KEYS } from '../data/garments';
 import { useAuth } from '../auth/context';
 import { useI18n } from '../i18n/context';
@@ -17,40 +17,90 @@ function formatDate(d: string) {
   return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
 
+type DateRange = 'all' | 'week' | 'month' | '3months';
+
+function dateFromRange(range: DateRange): string | undefined {
+  if (range === 'all') return undefined;
+  const d = new Date();
+  if (range === 'week') d.setDate(d.getDate() - 7);
+  else if (range === 'month') d.setMonth(d.getMonth() - 1);
+  else if (range === '3months') d.setMonth(d.getMonth() - 3);
+  return d.toISOString();
+}
+
 export default function Orders() {
   const { t } = useI18n();
   const { user } = useAuth();
   const isStudioOwner = user?.businessType === 'STUDIO' && user?.studioRole === 'OWNER';
   const [filter, setFilter] = useState<OrderStatus | undefined>();
-  const { data: orders, loading, loadingMore, hasMore, loadMore } = useOrdersPaginated({ status: filter });
+  const [search, setSearch] = useState('');
+  const [dateRange, setDateRange] = useState<DateRange>('all');
+  const debouncedSearch = useDebouncedValue(search);
+  const dateFrom = useMemo(() => dateFromRange(dateRange), [dateRange]);
+  const { data: orders, loading, loadingMore, hasMore, loadMore } = useOrdersPaginated({
+    status: filter,
+    search: debouncedSearch || undefined,
+    dateFrom,
+  });
   const apiGarments = useGarments();
   const navigate = useNavigate();
+
+  const hasFilters = !!filter || !!search.trim() || dateRange !== 'all';
+  const showControls = orders.length > 0 || hasFilters || loading;
 
   return (
     <div>
       <PageHeader
         title={t.order.title}
         action={
-          <button
-            onClick={() => navigate('/orders/new')}
-            className="p-2 rounded-xl bg-primary-600 text-white active:bg-primary-700 transition-colors"
-            title={t.order.newOrder}
-          >
-            <Plus size={20} />
-          </button>
+          showControls ? (
+            <button
+              onClick={() => navigate('/orders/new')}
+              className="p-2 rounded-xl bg-primary-600 text-white active:bg-primary-700 transition-colors"
+              title={t.order.newOrder}
+            >
+              <Plus size={20} />
+            </button>
+          ) : undefined
         }
       />
 
-      <div className="px-4 md:px-0 py-3">
-        <ScrollPills
-          options={[
-            { key: 'all', label: t.status.all },
-            ...ORDER_STATUS_KEYS.map(key => ({ key, label: t.status[key] })),
-          ]}
-          value={filter ?? 'all'}
-          onChange={k => setFilter(k === 'all' ? undefined : k as OrderStatus)}
-        />
-      </div>
+      {showControls && (
+        <div className="px-4 md:px-0 py-3 space-y-3">
+          <div className="relative md:max-w-sm">
+            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              placeholder={t.order.searchCustomer}
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="w-full pl-10 pr-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
+            />
+          </div>
+
+          <div className="flex gap-2 overflow-x-auto no-scrollbar">
+            <ScrollPills
+              options={[
+                { key: 'all', label: t.status.all },
+                ...ORDER_STATUS_KEYS.map(key => ({ key, label: t.status[key] })),
+              ]}
+              value={filter ?? 'all'}
+              onChange={k => setFilter(k === 'all' ? undefined : k as OrderStatus)}
+            />
+          </div>
+
+          <ScrollPills
+            options={[
+              { key: 'all' as DateRange, label: t.dashboard.allTime },
+              { key: 'week' as DateRange, label: t.order.thisWeek },
+              { key: 'month' as DateRange, label: t.order.thisMonth },
+              { key: '3months' as DateRange, label: t.order.last3Months },
+            ]}
+            value={dateRange}
+            onChange={k => setDateRange(k as DateRange)}
+          />
+        </div>
+      )}
 
       <div className="px-4 md:px-0">
         {loading ? (
@@ -59,9 +109,9 @@ export default function Orders() {
           <EmptyState
             icon="📋"
             title={t.order.noOrders}
-            description={filter ? t.order.noStatusOrders.replace('{status}', t.status[filter]) : t.order.createFirst}
+            description={hasFilters ? t.order.noStatusOrders.replace('{status}', filter ? t.status[filter] : '') : t.order.createFirst}
             action={
-              !filter ? (
+              !hasFilters ? (
                 <button
                   onClick={() => navigate('/orders/new')}
                   className="px-6 py-3 bg-primary-600 text-white rounded-xl font-semibold text-sm active:bg-primary-700 transition-colors"
