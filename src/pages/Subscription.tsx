@@ -148,9 +148,21 @@ export default function Subscription() {
 
   const hasActiveSub = sub?.subscription?.status === 'ACTIVE' && sub.subscription.expiresAt && new Date(sub.subscription.expiresAt) > new Date();
 
-  const features = isStudio
-    ? [t.subscription.studioFeat1, t.subscription.studioFeat2, t.subscription.studioFeat3, t.subscription.studioFeat4, t.subscription.studioFeat5]
-    : [t.subscription.feat1, t.subscription.feat2, t.subscription.feat3, t.subscription.feat4];
+  const monthlyKey = isStudio ? 'STUDIO_MONTHLY' : 'MONTHLY';
+  const yearlyKey = isStudio ? 'STUDIO_YEARLY' : 'YEARLY';
+  const monthlyPlan = sub?.plans?.[monthlyKey];
+  const yearlyPlan = sub?.plans?.[yearlyKey];
+
+  const monthlyPrice = monthlyPlan ? `₹${(monthlyPlan.amount / 100).toLocaleString('en-IN')}` : (isStudio ? t.subscription.studioMonthlyPrice : t.subscription.monthlyPrice);
+  const yearlyPrice = yearlyPlan ? `₹${(yearlyPlan.amount / 100).toLocaleString('en-IN')}` : (isStudio ? t.subscription.studioYearlyPrice : t.subscription.yearlyPrice);
+
+  const features: string[] = (monthlyPlan?.features?.length)
+    ? monthlyPlan.features
+    : isStudio
+      ? [t.subscription.studioFeat1, t.subscription.studioFeat2, t.subscription.studioFeat3, t.subscription.studioFeat4, t.subscription.studioFeat5]
+      : [t.subscription.feat1, t.subscription.feat2, t.subscription.feat3, t.subscription.feat4];
+
+  const savePct = (monthlyPlan && yearlyPlan) ? Math.round((1 - yearlyPlan.amount / (monthlyPlan.amount * 12)) * 100) : 33;
 
   return (
     <div className="min-h-dvh bg-slate-50">
@@ -247,7 +259,7 @@ export default function Subscription() {
                 }`}
               >
                 <p className="text-sm font-semibold text-slate-700 mb-3">{t.subscription.monthly}</p>
-                <p className="text-3xl font-extrabold text-slate-900">{isStudio ? t.subscription.studioMonthlyPrice : t.subscription.monthlyPrice}</p>
+                <p className="text-3xl font-extrabold text-slate-900">{monthlyPrice}</p>
                 <p className="text-xs text-slate-400 mt-1">{t.subscription.perMonth}</p>
               </button>
 
@@ -262,10 +274,10 @@ export default function Subscription() {
                   {t.subscription.recommended}
                 </div>
                 <p className="text-sm font-semibold text-slate-700 mb-3">{t.subscription.yearly}</p>
-                <p className="text-3xl font-extrabold text-slate-900">{isStudio ? t.subscription.studioYearlyPrice : t.subscription.yearlyPrice}</p>
+                <p className="text-3xl font-extrabold text-slate-900">{yearlyPrice}</p>
                 <p className="text-xs text-slate-400 mt-1">{t.subscription.perYear}</p>
                 <div className="mt-2 inline-block bg-emerald-100 text-emerald-700 text-[11px] font-bold px-2 py-0.5 rounded-full">
-                  {t.subscription.save}
+                  {savePct > 0 ? `Save ${savePct}%` : t.subscription.save}
                 </div>
               </button>
             </div>

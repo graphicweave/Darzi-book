@@ -39,6 +39,7 @@ import AdminOrders from './pages/admin/AdminOrders';
 import AdminSubscriptions from './pages/admin/AdminSubscriptions';
 import AdminMeasurements from './pages/admin/AdminMeasurements';
 import AdminAnnouncements from './pages/admin/AdminAnnouncements';
+import AdminPlans from './pages/admin/AdminPlans';
 import AdminOfferPlans from './pages/admin/AdminOfferPlans';
 import AdminSettings from './pages/admin/AdminSettings';
 import AdminUserAnalytics from './pages/admin/AdminUserAnalytics';
@@ -83,6 +84,7 @@ function AppRoutes() {
             <Route path="measurements" element={<AdminMeasurements />} />
             <Route path="garments" element={<AdminGarments />} />
             <Route path="announcements" element={<AdminAnnouncements />} />
+            <Route path="plans" element={<AdminPlans />} />
             <Route path="offers" element={<AdminOfferPlans />} />
             <Route path="analytics" element={<AdminUserAnalytics />} />
             <Route path="settings" element={<AdminSettings />} />

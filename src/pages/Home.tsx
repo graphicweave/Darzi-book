@@ -68,10 +68,10 @@ export default function Home() {
           </p>
 
           {/* CTA Cards */}
-          <div className="flex flex-col md:flex-row gap-3 max-w-lg md:max-w-none mx-auto">
+          <div className="flex flex-col gap-3 max-w-md mx-auto">
             <button
               onClick={() => navigate('/auth?role=TAILOR')}
-              className="w-full md:flex-1 flex items-center gap-4 bg-primary-600 hover:bg-primary-700 text-white rounded-2xl p-4 transition-all duration-300 text-left shadow-lg shadow-primary-600/15 hover:shadow-2xl hover:shadow-primary-600/25 hover:scale-[1.02] group"
+              className="w-full flex items-center gap-4 bg-primary-600 hover:bg-primary-700 text-white rounded-2xl p-4 transition-all duration-300 text-left shadow-lg shadow-primary-600/15 hover:shadow-2xl hover:shadow-primary-600/25 hover:scale-[1.02] group"
             >
               <div className="w-11 h-11 md:w-13 md:h-13 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:rotate-12">
                 <Scissors size={20} />
@@ -83,6 +83,7 @@ export default function Home() {
               <ChevronRight size={20} className="text-white/60 flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
             </button>
 
+            {/* Customer button hidden for pilot
             <button
               onClick={() => navigate('/auth?role=CUSTOMER')}
               className="w-full md:flex-1 flex items-center gap-4 bg-white border-2 border-slate-100 hover:border-primary-300 text-slate-900 rounded-2xl p-4 transition-all duration-300 text-left hover:shadow-lg hover:scale-[1.02] group"
@@ -96,6 +97,7 @@ export default function Home() {
               </div>
               <ChevronRight size={20} className="text-slate-300 flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
             </button>
+            */}
           </div>
         </div>
       </section>
@@ -105,12 +107,13 @@ export default function Home() {
         <div className="max-w-5xl mx-auto px-5">
           <div className="text-center mb-10">
             <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 mb-2">{t.home.howTitle}</h2>
-            <p className="text-sm md:text-base text-slate-400">{t.home.howDesc}</p>
+            {/* howDesc hidden for pilot — mentions "& customers" */}
+            {/* <p className="text-sm md:text-base text-slate-400">{t.home.howDesc}</p> */}
           </div>
 
-          <div className="flex flex-col md:flex-row gap-8">
+          <div className="flex justify-center">
             {/* For Tailors & Studios */}
-            <div className="glow-border bg-white border border-slate-100 rounded-2xl p-6 shadow-sm md:flex-1 transition-all duration-300 hover:-translate-y-1">
+            <div className="glow-border bg-white border border-slate-100 rounded-2xl p-6 shadow-sm w-full max-w-lg transition-all duration-300 hover:-translate-y-1">
               <div className="flex flex-col items-center mb-6">
                 <div className="w-14 h-14 bg-primary-600 rounded-2xl flex items-center justify-center shadow-md shadow-primary-600/20 mb-3">
                   <Scissors size={24} className="text-white" />
@@ -127,7 +130,7 @@ export default function Home() {
               </div>
             </div>
 
-            {/* For Customers */}
+            {/* For Customers — hidden for pilot
             <div className="glow-border bg-white border border-slate-100 rounded-2xl p-6 shadow-sm md:flex-1 transition-all duration-300 hover:-translate-y-1">
               <div className="flex flex-col items-center mb-6">
                 <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center shadow-md shadow-blue-600/20 mb-3">
@@ -143,6 +146,7 @@ export default function Home() {
                 <StepItem n={5} title={t.home.customerStep5} desc={t.home.customerStep5Desc} icon={<QrCode size={16} />} color="primary" />
               </div>
             </div>
+            */}
           </div>
         </div>
       </section>
@@ -160,8 +164,12 @@ export default function Home() {
             <WhyCard icon={<Globe size={24} />} title={t.home.feat8} desc={t.home.feat8Desc} bg="bg-sky-50" iconColor="text-sky-600" />
             <WhyCard icon={<Mic size={24} />} title={t.home.feat11} desc={t.home.feat11Desc} bg="bg-orange-50" iconColor="text-orange-600" />
             <WhyCard icon={<Building2 size={24} />} title={t.home.feat12} desc={t.home.feat12Desc} bg="bg-violet-50" iconColor="text-violet-600" />
+            {/* Export Data — hidden for pilot (export/import commented out)
             <WhyCard icon={<Download size={24} />} title={t.home.feat9} desc={t.home.feat9Desc} bg="bg-teal-50" iconColor="text-teal-600" />
+            */}
+            {/* Customer Self-Service — hidden for pilot
             <WhyCard icon={<UserPen size={24} />} title={t.home.feat10} desc={t.home.feat10Desc} bg="bg-indigo-50" iconColor="text-indigo-600" />
+            */}
             <WhyCard icon={<Smartphone size={24} />} title={t.home.feat3} desc={t.home.feat3Desc} bg="bg-blue-50" iconColor="text-blue-600" />
             <WhyCard icon={<Shield size={24} />} title={t.home.feat4} desc={t.home.feat4Desc} bg="bg-primary-50" iconColor="text-primary-600" />
           </div>
@@ -335,9 +343,47 @@ function StatsSection() {
   );
 }
 
+interface PublicPlan {
+  key: string;
+  name: string;
+  tier: string;
+  duration: string;
+  amount: number;
+  features: string[];
+}
+
 function PricingSection() {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const [plans, setPlans] = useState<PublicPlan[]>([]);
+
+  useEffect(() => {
+    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3050';
+    fetch(`${API_URL}/api/public/plans`)
+      .then(r => r.ok ? r.json() : null)
+      .then(data => { if (data?.plans) setPlans(data.plans); })
+      .catch(() => {});
+  }, []);
+
+  const soloMonthly = plans.find(p => p.key === 'MONTHLY');
+  const soloYearly = plans.find(p => p.key === 'YEARLY');
+  const studioMonthly = plans.find(p => p.key === 'STUDIO_MONTHLY');
+  const studioYearly = plans.find(p => p.key === 'STUDIO_YEARLY');
+
+  const soloMPrice = soloMonthly ? `₹${(soloMonthly.amount / 100).toLocaleString('en-IN')}` : t.subscription.monthlyPrice;
+  const soloYPrice = soloYearly ? `₹${(soloYearly.amount / 100).toLocaleString('en-IN')}` : t.subscription.yearlyPrice;
+  const studioMPrice = studioMonthly ? `₹${(studioMonthly.amount / 100).toLocaleString('en-IN')}` : t.subscription.studioMonthlyPrice;
+  const studioYPrice = studioYearly ? `₹${(studioYearly.amount / 100).toLocaleString('en-IN')}` : t.subscription.studioYearlyPrice;
+
+  const soloFeats = soloMonthly?.features?.length
+    ? soloMonthly.features
+    : [t.home.pricingSoloFeat1, t.home.pricingSoloFeat2, t.home.pricingSoloFeat3, t.home.pricingSoloFeat4];
+  const studioFeats = studioMonthly?.features?.length
+    ? studioMonthly.features
+    : [t.home.pricingStudioFeat1, t.home.pricingStudioFeat2, t.home.pricingStudioFeat3, t.home.pricingStudioFeat4];
+
+  const soloSave = (soloMonthly && soloYearly) ? Math.round((1 - soloYearly.amount / (soloMonthly.amount * 12)) * 100) : 33;
+  const studioSave = (studioMonthly && studioYearly) ? Math.round((1 - studioYearly.amount / (studioMonthly.amount * 12)) * 100) : 33;
 
   return (
     <section className="py-14 md:py-20 bg-gradient-to-b from-white to-slate-50">
@@ -345,9 +391,9 @@ function PricingSection() {
         <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 text-center mb-2">{t.home.pricingTitle}</h2>
         <p className="text-sm md:text-base text-slate-400 text-center mb-10">{t.home.pricingSubtitle}</p>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 max-w-2xl mx-auto">
 
-          {/* Customer — Free */}
+          {/* Customer pricing — hidden for pilot
           <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col">
             <div className="mb-4">
               <h3 className="text-lg font-bold text-slate-900">{t.home.pricingCustomerTitle}</h3>
@@ -368,6 +414,7 @@ function PricingSection() {
               {t.home.getStarted}
             </button>
           </div>
+          */}
 
           {/* Solo Tailor */}
           <div className="relative bg-white border-2 border-primary-500 rounded-2xl p-6 flex flex-col shadow-lg shadow-primary-100">
@@ -378,16 +425,16 @@ function PricingSection() {
             <div className="mb-4">
               <h3 className="text-lg font-bold text-slate-900">{t.home.pricingSoloTitle}</h3>
               <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-3xl font-extrabold text-slate-900">{t.subscription.monthlyPrice}</span>
+                <span className="text-3xl font-extrabold text-slate-900">{soloMPrice}</span>
                 <span className="text-sm text-slate-400">{t.subscription.perMonth}</span>
               </div>
-              <p className="text-sm text-slate-400 mt-1">{t.subscription.yearlyPrice}{t.subscription.perYear} · {t.subscription.save}</p>
+              <p className="text-sm text-slate-400 mt-1">{soloYPrice}{t.subscription.perYear} · {soloSave > 0 ? `Save ${soloSave}%` : t.subscription.save}</p>
             </div>
             <div className="bg-primary-50 text-primary-700 text-xs font-semibold px-3 py-1.5 rounded-lg mb-4 inline-block w-fit">
               {t.home.pricingTrialBadge}
             </div>
             <ul className="space-y-2.5 flex-1">
-              {[t.home.pricingSoloFeat1, t.home.pricingSoloFeat2, t.home.pricingSoloFeat3, t.home.pricingSoloFeat4].map((f, i) => (
+              {soloFeats.map((f, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
                   <Check size={16} className="text-primary-500 shrink-0 mt-0.5" />
                   {f}
@@ -404,16 +451,16 @@ function PricingSection() {
             <div className="mb-4">
               <h3 className="text-lg font-bold text-slate-900">{t.home.pricingStudioTitle}</h3>
               <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-3xl font-extrabold text-slate-900">{t.subscription.studioMonthlyPrice}</span>
+                <span className="text-3xl font-extrabold text-slate-900">{studioMPrice}</span>
                 <span className="text-sm text-slate-400">{t.subscription.perMonth}</span>
               </div>
-              <p className="text-sm text-slate-400 mt-1">{t.subscription.studioYearlyPrice}{t.subscription.perYear} · {t.subscription.save}</p>
+              <p className="text-sm text-slate-400 mt-1">{studioYPrice}{t.subscription.perYear} · {studioSave > 0 ? `Save ${studioSave}%` : t.subscription.save}</p>
             </div>
             <div className="bg-violet-50 text-violet-700 text-xs font-semibold px-3 py-1.5 rounded-lg mb-4 inline-block w-fit">
               {t.home.pricingTrialBadge}
             </div>
             <ul className="space-y-2.5 flex-1">
-              {[t.home.pricingStudioFeat1, t.home.pricingStudioFeat2, t.home.pricingStudioFeat3, t.home.pricingStudioFeat4].map((f, i) => (
+              {studioFeats.map((f, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
                   <Check size={16} className="text-violet-500 shrink-0 mt-0.5" />
                   {f}
@@ -443,7 +490,7 @@ function FaqSection() {
     { q: t.home.faq8Q, a: t.home.faq8A },
     { q: t.home.faq11Q, a: t.home.faq11A },
     { q: t.home.faq3Q, a: t.home.faq3A },
-    { q: t.home.faq4Q, a: t.home.faq4A },
+    // { q: t.home.faq4Q, a: t.home.faq4A }, // Customer seeing orders — hidden for pilot
     { q: t.home.faq5Q, a: t.home.faq5A },
     { q: t.home.faq6Q, a: t.home.faq6A },
     { q: t.home.faq2Q, a: t.home.faq2A },

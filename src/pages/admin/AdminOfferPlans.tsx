@@ -18,11 +18,11 @@ interface OfferPlan {
   createdAt: string;
 }
 
-const PLAN_OPTIONS = [
-  { value: 'MONTHLY', label: 'Solo Monthly (₹149)' },
-  { value: 'YEARLY', label: 'Solo Yearly (₹1199)' },
-  { value: 'STUDIO_MONTHLY', label: 'Studio Monthly (₹499)' },
-  { value: 'STUDIO_YEARLY', label: 'Studio Yearly (₹3999)' },
+const FALLBACK_PLAN_OPTIONS = [
+  { value: 'MONTHLY', label: 'Solo Monthly' },
+  { value: 'YEARLY', label: 'Solo Yearly' },
+  { value: 'STUDIO_MONTHLY', label: 'Studio Monthly' },
+  { value: 'STUDIO_YEARLY', label: 'Studio Yearly' },
 ];
 
 const PLAN_COLORS: Record<string, string> = {
@@ -72,6 +72,19 @@ export default function AdminOfferPlans() {
   const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [planOptions, setPlanOptions] = useState(FALLBACK_PLAN_OPTIONS);
+
+  useEffect(() => {
+    adminApi('/api/admin/plans').then(res => {
+      const plans = res?.data ?? [];
+      if (plans.length) {
+        setPlanOptions(plans.map((p: { key: string; name: string; amount: number }) => ({
+          value: p.key,
+          label: `${p.name} (₹${(p.amount / 100).toLocaleString('en-IN')})`,
+        })));
+      }
+    }).catch(() => {});
+  }, []);
 
   async function load() {
     try {
@@ -215,7 +228,7 @@ export default function AdminOfferPlans() {
             <div>
               <label className="block text-sm font-medium text-slate-600 mb-1">Plan</label>
               <select value={form.plan} onChange={e => setForm(f => ({ ...f, plan: e.target.value }))} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
-                {PLAN_OPTIONS.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
+                {planOptions.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
               </select>
             </div>
           </div>

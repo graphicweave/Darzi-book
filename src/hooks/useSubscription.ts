@@ -16,6 +16,8 @@ export interface SubscriptionStatus {
     expiresAt: string;
   } | null;
   hasAccess: boolean;
+  businessType?: string;
+  plans?: Record<string, { amount: number; display: string; name: string; features: string[] }>;
   razorpayKeyId?: string | null;
 }
 
