@@ -101,7 +101,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem('darzibook-token', data.accessToken);
       localStorage.setItem('darzibook-refresh-token', data.refreshToken);
       localStorage.setItem('darzibook-user', JSON.stringify(data.user));
-      if (data.user.lang && !localStorage.getItem('darzibook-lang')) {
+      const localLang = localStorage.getItem('darzibook-lang');
+      if (localLang && localLang !== data.user.lang) {
+        fetch(`${API_URL}/api/auth/lang`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.accessToken}` },
+          body: JSON.stringify({ lang: localLang }),
+        }).catch(() => {});
+      } else if (data.user.lang && !localLang) {
         window.dispatchEvent(new CustomEvent('darzibook-user-lang', { detail: data.user.lang }));
       }
       return {};
@@ -112,10 +119,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function register(input: RegisterData) {
     try {
+      let lang: string | null = null;
+      try { lang = localStorage.getItem('darzibook-lang'); } catch {}
       const res = await fetch(`${API_URL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(input),
+        body: JSON.stringify({ ...input, ...(lang && { lang }) }),
       });
       const data = await res.json();
       if (!res.ok) return { error: data.error || 'Registration failed' };

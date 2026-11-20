@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from './auth/context';
 import { setSubscriptionExpiredHandler } from './api/client';
 import { useSubscriptionStatus } from './hooks/useSubscription';
 import { useKarigarStudioInfo } from './hooks/useDB';
 import { useI18n } from './i18n/context';
+import LanguagePicker from './pages/LanguagePicker';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import Auth from './pages/Auth';
@@ -65,9 +66,14 @@ function ScrollToTop() {
   return null;
 }
 
+function hasLangChosen() {
+  try { return !!localStorage.getItem('darzibook-lang'); } catch { return false; }
+}
+
 function AppRoutes() {
   const { user, loading } = useAuth();
   const location = useLocation();
+  const [langChosen, setLangChosen] = useState(hasLangChosen);
 
   if (location.pathname.startsWith('/admin')) {
     return (
@@ -101,6 +107,10 @@ function AppRoutes() {
         <div className="w-10 h-10 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin" />
       </div>
     );
+  }
+
+  if (!user && !langChosen) {
+    return <LanguagePicker onDone={() => setLangChosen(true)} />;
   }
 
   if (!user) {
