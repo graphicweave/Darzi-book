@@ -8,7 +8,6 @@ export default function Layout() {
     <>
       {/* Mobile layout */}
       <div className="md:hidden min-h-dvh flex flex-col bg-white">
-        <MobileHeader />
         <main className="flex-1 pb-20">
           <Outlet />
         </main>
@@ -31,25 +30,7 @@ export default function Layout() {
   );
 }
 
-// ─── Mobile (unchanged) ─────────────────────────────────────────
-
-function MobileHeader() {
-  const { t } = useI18n();
-
-  return (
-    <div className="bg-primary-600 text-white px-4 py-3 flex items-center" dir="ltr">
-      <div className="flex items-center gap-2">
-        <div className="w-8 h-8 bg-primary-500 rounded-lg flex items-center justify-center">
-          <Scissors size={18} />
-        </div>
-        <div>
-          <h1 className="text-base font-bold leading-tight">{t.app.name}</h1>
-          <p className="text-[10px] text-primary-200 leading-tight">{t.app.tagline}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
+// ─── Mobile ────────────────────────────────────────────────────
 
 function useTabs() {
   const { t } = useI18n();
@@ -72,7 +53,7 @@ function MobileBottomNav() {
   const tabs = useTabs();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-50 pb-[env(safe-area-inset-bottom)]">
+    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 z-50 pb-[env(safe-area-inset-bottom)]">
       <div className="flex justify-around items-center">
         {tabs.map(tab => {
           const active = isActive(tab.path, location.pathname);
@@ -80,12 +61,12 @@ function MobileBottomNav() {
             <button
               key={tab.path}
               onClick={() => navigate(tab.path)}
-              className={`flex flex-col items-center py-2 px-4 min-w-[64px] transition-colors ${
-                active ? 'text-primary-600' : 'text-slate-400'
+              className={`flex flex-col items-center py-2.5 px-3 min-w-[60px] transition-colors ${
+                active ? 'text-primary-700' : 'text-slate-400'
               }`}
             >
-              <tab.icon size={24} strokeWidth={active ? 2.5 : 1.5} />
-              <span className={`text-xs mt-0.5 ${active ? 'font-semibold' : 'font-medium'}`}>
+              <tab.icon size={22} strokeWidth={active ? 2.5 : 1.5} />
+              <span className={`text-[11px] mt-1 ${active ? 'font-bold' : 'font-medium'}`}>
                 {tab.label}
               </span>
             </button>

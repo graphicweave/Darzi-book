@@ -1,5 +1,6 @@
 import { useI18n, type Lang } from '../i18n/context';
-import { Scissors, Globe } from 'lucide-react';
+import { Scissors, Globe, ChevronDown } from 'lucide-react';
+import { useState } from 'react';
 
 const LANGUAGES: { value: Lang; native: string; english: string }[] = [
   { value: 'en', native: 'English', english: 'English' },
@@ -9,50 +10,69 @@ const LANGUAGES: { value: Lang; native: string; english: string }[] = [
 
 export default function LanguagePicker({ onDone }: { onDone: () => void }) {
   const { lang, setLang } = useI18n();
+  const [open, setOpen] = useState(false);
 
   function pick(l: Lang) {
     setLang(l);
-    onDone();
+    setOpen(false);
+    setTimeout(() => onDone(), 200);
   }
 
+  const selected = LANGUAGES.find(l => l.value === lang)!;
+
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-primary-50 to-white flex flex-col items-center justify-center px-6">
-      <div className="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center mb-6">
-        <Scissors size={32} className="text-primary-600" />
+    <div className="min-h-dvh bg-[#0a3d2a] flex flex-col items-center justify-center px-6 relative overflow-hidden">
+      {/* Subtle diagonal light rays */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden>
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[200%] h-[200%] opacity-[0.06]"
+          style={{
+            background: 'conic-gradient(from 0deg at 50% 30%, transparent 0deg, rgba(255,255,255,0.3) 15deg, transparent 30deg, transparent 90deg, rgba(255,255,255,0.2) 105deg, transparent 120deg, transparent 180deg, rgba(255,255,255,0.15) 195deg, transparent 210deg, transparent 270deg, rgba(255,255,255,0.25) 285deg, transparent 300deg, transparent 360deg)',
+          }}
+        />
       </div>
 
-      <h1 className="text-2xl font-extrabold text-slate-900 mb-1">DarziBook</h1>
-      <p className="text-sm text-slate-500 mb-8 flex items-center gap-1.5">
-        <Globe size={14} />
-        Choose your language
-      </p>
+      {/* Logo */}
+      <div className="relative mb-16">
+        <div className="w-36 h-36 bg-gradient-to-br from-[#0d4a33] to-[#07301f] rounded-[2rem] flex flex-col items-center justify-center shadow-2xl shadow-black/40 border border-white/[0.08]">
+          <Scissors size={52} className="text-white/90 mb-2" />
+          <span className="text-white text-lg tracking-[0.2em] font-semibold">DarziBook</span>
+        </div>
+      </div>
 
-      <div className="w-full max-w-xs space-y-3">
-        {LANGUAGES.map(l => (
-          <button
-            key={l.value}
-            onClick={() => pick(l.value)}
-            className={`w-full flex items-center justify-between px-5 py-4 rounded-2xl border-2 transition-all ${
-              lang === l.value
-                ? 'border-primary-500 bg-primary-50 shadow-md shadow-primary-200/50'
-                : 'border-slate-200 bg-white hover:border-primary-300 hover:bg-primary-50/30'
-            }`}
-          >
-            <div className="text-left">
-              <div className={`text-lg font-bold ${lang === l.value ? 'text-primary-700' : 'text-slate-800'}`}>
+      {/* Choose language */}
+      <div className="flex items-center gap-2 text-white/80 mb-4">
+        <Globe size={16} />
+        <span className="text-sm font-medium">Choose your language</span>
+      </div>
+
+      {/* Dropdown */}
+      <div className="relative w-full max-w-[280px]">
+        <button
+          onClick={() => setOpen(!open)}
+          className="w-full flex items-center justify-between px-5 py-3.5 bg-white rounded-xl text-slate-800 text-base font-medium shadow-lg"
+        >
+          <span>{selected.native}</span>
+          <ChevronDown size={20} className={`text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
+
+        {open && (
+          <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl overflow-hidden z-10">
+            {LANGUAGES.map(l => (
+              <button
+                key={l.value}
+                onClick={() => pick(l.value)}
+                className={`w-full text-left px-5 py-3.5 text-base transition-colors ${
+                  l.value === lang
+                    ? 'bg-primary-50 text-primary-700 font-semibold'
+                    : 'text-slate-700 active:bg-slate-50'
+                }`}
+              >
                 {l.native}
-              </div>
-              <div className="text-xs text-slate-400">{l.english}</div>
-            </div>
-            {lang === l.value && (
-              <div className="w-6 h-6 bg-primary-600 rounded-full flex items-center justify-center">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              </div>
-            )}
-          </button>
-        ))}
+                <span className="text-xs text-slate-400 ml-2">{l.english}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

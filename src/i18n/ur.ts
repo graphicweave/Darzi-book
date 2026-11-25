@@ -27,10 +27,11 @@ const ur: Translations = {
     topGarment: 'سب سے زیادہ سلا',
     overdue: 'تاخیر والے آرڈرز',
     ordersOverdue: '{count} آرڈر کی تاریخ گزر چکی ہے',
+    quickActions: 'فوری اقدامات',
   },
 
   customer: {
-    title: 'گاہک', customer: 'گاہک',
+    title: 'گاہک', customer: 'گاہک', add: 'شامل کریں',
     searchPlaceholder: 'نام یا فون سے تلاش کریں...',
     noCustomers: 'ابھی کوئی گاہک نہیں',
     addFirst: 'شروع کرنے کے لیے پہلا گاہک شامل کریں',
@@ -310,6 +311,7 @@ const ur: Translations = {
   auth: {
     login: 'لاگ ان',
     signup: 'سائن اپ',
+    signupTitle: 'اپنا اکاؤنٹ بنائیں',
     phone: 'فون نمبر',
     phonePlaceholder: '10 ہندسوں کا موبائل نمبر',
     pin: 'پن',
@@ -378,6 +380,8 @@ const ur: Translations = {
     comingSoon: 'جلد آ رہا ہے',
     continue: 'آگے بڑھیں',
     changeSelection: 'تبدیل کریں',
+    selectType: 'اپنی دکان کی قسم منتخب کریں',
+    selectedType: 'منتخب قسم',
   },
 
   otp: {

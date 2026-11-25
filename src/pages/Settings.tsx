@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Info, LogOut, Plus, Pencil, Trash2, X, Upload, UploadCloud, Loader2, CreditCard, Crown, ChevronRight, Download, AlertTriangle, Globe } from 'lucide-react';
+import { Info, LogOut, Plus, Pencil, Trash2, X, Upload, UploadCloud, Loader2, CreditCard, Crown, ChevronRight, Download, AlertTriangle, Globe, Search, UserPlus } from 'lucide-react';
 import { useI18n, type Lang } from '../i18n/context';
 import { useToast } from '../components/Toast';
 import { useAuth } from '../auth/context';
@@ -12,6 +12,7 @@ import { useSubscriptionStatus } from '../hooks/useSubscription';
 import PageHeader from '../components/PageHeader';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { ListLoader } from '../components/PageLoader';
+import MeasuringTape from '../components/MeasuringTape';
 
 const LANGUAGES: { value: Lang; native: string }[] = [
   { value: 'en', native: 'English' },
@@ -36,9 +37,20 @@ export default function Settings() {
 
   return (
     <div>
-      <PageHeader title={t.settings.title} />
+      {/* Mobile header with measuring tape */}
+      <div className="md:hidden relative bg-gradient-to-b from-primary-50/60 to-white pb-2">
+        <MeasuringTape />
+        <div className="relative z-10 px-5 pt-6">
+          <h1 className="text-[22px] font-extrabold text-slate-900">{t.settings.title}</h1>
+        </div>
+      </div>
 
-      <div className="px-4 md:px-0 py-4 space-y-4 md:max-w-3xl">
+      {/* Desktop header */}
+      <div className="hidden md:block">
+        <PageHeader title={t.settings.title} />
+      </div>
+
+      <div className="px-5 md:px-0 py-4 space-y-4 md:max-w-3xl">
         {user && (
           <div className="bg-primary-50 rounded-2xl p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">

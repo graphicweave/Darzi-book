@@ -25,10 +25,12 @@ const en = {
     topGarment: 'Most Stitched',
     overdue: 'Overdue Orders',
     ordersOverdue: '{count} order(s) are past their due date',
+    quickActions: 'Quick Actions',
   },
 
   customer: {
     title: 'Customers', customer: 'Customer',
+    add: 'Add',
     searchPlaceholder: 'Search name or phone...',
     noCustomers: 'No customers yet',
     addFirst: 'Add your first customer to get started',
@@ -308,6 +310,7 @@ const en = {
   auth: {
     login: 'Login',
     signup: 'Sign Up',
+    signupTitle: 'Sign Up to Your Account',
     phone: 'Phone Number',
     phonePlaceholder: '10-digit mobile number',
     pin: 'PIN',
@@ -376,6 +379,8 @@ const en = {
     comingSoon: 'Coming Soon',
     continue: 'Continue',
     changeSelection: 'Change',
+    selectType: 'Select Your Store Type',
+    selectedType: 'Selected Type',
   },
 
   otp: {

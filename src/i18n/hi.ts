@@ -27,10 +27,11 @@ const hi: Translations = {
     topGarment: 'सबसे ज़्यादा सिला',
     overdue: 'देरी वाले ऑर्डर',
     ordersOverdue: '{count} ऑर्डर की तारीख निकल चुकी है',
+    quickActions: 'त्वरित कार्य',
   },
 
   customer: {
-    title: 'ग्राहक', customer: 'ग्राहक',
+    title: 'ग्राहक', customer: 'ग्राहक', add: 'जोड़ें',
     searchPlaceholder: 'नाम या फ़ोन से खोजें...',
     noCustomers: 'अभी कोई ग्राहक नहीं',
     addFirst: 'शुरू करने के लिए पहला ग्राहक जोड़ें',
@@ -310,6 +311,7 @@ const hi: Translations = {
   auth: {
     login: 'लॉगिन',
     signup: 'साइन अप',
+    signupTitle: 'अपना अकाउंट बनाएं',
     phone: 'फ़ोन नंबर',
     phonePlaceholder: '10 अंकों का मोबाइल नंबर',
     pin: 'PIN',
@@ -378,6 +380,8 @@ const hi: Translations = {
     comingSoon: 'जल्द आ रहा है',
     continue: 'आगे बढ़ें',
     changeSelection: 'बदलें',
+    selectType: 'अपने स्टोर का प्रकार चुनें',
+    selectedType: 'चुना गया प्रकार',
   },
 
   otp: {
