@@ -235,6 +235,9 @@ type Stats = {
   totalOrders: number;
   pendingOrders: number;
   readyOrders: number;
+  pendingCount: number;
+  cuttingCount: number;
+  stitchingCount: number;
   pendingAmount: number;
   dueTodayCount: number;
   overdueCount: number;
@@ -243,6 +246,7 @@ type Stats = {
   totalCollected: number;
   totalMeasurements: number;
   topGarment: { name: string; count: number } | null;
+  topGarments: { name: string; count: number }[];
 };
 
 export type StatsPeriod = 'month' | 'year' | 'all';

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronRight, Ruler, Plus, ArrowLeft, Camera, X, UsersRound } from 'lucide-react';
-import { addOrder, addMeasurement, addVoiceNote, uploadFabricPhoto, useCustomersLoading, useCustomer, useFamilyMembers, useMeasurements, useGarments, useDebouncedValue, useStudioMembers } from '../hooks/useDB';
+import { addOrder, addMeasurement, addVoiceNote, uploadFabricPhoto, useCustomersLoading, useCustomer, useFamilyMembers, useMeasurements, useGarmentsLoading, useDebouncedValue, useStudioMembers } from '../hooks/useDB';
 import PersonPicker from '../components/PersonPicker';
 import VoiceRecorder from '../components/VoiceRecorder';
 import { useAuth } from '../auth/context';
@@ -50,7 +50,7 @@ export default function OrderForm() {
   const customer = useCustomer(customerId || undefined);
   const familyMembers = useFamilyMembers(customerId || undefined);
   const measurements = useMeasurements(customerId || undefined);
-  const apiGarments = useGarments();
+  const { data: apiGarments, loading: garmentsLoading } = useGarmentsLoading();
 
   const filteredMeasurements = measurements?.filter(m => {
     const matchesGarment = !garmentType || m.garmentType === garmentType;
@@ -219,6 +219,7 @@ export default function OrderForm() {
               selected={garmentType}
               onSelect={setGarmentType}
               t={t}
+              loading={garmentsLoading}
             />
           </div>
 

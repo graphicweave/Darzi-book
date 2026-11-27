@@ -67,7 +67,14 @@ function ScrollToTop() {
 }
 
 function hasLangChosen() {
-  try { return !!localStorage.getItem('darzibook-lang'); } catch { return false; }
+  try {
+    if (localStorage.getItem('darzibook-lang-picked')) return true;
+    if (localStorage.getItem('darzibook-lang')) {
+      localStorage.setItem('darzibook-lang-picked', '1');
+      return true;
+    }
+    return false;
+  } catch { return false; }
 }
 
 function isMobileDevice() {

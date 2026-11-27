@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Phone, MapPin, Pencil, Trash2, Plus, Ruler, ClipboardList, Users, Mic, Play, Pause } from 'lucide-react';
+import { Phone, MapPin, Pencil, Trash2, Plus, Ruler, ClipboardList, Users, Mic, Play, Pause, MessageCircle } from 'lucide-react';
 import { useCustomerLoading, useVoiceNote, deleteCustomer, addFamilyMember, updateFamilyMember, deleteFamilyMember, useGarments } from '../hooks/useDB';
 import { resolveGarment, GarmentIcon, garmentDisplayName } from './MeasurementForm';
 import { RELATION_ICONS } from '../data/relations';
@@ -115,8 +115,13 @@ export default function CustomerDetail() {
     return fm ? fm.name : null;
   }
 
+  const totalOrders = orders?.length ?? 0;
+  const inProgressOrders = orders?.filter(o => o.status !== 'delivered').length ?? 0;
+  const outstandingAmount = orders?.reduce((sum, o) => sum + (o.totalAmount - o.paidAmount), 0) ?? 0;
+  const customerSince = customer.createdAt ? formatDate(customer.createdAt) : '';
+
   return (
-    <div>
+    <div className="pb-20 md:pb-0">
       <PageHeader
         title={customer.name}
         back
@@ -141,6 +146,7 @@ export default function CustomerDetail() {
       />
 
       <div className="px-4 md:px-0 py-4 space-y-4">
+        {/* Customer card */}
         <div className="bg-white rounded-2xl border border-slate-100 p-4">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
@@ -148,30 +154,71 @@ export default function CustomerDetail() {
                 {customer.name.charAt(0).toUpperCase()}
               </span>
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <h2 className="text-lg font-bold text-slate-900 truncate">{customer.name}</h2>
               <div className="flex items-center gap-1.5 text-sm text-slate-500 mt-0.5">
                 <Phone size={14} />
-                <a href={`tel:${customer.phone}`} className="text-primary-600">{customer.phone}</a>
+                <span>{customer.phone}</span>
               </div>
-              {customer.address && (
-                <div className="flex items-center gap-1.5 text-sm text-slate-400 mt-0.5">
-                  <MapPin size={14} />
-                  <span className="truncate">{customer.address}</span>
-                </div>
-              )}
-              {voiceNote && (
-                <button
-                  onClick={voicePlaying ? pauseVoice : playVoice}
-                  className="flex items-center gap-1.5 mt-1.5 px-3 py-1.5 bg-primary-50 rounded-lg active:bg-primary-100 transition-colors"
-                  title={voicePlaying ? t.common.pause : t.common.play}
-                >
-                  {voicePlaying ? <Pause size={14} className="text-primary-600" /> : <Play size={14} className="text-primary-600" />}
-                  <Mic size={12} className="text-primary-600" />
-                  <span className="text-xs font-semibold text-primary-700">{t.voice.voiceNote}</span>
-                </button>
+              {customerSince && (
+                <p className="text-xs text-slate-400 mt-0.5">Customer since {customerSince}</p>
               )}
             </div>
+          </div>
+
+          {/* Call + WhatsApp */}
+          <div className="flex gap-2 mt-3">
+            <a
+              href={`tel:${customer.phone}`}
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-primary-50 text-primary-700 rounded-xl text-sm font-semibold active:bg-primary-100 transition-colors"
+            >
+              <Phone size={16} />
+              Call
+            </a>
+            <a
+              href={`https://wa.me/91${customer.phone.replace(/\D/g, '')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-emerald-50 text-emerald-700 rounded-xl text-sm font-semibold active:bg-emerald-100 transition-colors"
+            >
+              <MessageCircle size={16} />
+              WhatsApp
+            </a>
+          </div>
+
+          {customer.address && (
+            <div className="flex items-center gap-1.5 text-sm text-slate-400 mt-3 pt-3 border-t border-slate-50">
+              <MapPin size={14} />
+              <span className="truncate">{customer.address}</span>
+            </div>
+          )}
+
+          {voiceNote && (
+            <button
+              onClick={voicePlaying ? pauseVoice : playVoice}
+              className="flex items-center gap-1.5 mt-3 px-3 py-1.5 bg-primary-50 rounded-lg active:bg-primary-100 transition-colors"
+              title={voicePlaying ? t.common.pause : t.common.play}
+            >
+              {voicePlaying ? <Pause size={14} className="text-primary-600" /> : <Play size={14} className="text-primary-600" />}
+              <Mic size={12} className="text-primary-600" />
+              <span className="text-xs font-semibold text-primary-700">{t.voice?.voiceNote || 'Voice Note'}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Stats row */}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="bg-blue-50 rounded-xl p-3 text-center">
+            <div className="text-lg font-bold text-blue-800">{totalOrders}</div>
+            <div className="text-[10px] font-medium text-blue-600">Total</div>
+          </div>
+          <div className="bg-amber-50 rounded-xl p-3 text-center">
+            <div className="text-lg font-bold text-amber-800">{inProgressOrders}</div>
+            <div className="text-[10px] font-medium text-amber-600">In progress</div>
+          </div>
+          <div className="bg-rose-50 rounded-xl p-3 text-center">
+            <div className="text-lg font-bold text-rose-800">₹{outstandingAmount > 0 ? outstandingAmount.toLocaleString('en-IN') : '0'}</div>
+            <div className="text-[10px] font-medium text-rose-600">Outstanding</div>
           </div>
         </div>
 
@@ -451,6 +498,17 @@ export default function CustomerDetail() {
         onConfirm={handleDeleteFamily}
         onCancel={() => setDeletingFamilyId(null)}
       />
+
+      {/* Floating bottom action — mobile */}
+      <div className="md:hidden fixed bottom-20 left-0 right-0 px-5 z-30">
+        <button
+          onClick={() => navigate(`/orders/new?customer=${id}`)}
+          className="w-full flex items-center justify-center gap-2 py-3.5 bg-primary-600 text-white rounded-xl active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"
+        >
+          <Plus size={18} />
+          New order for {customer.name.split(' ')[0]}
+        </button>
+      </div>
     </div>
   );
 }

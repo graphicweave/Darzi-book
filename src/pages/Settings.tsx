@@ -36,12 +36,12 @@ export default function Settings() {
         : '';
 
   return (
-    <div>
-      {/* Mobile header with measuring tape */}
-      <div className="md:hidden relative bg-gradient-to-b from-primary-50/60 to-white pb-2">
-        <MeasuringTape />
-        <div className="relative z-10 px-5 pt-6">
-          <h1 className="text-[22px] font-extrabold text-slate-900">{t.settings.title}</h1>
+    <div className="pb-20 md:pb-0">
+      {/* Mobile header */}
+      <div className="md:hidden">
+        <div className="px-5 pt-6 pb-2">
+          <h1 className="text-xl font-bold text-slate-900">{t.settings.garments || 'Services'}</h1>
+          <p className="text-xs text-slate-400 mt-0.5">{t.settings.myGarmentsDesc || 'The Garments You Stitched'}</p>
         </div>
       </div>
 
@@ -51,6 +51,9 @@ export default function Settings() {
       </div>
 
       <div className="px-5 md:px-0 py-4 space-y-4 md:max-w-3xl">
+        {/* Garments section first on mobile */}
+        <GarmentManager />
+
         {user && (
           <div className="bg-primary-50 rounded-2xl p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -110,7 +113,6 @@ export default function Settings() {
           <ChevronRight size={16} className="text-slate-300 flex-shrink-0" />
         </button>
 
-        <GarmentManager />
         <UpiManager />
         {/* <DataExport /> */}
 

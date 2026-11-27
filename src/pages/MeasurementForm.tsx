@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { addMeasurement, updateMeasurement, useMeasurementLoading, deleteMeasurement, useCustomer, useFamilyMembers, useGarments, addVoiceNote, useVoiceNote } from '../hooks/useDB';
+import { addMeasurement, updateMeasurement, useMeasurementLoading, deleteMeasurement, useCustomer, useFamilyMembers, useGarmentsLoading, addVoiceNote, useVoiceNote } from '../hooks/useDB';
 import type { ApiGarment } from '../hooks/useDB';
 import { imageUrl as toImageUrl } from '../api/client';
 import { GARMENTS } from '../data/garments';
@@ -24,7 +24,7 @@ export default function MeasurementForm() {
   const { data: existing, loading: measurementLoading } = useMeasurementLoading(measurementId ? Number(measurementId) : undefined);
   const customer = useCustomer(customerId ? Number(customerId) : undefined);
   const familyMembers = useFamilyMembers(customerId ? Number(customerId) : undefined);
-  const apiGarments = useGarments();
+  const { data: apiGarments, loading: garmentsLoading } = useGarmentsLoading();
   const navigate = useNavigate();
 
   const presetType = searchParams.get('type');
@@ -164,6 +164,7 @@ export default function MeasurementForm() {
               selected={garmentType}
               onSelect={(type) => { setGarmentType(type); setValues({}); }}
               t={t}
+              loading={garmentsLoading}
             />
           </div>
         )}
@@ -757,12 +758,26 @@ export function FreeMeasurementFields({ values, onChange }: {
   );
 }
 
-export function GarmentPicker({ garments, selected, onSelect, t }: {
+export function GarmentPicker({ garments, selected, onSelect, t, loading }: {
   garments?: ApiGarment[];
   selected: string;
   onSelect: (type: string) => void;
   t: Record<string, any>;
+  loading?: boolean;
 }) {
+  if (loading) {
+    return (
+      <div className="grid grid-cols-3 gap-2">
+        {[1, 2, 3].map(i => (
+          <div key={i} className="flex flex-col items-center gap-1 p-3 rounded-xl border-2 border-slate-100 bg-white animate-pulse">
+            <div className="w-8 h-8 rounded-lg bg-slate-200" />
+            <div className="w-12 h-3 rounded bg-slate-200 mt-1" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   if (!garments || garments.length === 0) {
     return (
       <div className="bg-amber-50 rounded-xl p-4 text-center">

@@ -20,6 +20,7 @@ export default function CustomerForm() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
+  const [notes, setNotes] = useState('');
   const [voiceBlob, setVoiceBlob] = useState<Blob | null>(null);
   const [voiceDuration, setVoiceDuration] = useState(0);
   const [existingAudioUrl, setExistingAudioUrl] = useState<string | undefined>(undefined);
@@ -31,6 +32,7 @@ export default function CustomerForm() {
       setName(customer.name);
       setPhone(customer.phone);
       setAddress(customer.address);
+      setNotes(customer.notes || '');
     }
   }, [customer]);
 
@@ -70,14 +72,14 @@ export default function CustomerForm() {
 
     try {
     if (isEdit && id) {
-      await updateCustomer(Number(id), { name: name.trim(), phone: phone.trim(), address: address.trim(), notes: '' });
+      await updateCustomer(Number(id), { name: name.trim(), phone: phone.trim(), address: address.trim(), notes: notes.trim() });
       if (voiceBlob) {
         await addVoiceNote({ entityType: 'customer', entityId: Number(id), audio: voiceBlob, duration: voiceDuration });
       }
       toast(t.toast.customerUpdated);
       navigate(-1);
     } else {
-      const newId = await addCustomer({ name: name.trim(), phone: phone.trim(), address: address.trim(), notes: '' });
+      const newId = await addCustomer({ name: name.trim(), phone: phone.trim(), address: address.trim(), notes: notes.trim() });
       if (voiceBlob) {
         await addVoiceNote({ entityType: 'customer', entityId: newId as number, audio: voiceBlob, duration: voiceDuration });
       }
@@ -153,7 +155,18 @@ export default function CustomerForm() {
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-slate-700 mb-2">{t.customer.notes}</label>
+          <label className="block text-sm font-semibold text-slate-700 mb-1.5">{t.customer.notes}</label>
+          <textarea
+            value={notes}
+            onChange={e => setNotes(e.target.value)}
+            placeholder={t.customer.notesPlaceholder}
+            rows={3}
+            className="w-full px-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-base focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400 resize-none"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold text-slate-700 mb-2">{t.voice?.voiceNote || 'Voice Note'}</label>
           <VoiceRecorder
             audio={voiceBlob ?? undefined}
             audioUrl={existingAudioUrl}

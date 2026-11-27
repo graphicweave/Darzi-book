@@ -266,29 +266,26 @@ export default function OrderDetail() {
       />
 
       <div className="px-4 md:px-0 py-4 space-y-4">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          {ORDER_STATUS_KEYS.map((key, i) => {
-            const current = ORDER_STATUS_KEYS.indexOf(order.status as OrderStatus);
-            const isDone = i <= current;
-            return (
-              <div key={key} className="flex items-center gap-1.5 flex-shrink-0">
-                {i > 0 && (
-                  <div className={`w-4 h-0.5 ${isDone ? 'bg-primary-500' : 'bg-slate-200'}`} />
-                )}
-                <div
-                  className={`px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${
-                    key === order.status
-                      ? 'bg-primary-600 text-white'
-                      : isDone
-                        ? 'bg-primary-100 text-primary-700'
-                        : 'bg-slate-100 text-slate-400'
-                  }`}
-                >
-                  {t.status[key]}
-                </div>
-              </div>
-            );
-          })}
+        {/* Status dropdown */}
+        <div className="bg-white rounded-2xl border border-slate-100 p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-semibold text-slate-700">{t.order.statusLabel}</span>
+            <select
+              value={order.status}
+              onChange={async (e) => {
+                await updateOrderStatus(orderId, e.target.value as OrderStatus);
+                if (e.target.value === 'ready') {
+                  try { sessionStorage.setItem('darzi-wa-prompt', String(orderId)); } catch {}
+                }
+                toast(t.toast.orderStatusUpdated);
+              }}
+              className="px-3 py-2 bg-primary-50 text-primary-700 rounded-lg text-sm font-semibold border-0 focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
+            >
+              {ORDER_STATUS_KEYS.map(key => (
+                <option key={key} value={key}>{t.status[key]}</option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {nextStatus && (
@@ -633,6 +630,13 @@ export default function OrderDetail() {
             </div>
           )}
 
+          {pending > 0 && (
+            <div className="bg-rose-50 border border-rose-100 rounded-xl px-3 py-2 flex items-center gap-2">
+              <IndianRupee size={14} className="text-rose-500" />
+              <span className="text-xs font-semibold text-rose-600">₹{pending.toLocaleString('en-IN')} balance remaining</span>
+            </div>
+          )}
+
           {pending > 0 && !showPayment && (
             <button
               onClick={() => setShowPayment(true)}
@@ -700,21 +704,19 @@ export default function OrderDetail() {
             {t.order.shareWhatsApp}
           </button>
 
-          {order.status === 'delivered' && (
-            <button
-              onClick={() => {
-                const params = new URLSearchParams({ customer: String(order.customerId) });
-                if (order.familyMemberId) params.set('family', String(order.familyMemberId));
-                params.set('garment', order.garmentType);
-                if (order.measurementId) params.set('measurement', String(order.measurementId));
-                navigate(`/orders/new?${params.toString()}`);
-              }}
-              className="w-full flex items-center justify-center gap-2 py-3 bg-primary-50 border border-primary-200 text-primary-700 rounded-xl font-semibold text-sm active:bg-primary-100 transition-colors"
-            >
-              <RefreshCw size={16} />
-              {t.order.reorder}
-            </button>
-          )}
+          <button
+            onClick={() => {
+              const params = new URLSearchParams({ customer: String(order.customerId) });
+              if (order.familyMemberId) params.set('family', String(order.familyMemberId));
+              params.set('garment', order.garmentType);
+              if (order.measurementId) params.set('measurement', String(order.measurementId));
+              navigate(`/orders/new?${params.toString()}`);
+            }}
+            className="w-full flex items-center justify-center gap-2 py-3 bg-primary-50 border border-primary-200 text-primary-700 rounded-xl font-semibold text-sm active:bg-primary-100 transition-colors"
+          >
+            <RefreshCw size={16} />
+            {t.order.reorder}
+          </button>
         </div>
       </div>
 

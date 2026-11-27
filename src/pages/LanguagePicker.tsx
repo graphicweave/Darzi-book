@@ -15,6 +15,7 @@ export default function LanguagePicker({ onDone }: { onDone: () => void }) {
   function pick(l: Lang) {
     setLang(l);
     setOpen(false);
+    try { localStorage.setItem('darzibook-lang-picked', '1'); } catch {}
     setTimeout(() => onDone(), 200);
   }
 
