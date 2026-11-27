@@ -40,8 +40,15 @@ export default function Settings() {
       {/* Mobile header */}
       <div className="md:hidden">
         <div className="px-5 pt-6 pb-2">
-          <h1 className="text-xl font-bold text-slate-900">{t.settings.garments || 'Services'}</h1>
-          <p className="text-xs text-slate-400 mt-0.5">{t.settings.myGarmentsDesc || 'The Garments You Stitched'}</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900">{t.settings.garments || 'Services'}</h1>
+              <p className="text-xs text-slate-400 mt-0.5">{t.settings.myGarmentsDesc || 'The garments you stitch'}</p>
+            </div>
+            <button className="w-9 h-9 rounded-full flex items-center justify-center active:bg-slate-100">
+              <Info size={20} className="text-slate-500" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -366,12 +373,23 @@ function UpiManager() {
   );
 }
 
+const GARMENT_CARD_COLORS = [
+  { bg: 'bg-green-50', icon: 'text-green-600' },
+  { bg: 'bg-teal-50', icon: 'text-teal-600' },
+  { bg: 'bg-purple-50', icon: 'text-purple-600' },
+  { bg: 'bg-amber-50', icon: 'text-amber-600' },
+  { bg: 'bg-blue-50', icon: 'text-blue-600' },
+  { bg: 'bg-rose-50', icon: 'text-rose-600' },
+];
+
 function GarmentManager() {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const { data: garments, loading: garmentsLoading } = useGarmentsLoading();
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<ApiGarment | null>(null);
   const [deleting, setDeleting] = useState<ApiGarment | null>(null);
+  const [garmentSearch, setGarmentSearch] = useState('');
 
   function handleSaved() {
     setShowForm(false);
@@ -384,23 +402,28 @@ function GarmentManager() {
     setDeleting(null);
   }
 
+  const filtered = garments?.filter(g =>
+    !garmentSearch.trim() || g.name.toLowerCase().includes(garmentSearch.toLowerCase())
+  ) ?? [];
+
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-      <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h3 className="text-sm font-bold text-slate-800">{t.settings.myGarments}</h3>
-          <p className="text-[11px] text-slate-400 mt-0.5">{t.settings.myGarmentsDesc}</p>
+    <div>
+      {/* Search for services — mobile */}
+      <div className="md:hidden mb-3">
+        <div className="relative">
+          <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Search services"
+            value={garmentSearch}
+            onChange={e => setGarmentSearch(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
+          />
         </div>
-        <button
-          onClick={() => { setEditing(null); setShowForm(true); }}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white rounded-lg text-xs font-semibold active:bg-primary-700 md:hover:bg-primary-700 transition-colors"
-        >
-          <Plus size={14} /> {t.common.add}
-        </button>
       </div>
 
       {(showForm || editing) && (
-        <div className="border-b border-slate-100">
+        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden mb-4">
           <GarmentForm
             existing={editing}
             onSaved={handleSaved}
@@ -410,52 +433,107 @@ function GarmentManager() {
       )}
 
       {garmentsLoading ? (
-        <div className="p-4"><ListLoader count={3} /></div>
-      ) : garments && garments.length > 0 ? (
-        <div className="divide-y divide-slate-100">
-          {garments.map(g => (
-            <div key={g.id} className="px-4 py-3 flex items-center gap-3">
-              <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden">
-                {g.imageUrl ? (
-                  <img src={imageUrl(g.imageUrl)!} alt={g.name} className="w-full h-full object-cover" />
-                ) : (
-                  <span className="text-slate-400 text-lg">🧵</span>
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold text-slate-800">{g.name}</div>
-                {Array.isArray(g.fields) && g.fields.length > 0 && (
-                  <div className="text-[11px] text-slate-400 mt-0.5">
-                    {t.settings.fieldsCount.replace('{count}', String(g.fields.length))}
-                  </div>
-                )}
-              </div>
-              <div className="flex items-center gap-1">
+        <ListLoader count={3} />
+      ) : filtered.length > 0 ? (
+        <>
+          {/* Mobile: 2-column grid with colored cards */}
+          <div className="md:hidden grid grid-cols-2 gap-3">
+            {filtered.map((g, i) => {
+              const color = GARMENT_CARD_COLORS[i % GARMENT_CARD_COLORS.length];
+              const fieldsCount = Array.isArray(g.fields) ? g.fields.length : 0;
+              return (
                 <button
+                  key={g.id}
                   onClick={() => { setShowForm(false); setEditing(g); }}
-                  className="p-2 rounded-lg hover:bg-slate-100 active:bg-slate-200 transition-colors"
-                  title={t.common.edit}
+                  className="bg-white rounded-2xl border border-slate-100 p-3 text-left active:bg-slate-50 transition-colors"
                 >
-                  <Pencil size={14} className="text-slate-400" />
+                  <div className={`w-full aspect-[4/3] ${color.bg} rounded-xl flex items-center justify-center mb-2.5 overflow-hidden`}>
+                    {g.imageUrl ? (
+                      <img src={imageUrl(g.imageUrl)!} alt={g.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className={`text-3xl ${color.icon}`}>👕</span>
+                    )}
+                  </div>
+                  <h4 className="text-sm font-bold text-slate-900">{g.name}</h4>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    {fieldsCount} measurement fields
+                  </p>
                 </button>
-                <button
-                  onClick={() => setDeleting(g)}
-                  className="p-2 rounded-lg hover:bg-rose-50 active:bg-rose-100 transition-colors"
-                  title={t.common.delete}
-                >
-                  <Trash2 size={14} className="text-rose-400" />
-                </button>
+              );
+            })}
+          </div>
+
+          {/* Desktop: list view */}
+          <div className="hidden md:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-slate-800">{t.settings.myGarments}</h3>
+                <p className="text-[11px] text-slate-400 mt-0.5">{t.settings.myGarmentsDesc}</p>
               </div>
+              <button
+                onClick={() => { setEditing(null); setShowForm(true); }}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white rounded-lg text-xs font-semibold active:bg-primary-700 md:hover:bg-primary-700 transition-colors"
+              >
+                <Plus size={14} /> {t.common.add}
+              </button>
             </div>
-          ))}
-        </div>
-      ) : (
-        <div className="px-4 py-8 text-center">
+            <div className="divide-y divide-slate-100">
+              {filtered.map(g => (
+                <div key={g.id} className="px-4 py-3 flex items-center gap-3">
+                  <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    {g.imageUrl ? (
+                      <img src={imageUrl(g.imageUrl)!} alt={g.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-slate-400 text-lg">🧵</span>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-semibold text-slate-800">{g.name}</div>
+                    {Array.isArray(g.fields) && g.fields.length > 0 && (
+                      <div className="text-[11px] text-slate-400 mt-0.5">
+                        {t.settings.fieldsCount.replace('{count}', String(g.fields.length))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => { setShowForm(false); setEditing(g); }}
+                      className="p-2 rounded-lg hover:bg-slate-100 active:bg-slate-200 transition-colors"
+                      title={t.common.edit}
+                    >
+                      <Pencil size={14} className="text-slate-400" />
+                    </button>
+                    <button
+                      onClick={() => setDeleting(g)}
+                      className="p-2 rounded-lg hover:bg-rose-50 active:bg-rose-100 transition-colors"
+                      title={t.common.delete}
+                    >
+                      <Trash2 size={14} className="text-rose-400" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      ) : garments && garments.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-slate-200 px-4 py-8 text-center">
           <span className="text-3xl">🧵</span>
           <p className="text-sm text-slate-500 mt-2 font-medium">{t.settings.noGarments}</p>
           <p className="text-xs text-slate-400 mt-1">{t.settings.noGarmentsDesc}</p>
         </div>
-      )}
+      ) : null}
+
+      {/* Mobile: floating add button */}
+      <div className="md:hidden fixed bottom-20 left-0 right-0 px-5 z-30">
+        <button
+          onClick={() => { setEditing(null); setShowForm(true); }}
+          className="w-full flex items-center justify-center gap-2 py-3.5 bg-primary-600 text-white rounded-2xl active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"
+        >
+          <Plus size={18} />
+          Add service
+        </button>
+      </div>
 
       <ConfirmDialog
         open={!!deleting}

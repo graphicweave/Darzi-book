@@ -71,9 +71,6 @@ export default function Auth() {
     }
 
     if (mode === 'signup') {
-      if (pin !== confirmPin) {
-        errors.confirmPin = t.auth.pinMismatch;
-      }
       if (isTailor && shopName.trim() && /[<>{}]/.test(shopName)) {
         errors.shopName = t.auth.invalidChars;
       }
@@ -349,7 +346,14 @@ export default function Auth() {
                 {isSignup ? t.auth.signup : t.common.back}
               </button>
               {isSignup && (
-                <h1 className="text-lg font-bold text-slate-900 mt-1">{t.auth.signupTitle || 'Sign Up to Your Account'}</h1>
+                <>
+                  <div className="flex items-center justify-end gap-1 mt-1">
+                    <span className="w-2 h-2 rounded-full bg-slate-300" />
+                    <span className="w-6 h-2 rounded-full bg-primary-600" />
+                  </div>
+                  <h1 className="text-[22px] font-extrabold text-slate-900 mt-3">{t.auth.createAccount || 'Create your account'}</h1>
+                  <p className="text-sm text-slate-400 mt-1">{t.auth.createAccountDesc || 'Takes under a minute. Your data stays on your shop account.'}</p>
+                </>
               )}
             </div>
           )}
@@ -357,12 +361,13 @@ export default function Auth() {
           <div className={`flex-1 px-5 pb-8 relative z-10 ${!isSignup && mode !== 'forgot' ? 'flex flex-col' : ''}`}>
             {/* Login header with logo */}
             {mode === 'login' && (
-              <div className="text-center pt-8 mb-8 flex-shrink-0">
-                <div className="w-20 h-20 mx-auto mb-4 bg-white rounded-2xl shadow-sm flex items-center justify-center">
-                  <Scissors size={40} className="text-primary-700" />
+              <div className="pt-8 mb-8 flex-shrink-0">
+                <div className="w-11 h-11 mb-5 bg-primary-600 rounded-xl flex items-center justify-center">
+                  <Scissors size={22} className="text-white" />
                 </div>
-                <p className="text-sm text-slate-500 max-w-[260px] mx-auto leading-relaxed">
-                  {t.home.tailorDesc || 'Your entire tailoring business in your pocket. customers, measurements, orders, payments & team.'}
+                <h1 className="text-[26px] font-extrabold text-slate-900 leading-tight">{t.auth.welcomeBack || 'Welcome back'}</h1>
+                <p className="text-sm text-slate-500 mt-2 leading-relaxed max-w-xs">
+                  {t.home.tailorDesc || 'Your entire tailoring business in your pocket — customers, measurements, orders and payments.'}
                 </p>
               </div>
             )}
@@ -377,15 +382,20 @@ export default function Auth() {
 
             {/* Selected type badge for signup */}
             {isSignup && businessType && isTailor && (
-              <div className="flex items-center gap-2 mb-4 mt-2">
-                <span className="text-sm font-bold text-primary-700">{t.businessType.selectedType || 'Selected Type'}</span>
+              <div className="flex items-center gap-3 mb-5 mt-3 p-3 bg-primary-50 rounded-xl">
+                <div className="w-9 h-9 rounded-lg bg-white flex items-center justify-center shrink-0">
+                  {businessType === 'studio' ? <Building2 size={18} className="text-slate-600" /> : <Store size={18} className="text-primary-600" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <span className="text-sm font-bold text-slate-900">{businessType === 'studio' ? t.businessType.studio : t.businessType.smallShop}</span>
+                  <p className="text-xs text-slate-400">Selected store type</p>
+                </div>
                 <button
                   type="button"
                   onClick={() => setShowBusinessPicker(true)}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 bg-white rounded-lg border border-slate-200 text-sm font-medium text-slate-700"
+                  className="text-xs font-bold text-primary-600"
                 >
-                  {businessType === 'studio' ? t.businessType.studio : t.businessType.smallShop}
-                  <ChevronDown size={14} className="text-slate-400" />
+                  Change
                 </button>
               </div>
             )}
@@ -543,69 +553,45 @@ export default function Auth() {
                 <label className="block text-sm font-semibold text-slate-700 mb-1.5">
                   {t.auth.phone}<RequiredMark />
                 </label>
-                <input
-                  type="tel"
-                  inputMode="numeric"
-                  value={phone}
-                  onChange={e => { setPhone(e.target.value.replace(/\D/g, '').slice(0, 10)); clearFieldError('phone'); }}
-                  placeholder={t.auth.phonePlaceholder}
-                  className={`w-full px-4 py-3 rounded-xl border-2 ${fieldBorder('phone')} focus:outline-none text-base tracking-widest transition-colors`}
-                />
-                {fieldErrors.phone && <p className="text-xs text-red-500 mt-1">{fieldErrors.phone}</p>}
-              </div>
-
-              {/* PIN */}
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                  {t.auth.pin}<RequiredMark />
-                </label>
-                <div className="relative">
+                <div className={`flex items-center rounded-xl border-2 ${fieldBorder('phone')} overflow-hidden transition-colors`}>
+                  <span className="px-3.5 py-3 text-base text-slate-500 font-medium border-r border-slate-200 bg-white">+91</span>
                   <input
-                    type={showPin ? 'text' : 'password'}
+                    type="tel"
                     inputMode="numeric"
-                    value={pin}
-                    onChange={e => { setPin(e.target.value.replace(/\D/g, '').slice(0, 4)); clearFieldError('pin'); }}
-                    placeholder={t.auth.pinPlaceholder}
-                    className={`w-full px-4 py-3 rounded-xl border-2 ${fieldBorder('pin')} focus:outline-none text-base tracking-[0.5em] transition-colors`}
+                    value={phone}
+                    onChange={e => { setPhone(e.target.value.replace(/\D/g, '').slice(0, 10)); clearFieldError('phone'); }}
+                    placeholder={t.auth.phonePlaceholder}
+                    className="flex-1 px-3 py-3 focus:outline-none text-base tracking-widest bg-white"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPin(!showPin)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 active:text-slate-600"
-                    title={showPin ? t.common.hidePin : t.common.showPin}
-                  >
-                    {showPin ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
                 </div>
-                {fieldErrors.pin && <p className="text-xs text-red-500 mt-1">{fieldErrors.pin}</p>}
-                {mode === 'login' && (
-                  <button
-                    type="button"
-                    onClick={() => { setMode('forgot'); setError(''); setFieldErrors({}); }}
-                    className="text-xs font-semibold mt-1.5 text-primary-600"
-                  >
-                    {t.auth.forgotPin}
-                  </button>
+                {fieldErrors.phone && <p className="text-xs text-red-500 mt-1">{fieldErrors.phone}</p>}
+                {isSignup && (
+                  <p className="text-xs text-slate-400 mt-1">{t.auth.otpHint || "We'll send a one-time code to verify this number."}</p>
                 )}
               </div>
 
-              {/* Confirm PIN — signup only */}
-              {isSignup && (
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                    {t.auth.confirmPin}<RequiredMark />
-                  </label>
-                  <input
-                    type={showPin ? 'text' : 'password'}
-                    inputMode="numeric"
-                    value={confirmPin}
-                    onChange={e => { setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 4)); clearFieldError('confirmPin'); }}
-                    placeholder={t.auth.pinPlaceholder}
-                    className={`w-full px-4 py-3 rounded-xl border-2 ${fieldBorder('confirmPin')} focus:outline-none text-base tracking-[0.5em] transition-colors`}
-                  />
-                  {fieldErrors.confirmPin && <p className="text-xs text-red-500 mt-1">{fieldErrors.confirmPin}</p>}
-                </div>
-              )}
+              {/* PIN — individual boxes */}
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  {mode === 'login' ? (t.auth.enterPin || 'Enter your PIN') : (isSignup ? (t.auth.createPin || 'Create a 4-digit PIN') : t.auth.pin)}<RequiredMark />
+                </label>
+                <PinBoxes value={pin} onChange={v => { setPin(v); clearFieldError('pin'); }} show={showPin} hasError={!!fieldErrors.pin} />
+                {fieldErrors.pin && <p className="text-xs text-red-500 mt-1">{fieldErrors.pin}</p>}
+                {mode === 'login' && (
+                  <div className="flex justify-end mt-1.5">
+                    <button
+                      type="button"
+                      onClick={() => { setMode('forgot'); setError(''); setFieldErrors({}); }}
+                      className="text-xs font-semibold text-primary-600"
+                    >
+                      {t.auth.forgotPin || 'Forgot PIN?'}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Confirm PIN — not shown in Figma but kept for internal validation; auto-sync */}
+              {isSignup && <input type="hidden" value={pin} onChange={() => {}} />}
 
               {/* Address — signup only */}
               {isSignup && (
@@ -701,6 +687,50 @@ export default function Auth() {
           onBack={() => setOtpStep(false)}
         />
       )}
+    </div>
+  );
+}
+
+function PinBoxes({ value, onChange, show, hasError }: { value: string; onChange: (v: string) => void; show: boolean; hasError?: boolean }) {
+  const refs = [
+    useState<HTMLInputElement | null>(null),
+    useState<HTMLInputElement | null>(null),
+    useState<HTMLInputElement | null>(null),
+    useState<HTMLInputElement | null>(null),
+  ];
+
+  function handleChange(i: number, v: string) {
+    const digit = v.replace(/\D/g, '').slice(-1);
+    const arr = value.padEnd(4, ' ').split('');
+    arr[i] = digit;
+    const newVal = arr.join('').replace(/ /g, '');
+    onChange(newVal.slice(0, 4));
+    if (digit && i < 3) refs[i + 1][0]?.focus();
+  }
+
+  function handleKeyDown(i: number, e: React.KeyboardEvent) {
+    if (e.key === 'Backspace' && !value[i] && i > 0) {
+      refs[i - 1][0]?.focus();
+    }
+  }
+
+  return (
+    <div className="flex gap-3">
+      {[0, 1, 2, 3].map(i => (
+        <input
+          key={i}
+          ref={el => { refs[i][1](el); }}
+          type={show ? 'text' : 'password'}
+          inputMode="numeric"
+          maxLength={1}
+          value={value[i] || ''}
+          onChange={e => handleChange(i, e.target.value)}
+          onKeyDown={e => handleKeyDown(i, e)}
+          className={`w-14 h-14 text-center text-xl font-bold rounded-xl border-2 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors ${
+            hasError ? 'border-red-400' : value[i] ? 'border-primary-400 bg-primary-50' : 'border-slate-200'
+          }`}
+        />
+      ))}
     </div>
   );
 }

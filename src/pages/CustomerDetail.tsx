@@ -123,7 +123,7 @@ export default function CustomerDetail() {
   return (
     <div className="pb-20 md:pb-0">
       <PageHeader
-        title={customer.name}
+        title={t.customer.customer}
         back
         action={
           <div className="flex gap-1">
@@ -222,26 +222,21 @@ export default function CustomerDetail() {
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="flex bg-slate-100 rounded-xl p-1 gap-1">
+        {/* Tabs — underline style */}
+        <div className="flex border-b border-slate-200">
           {(['orders', 'family', 'measurements'] as const).map(tab => {
-            const count = tab === 'family' ? (familyMembers?.length ?? 0) : tab === 'measurements' ? (measurements?.length ?? 0) : (orders?.length ?? 0);
-            const icon = tab === 'family' ? <Users size={14} /> : tab === 'measurements' ? <Ruler size={14} /> : <ClipboardList size={14} />;
             const label = tab === 'family' ? t.family.title : tab === 'measurements' ? t.measurement.title : t.order.title;
             return (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                  activeTab === tab ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500 active:bg-slate-200'
+                className={`flex-1 py-3 text-sm font-semibold text-center transition-colors relative ${
+                  activeTab === tab ? 'text-slate-900' : 'text-slate-400'
                 }`}
               >
-                {icon}
                 {label}
-                {count > 0 && (
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                    activeTab === tab ? 'bg-primary-100 text-primary-700' : 'bg-slate-200 text-slate-500'
-                  }`}>{count}</span>
+                {activeTab === tab && (
+                  <span className="absolute bottom-0 left-4 right-4 h-0.5 bg-slate-900 rounded-full" />
                 )}
               </button>
             );
@@ -413,51 +408,52 @@ export default function CustomerDetail() {
 
           return (
             <div>
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <ScrollPills
-                  options={[
-                    { key: 'all' as const, label: t.order.all },
-                    ...(familyMembers?.map(fm => ({ key: fm.id as number, label: fm.name })) ?? []),
-                  ]}
-                  value={orderFilter}
-                  onChange={k => { setOrderFilter(k); setOrderLimit(10); }}
-                />
-                <button
-                  onClick={() => navigate(`/orders/new?customer=${id}`)}
-                  className="flex items-center gap-1 px-3 py-1.5 bg-primary-50 text-primary-700 rounded-lg text-xs font-semibold active:bg-primary-100 transition-colors shrink-0"
-                >
-                  <Plus size={14} />
-                  {t.order.newOrder}
-                </button>
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-sm font-bold text-slate-900">Recent orders</span>
+                {filtered.length > 3 && (
+                  <button
+                    onClick={() => setOrderLimit(prev => prev + 20)}
+                    className="text-xs font-semibold text-primary-600"
+                  >
+                    See all
+                  </button>
+                )}
               </div>
 
               {visible.length === 0 ? (
                 <div className="text-center py-8 text-sm text-slate-400">{t.order.noOrders}</div>
               ) : (
-                <div className="space-y-2">
+                <div className="divide-y divide-slate-100">
                   {visible.map(order => {
-                    const garment = resolveGarment(order.garmentType, apiGarments);
-                    const pending = order.totalAmount - order.paidAmount;
+                    const displayName = garmentDisplayName(order.garmentType, apiGarments, t);
+                    const qty = (order as any).quantity ?? 1;
+                    const garmentLine = `${displayName} × ${qty}`;
                     const personLabel = getOrderPersonLabel(order);
+                    const dueLabel = order.status === 'delivered'
+                      ? `Delivered ${formatDate(order.dueDate)}`
+                      : order.status === 'ready'
+                        ? 'Ready for pickup'
+                        : `Due ${formatDate(order.dueDate)}`;
+
                     return (
                       <button
                         key={order.id}
                         onClick={() => navigate(`/orders/${order.id}`)}
-                        className="w-full flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-100 active:bg-slate-50 transition-colors text-left"
+                        className="w-full py-3.5 active:bg-slate-50 transition-colors text-left"
                       >
-                        <span className="flex-shrink-0"><GarmentIcon garment={garment} /></span>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-semibold text-slate-800">
-                            {garmentDisplayName(order.garmentType, apiGarments, t)}
-                            {personLabel && (
-                              <span className="text-xs font-normal text-primary-600 ml-1.5">— {personLabel}</span>
-                            )}
+                        <div className="flex items-start justify-between">
+                          <div className="min-w-0 flex-1">
+                            <span className="text-sm font-semibold text-slate-900">
+                              {garmentLine}
+                              {personLabel && <span className="text-xs font-normal text-primary-600 ml-1">— {personLabel}</span>}
+                            </span>
+                            <div className="flex items-center gap-1.5 mt-1 text-xs text-slate-400">
+                              <span>{dueLabel} · #{order.id}</span>
+                            </div>
                           </div>
-                          <div className="flex items-center gap-2 mt-0.5">
+                          <div className="flex flex-col items-end gap-1 ml-3 shrink-0">
                             <StatusBadge status={order.status} />
-                            {pending > 0 && (
-                              <span className="text-xs text-rose-500 font-medium">₹{pending.toLocaleString('en-IN')} {t.common.due}</span>
-                            )}
+                            <span className="text-sm font-bold text-slate-900">₹{order.totalAmount.toLocaleString('en-IN')}</span>
                           </div>
                         </div>
                       </button>

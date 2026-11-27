@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, UserPlus, Phone, Plus, Loader2 } from 'lucide-react';
+import { Search, UserPlus, Phone, Plus, Loader2, ChevronRight, MoreVertical, SlidersHorizontal } from 'lucide-react';
 import { useCustomersPaginated, useDebouncedValue } from '../hooks/useDB';
 import { useI18n } from '../i18n/context';
 import EmptyState from '../components/EmptyState';
 import { ListLoader } from '../components/PageLoader';
-import MeasuringTape from '../components/MeasuringTape';
 
 function daysAgo(dateStr: string | null): string | null {
   if (!dateStr) return null;
@@ -14,40 +13,88 @@ function daysAgo(dateStr: string | null): string | null {
   const diff = Math.floor((now.getTime() - d.getTime()) / (1000 * 60 * 60 * 24));
   if (diff === 0) return 'Today';
   if (diff === 1) return '1 day ago';
-  return `${diff} days ago`;
+  if (diff < 7) return `${diff} days ago`;
+  if (diff < 14) return '1 week ago';
+  return `${Math.floor(diff / 7)} weeks ago`;
 }
+
+type CustomerFilter = 'all' | 'dues' | 'new';
 
 export default function Customers() {
   const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<CustomerFilter>('all');
   const debouncedSearch = useDebouncedValue(search);
   const { data: customers, loading, loadingMore, hasMore, total, loadMore } = useCustomersPaginated(debouncedSearch);
   const navigate = useNavigate();
   const { t } = useI18n();
 
+  const enriched = customers.map(c => {
+    const orderCount = (c as any).orderCount ?? (c as any)._count?.orders ?? 0;
+    const lastOrderDate = (c as any).lastOrderDate ?? null;
+    const lastOrderStatus = (c as any).lastOrderStatus ?? null;
+    const dueAmount = (c as any).dueAmount ?? 0;
+    const readyCount = (c as any).readyCount ?? 0;
+    return { ...c, orderCount, lastOrderDate, lastOrderStatus, dueAmount, readyCount };
+  });
+
+  const withDues = enriched.filter(c => c.dueAmount > 0);
+  const newCustomers = enriched.filter(c => c.orderCount === 0);
+
+  const filtered = filter === 'dues' ? withDues : filter === 'new' ? newCustomers : enriched;
+
   return (
     <div className="relative pb-20 md:pb-0">
       {/* Mobile header */}
       <div className="md:hidden">
-        <div className="px-5 pt-6 pb-4">
-          <h1 className="text-xl font-bold text-slate-900">{t.customer.title}</h1>
+        <div className="px-5 pt-6 pb-3">
+          <div className="flex items-center justify-between mb-4">
+            <h1 className="text-2xl font-bold text-slate-900">{t.customer.title}</h1>
+            <button className="w-9 h-9 rounded-full flex items-center justify-center active:bg-slate-100">
+              <MoreVertical size={20} className="text-slate-500" />
+            </button>
+          </div>
 
-          <div className="relative mt-4">
-            <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder={t.customer.searchPlaceholder}
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
-            />
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search by name or phone"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
+              />
+            </div>
+            <button className="w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center shrink-0">
+              <SlidersHorizontal size={18} className="text-slate-500" />
+            </button>
           </div>
 
           {/* Filter pills */}
-          <div className="flex gap-2 mt-3 overflow-x-auto no-scrollbar">
-            <span className="shrink-0 px-3 py-1.5 rounded-full bg-primary-600 text-white text-xs font-semibold">
-              All {total > 0 ? total : ''}
-            </span>
+          <div className="flex gap-2 mt-3">
+            <button
+              onClick={() => setFilter('all')}
+              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'all' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
+            >
+              All{total > 0 ? ` ${total}` : ''}
+            </button>
+            <button
+              onClick={() => setFilter('dues')}
+              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'dues' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
+            >
+              With dues{withDues.length > 0 ? ` ${withDues.length}` : ''}
+            </button>
+            <button
+              onClick={() => setFilter('new')}
+              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'new' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
+            >
+              New{newCustomers.length > 0 ? ` ${newCustomers.length}` : ''}
+            </button>
           </div>
+
+          {!loading && filtered.length > 0 && (
+            <p className="text-xs text-slate-400 mt-3">{filtered.length} customers · sorted by recent activity</p>
+          )}
         </div>
       </div>
 
@@ -82,88 +129,128 @@ export default function Customers() {
       </div>
 
       {/* Customer list */}
-      <div className="px-5 md:px-0 mt-2">
+      <div className="md:px-0">
         {loading ? (
-          <ListLoader count={5} />
-        ) : customers.length === 0 ? (
-          search.trim() ? (
-            <EmptyState
-              icon="🔍"
-              title={t.customer.noResults}
-              description={t.customer.noResultsDesc}
-            />
-          ) : (
-            <EmptyState
-              icon="👥"
-              title={t.customer.noCustomers}
-              description={t.customer.addFirst}
-              action={
-                <button
-                  onClick={() => navigate('/customers/new')}
-                  className="px-6 py-3 bg-primary-600 text-white rounded-xl font-semibold text-sm active:bg-primary-700 transition-colors"
-                >
-                  {t.customer.addCustomer}
-                </button>
-              }
-            />
-          )
+          <div className="px-5 md:px-0 mt-2"><ListLoader count={5} /></div>
+        ) : filtered.length === 0 ? (
+          <div className="px-5 md:px-0 mt-2">
+            {search.trim() ? (
+              <EmptyState icon="🔍" title={t.customer.noResults} description={t.customer.noResultsDesc} />
+            ) : (
+              <EmptyState
+                icon="👥"
+                title={t.customer.noCustomers}
+                description={t.customer.addFirst}
+                action={
+                  <button
+                    onClick={() => navigate('/customers/new')}
+                    className="px-6 py-3 bg-primary-600 text-white rounded-xl font-semibold text-sm active:bg-primary-700 transition-colors"
+                  >
+                    {t.customer.addCustomer}
+                  </button>
+                }
+              />
+            )}
+          </div>
         ) : (
           <>
-            <div className="space-y-3 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-3 md:space-y-0">
-              {customers.map(customer => {
-                const orderCount = (customer as any).orderCount ?? (customer as any)._count?.orders ?? 0;
-                const lastOrderDate = (customer as any).lastOrderDate ?? null;
-                const lastOrderStr = daysAgo(lastOrderDate);
-                const initial = customer.name?.charAt(0)?.toUpperCase() || '?';
+            {/* Mobile: flat list with dividers */}
+            <div className="md:hidden">
+              {filtered.map(customer => {
+                const initial = customer.name ? customer.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : '?';
+                const lastStr = daysAgo(customer.lastOrderDate);
+
+                let badge: { text: string; cls: string } | null = null;
+                if (customer.readyCount > 0) {
+                  badge = { text: `${customer.readyCount} ready`, cls: 'bg-emerald-50 text-emerald-700' };
+                } else if (customer.dueAmount > 0) {
+                  badge = { text: 'Due', cls: 'bg-amber-50 text-amber-700' };
+                } else if (customer.orderCount === 0) {
+                  badge = { text: 'New', cls: 'bg-teal-50 text-teal-700' };
+                }
+
+                let subtitle = '';
+                if (customer.dueAmount > 0 && filter === 'dues') {
+                  subtitle = `${customer.orderCount} orders · Due ₹${new Intl.NumberFormat('en-IN').format(customer.dueAmount)}`;
+                } else if (lastStr) {
+                  subtitle = `${customer.orderCount} orders · Last order ${lastStr}`;
+                } else if (customer.orderCount > 0) {
+                  subtitle = `${customer.orderCount} orders`;
+                } else {
+                  subtitle = `${customer.orderCount} orders · New customer`;
+                }
 
                 return (
                   <button
                     key={customer.id}
                     onClick={() => navigate(`/customers/${customer.id}`)}
-                    className="w-full bg-white rounded-2xl border border-slate-100 active:bg-slate-50 md:hover:bg-slate-50 transition-colors text-left p-4"
+                    className="w-full flex items-center gap-3 px-5 py-4 border-b border-slate-100 active:bg-slate-50 transition-colors text-left"
+                  >
+                    <div className="w-11 h-11 rounded-full bg-primary-50 flex items-center justify-center shrink-0 text-sm font-bold text-primary-700">
+                      {initial}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-slate-900 truncate">{customer.name}</span>
+                        {badge && (
+                          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${badge.cls}`}>{badge.text}</span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1 text-xs text-slate-400 mt-0.5">
+                        <Phone size={11} />
+                        <span>+91 {customer.phone}</span>
+                      </div>
+                      <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>
+                    </div>
+                    <ChevronRight size={18} className="text-slate-300 shrink-0" />
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Desktop: card grid */}
+            <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-3 px-0 mt-2">
+              {filtered.map(customer => {
+                const initial = customer.name?.charAt(0)?.toUpperCase() || '?';
+                const lastStr = daysAgo(customer.lastOrderDate);
+
+                return (
+                  <button
+                    key={customer.id}
+                    onClick={() => navigate(`/customers/${customer.id}`)}
+                    className="bg-white rounded-2xl border border-slate-100 hover:bg-slate-50 transition-colors text-left p-4"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-full bg-primary-50 flex items-center justify-center flex-shrink-0 text-sm font-bold text-primary-700">
+                      <div className="w-10 h-10 rounded-full bg-primary-50 flex items-center justify-center shrink-0 text-sm font-bold text-primary-700">
                         {initial}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm font-bold text-slate-800 truncate">{customer.name}</span>
-                          <span className="text-xs font-medium text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md shrink-0 ml-2">
-                            {orderCount} {orderCount === 1 ? 'Order' : 'Orders'}
-                          </span>
-                        </div>
+                        <span className="text-sm font-bold text-slate-800 truncate block">{customer.name}</span>
                         <div className="flex items-center gap-1 text-xs text-slate-400 mt-0.5">
                           <Phone size={11} />
                           <span>{customer.phone}</span>
                         </div>
-                        {lastOrderStr && (
-                          <p className="text-xs text-slate-400 mt-1">Last order {lastOrderStr}</p>
-                        )}
+                        {lastStr && <p className="text-xs text-slate-400 mt-1">Last order {lastStr}</p>}
                       </div>
                     </div>
                     <div className="flex items-center justify-between mt-3 pt-2 border-t border-slate-50">
-                      {orderCount === 0 ? (
-                        <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">New</span>
-                      ) : (
-                        <span className="text-xs font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-md">
-                          {orderCount} {orderCount === 1 ? 'order' : 'orders'}
-                        </span>
-                      )}
-                      <button
+                      <span className="text-xs font-medium text-slate-500">
+                        {customer.orderCount} {customer.orderCount === 1 ? 'order' : 'orders'}
+                      </span>
+                      <span
                         onClick={e => { e.stopPropagation(); navigate(`/orders/new?customer=${customer.id}`); }}
                         className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600"
                       >
-                        <Plus size={14} />
-                        Add Order
-                      </button>
+                        <Plus size={14} /> Add Order
+                      </span>
                     </div>
                   </button>
                 );
               })}
             </div>
+
             {hasMore && (
-              <div className="flex justify-center py-4">
+              <div className="flex justify-center py-4 px-5 md:px-0">
                 <button
                   onClick={loadMore}
                   disabled={loadingMore}
@@ -182,7 +269,7 @@ export default function Customers() {
       <div className="md:hidden fixed bottom-20 left-0 right-0 px-5 z-30">
         <button
           onClick={() => navigate('/customers/new')}
-          className="w-full flex items-center justify-center gap-2 py-3.5 bg-primary-600 text-white rounded-xl active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"
+          className="w-full flex items-center justify-center gap-2 py-3.5 bg-primary-600 text-white rounded-2xl active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"
         >
           <Plus size={18} />
           New customer

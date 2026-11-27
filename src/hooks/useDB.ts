@@ -261,6 +261,25 @@ export function useStatsLoading(period: StatsPeriod = 'all') {
   return useApiLoading<Stats>(path, [period]);
 }
 
+export type MonthlyBucket = {
+  key: string;
+  label: string;
+  orders: number;
+  customers: number;
+  revenue: number;
+  collected: number;
+};
+
+export type MonthlyStats = {
+  months: MonthlyBucket[];
+  totalCustomers: number;
+  totalOrders: number;
+};
+
+export function useMonthlyStats(months = 6) {
+  return useApiLoading<MonthlyStats>(`/stats/monthly?months=${months}`, [months]);
+}
+
 export interface ApiGarment {
   id: number;
   name: string;
