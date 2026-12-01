@@ -23,6 +23,8 @@ import MeasurementForm from './pages/MeasurementForm';
 import Orders from './pages/Orders';
 import OrderForm from './pages/OrderForm';
 import OrderDetail from './pages/OrderDetail';
+import Services from './pages/Services';
+import ServiceForm from './pages/ServiceForm';
 import Settings from './pages/Settings';
 import MyTeam from './pages/MyTeam';
 import KarigarDetailOwner from './pages/KarigarDetailOwner';
@@ -210,6 +212,9 @@ function AppRoutes() {
           <Route path="/orders" element={<Orders />} />
           <Route path="/orders/new" element={<OrderForm />} />
           <Route path="/orders/:id" element={<OrderDetail />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/services/new" element={<ServiceForm />} />
+          <Route path="/services/:id/edit" element={<ServiceForm />} />
           <Route path="/team" element={<MyTeam />} />
           <Route path="/team/:userId" element={<KarigarDetailOwner />} />
           <Route path="/settings" element={<Settings />} />

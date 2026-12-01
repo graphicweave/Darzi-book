@@ -1,5 +1,5 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Users, ClipboardList, Settings, Scissors, UsersRound } from 'lucide-react';
+import { Home, Users, ClipboardList, Settings, Scissors, UsersRound, Shirt } from 'lucide-react';
 import { useI18n } from '../i18n/context';
 import { useAuth } from '../auth/context';
 
@@ -41,6 +41,7 @@ function useTabs() {
     { path: '/', icon: Home, label: t.nav.home },
     { path: '/customers', icon: Users, label: t.nav.customers },
     { path: '/orders', icon: ClipboardList, label: t.nav.orders },
+    { path: '/services', icon: Shirt, label: t.nav.services || 'Services' },
     ...(isStudioOwner ? [{ path: '/team', icon: UsersRound, label: t.studio.myTeam }] : []),
     { path: '/settings', icon: Settings, label: t.nav.settings },
   ];
@@ -61,7 +62,7 @@ function MobileBottomNav() {
             <button
               key={tab.path}
               onClick={() => navigate(tab.path)}
-              className={`flex flex-col items-center py-2.5 px-3 min-w-[60px] transition-colors ${
+              className={`flex flex-col items-center py-2.5 px-1.5 min-w-0 flex-1 transition-colors ${
                 active ? 'text-primary-700' : 'text-slate-400'
               }`}
             >

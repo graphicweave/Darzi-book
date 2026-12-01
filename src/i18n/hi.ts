@@ -3,7 +3,7 @@ import type { Translations } from './en';
 const hi: Translations = {
   app: { name: 'DarziBook', tagline: 'आपका सिलाई रजिस्टर' },
 
-  nav: { home: 'होम', customers: 'ग्राहक', orders: 'ऑर्डर', settings: 'सेटिंग्स' },
+  nav: { home: 'होम', customers: 'ग्राहक', orders: 'ऑर्डर', services: 'सेवाएं', settings: 'सेटिंग्स' },
 
   common: {
     save: 'सेव करें', cancel: 'रद्द करें', delete: 'हटाएं', add: 'जोड़ें', edit: 'बदलें',
@@ -781,6 +781,9 @@ const hi: Translations = {
     planActivated: 'प्लान एक्टिवेट हो गया!',
     profileUpdated: 'प्रोफ़ाइल अपडेट हो गई',
     pinChanged: 'PIN बदल दिया गया',
+    garmentAdded: 'सेवा जोड़ी गई',
+    garmentUpdated: 'सेवा अपडेट की गई',
+    garmentDeleted: 'सेवा हटा दी गई',
   },
 };
 

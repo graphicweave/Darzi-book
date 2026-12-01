@@ -3,7 +3,7 @@ import type { Translations } from './en';
 const ur: Translations = {
   app: { name: 'DarziBook', tagline: 'آپ کا سلائی رجسٹر' },
 
-  nav: { home: 'ہوم', customers: 'گاہک', orders: 'آرڈرز', settings: 'سیٹنگز' },
+  nav: { home: 'ہوم', customers: 'گاہک', orders: 'آرڈرز', services: 'خدمات', settings: 'سیٹنگز' },
 
   common: {
     save: 'محفوظ', cancel: 'منسوخ', delete: 'حذف', add: 'شامل', edit: 'ترمیم',
@@ -781,6 +781,9 @@ const ur: Translations = {
     planActivated: 'پلان ایکٹیویٹ ہو گیا!',
     profileUpdated: 'پروفائل اپ ڈیٹ ہو گئی',
     pinChanged: 'PIN تبدیل ہو گیا',
+    garmentAdded: 'خدمت شامل کی گئی',
+    garmentUpdated: 'خدمت اپ ڈیٹ کی گئی',
+    garmentDeleted: 'خدمت حذف کی گئی',
   },
 };
 

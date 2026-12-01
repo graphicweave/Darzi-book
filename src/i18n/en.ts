@@ -1,7 +1,7 @@
 const en = {
   app: { name: 'DarziBook', tagline: 'Your tailoring register' },
 
-  nav: { home: 'Home', customers: 'Customers', orders: 'Orders', settings: 'Settings' },
+  nav: { home: 'Home', customers: 'Customers', orders: 'Orders', services: 'Services', settings: 'Settings' },
 
   common: {
     save: 'Save', cancel: 'Cancel', delete: 'Delete', add: 'Add', edit: 'Edit',
@@ -826,6 +826,9 @@ const en = {
     planActivated: 'Plan activated successfully!',
     profileUpdated: 'Profile updated',
     pinChanged: 'PIN changed successfully',
+    garmentAdded: 'Service added',
+    garmentUpdated: 'Service updated',
+    garmentDeleted: 'Service deleted',
   },
 };
 
