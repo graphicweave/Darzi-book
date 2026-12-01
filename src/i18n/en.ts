@@ -361,6 +361,12 @@ const en = {
     termsRequired: 'You must accept the terms & conditions',
     privacyPolicy: 'Privacy Policy',
     refundPolicy: 'Refund Policy',
+    createAccount: 'Create your account',
+    createAccountDesc: 'Takes under a minute. Your data stays on your shop account.',
+    otpHint: "We'll send a one-time code to verify this number.",
+    createPin: 'Create a 4-digit PIN',
+    signIn: 'Sign In',
+    signUp: 'Sign Up',
   },
 
   businessType: {

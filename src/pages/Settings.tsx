@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Info, LogOut, Plus, Pencil, Trash2, X, Upload, UploadCloud, Loader2, CreditCard, Crown, ChevronRight, Download, AlertTriangle, Globe, Search, UserPlus } from 'lucide-react';
+import { Info, LogOut, Plus, Pencil, Trash2, X, Upload, UploadCloud, Loader2, CreditCard, Crown, ChevronRight, Download, AlertTriangle, Globe, Search } from 'lucide-react';
 import { useI18n, type Lang } from '../i18n/context';
 import { useToast } from '../components/Toast';
 import { useAuth } from '../auth/context';
@@ -12,7 +12,6 @@ import { useSubscriptionStatus } from '../hooks/useSubscription';
 import PageHeader from '../components/PageHeader';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { ListLoader } from '../components/PageLoader';
-import MeasuringTape from '../components/MeasuringTape';
 
 const LANGUAGES: { value: Lang; native: string }[] = [
   { value: 'en', native: 'English' },
@@ -42,7 +41,7 @@ export default function Settings() {
         <div className="px-5 pt-6 pb-2">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-slate-900">{t.settings.garments || 'Services'}</h1>
+              <h1 className="text-2xl font-bold text-slate-900">{t.settings.myGarments || 'Services'}</h1>
               <p className="text-xs text-slate-400 mt-0.5">{t.settings.myGarmentsDesc || 'The garments you stitch'}</p>
             </div>
             <button className="w-9 h-9 rounded-full flex items-center justify-center active:bg-slate-100">
@@ -145,7 +144,7 @@ export default function Settings() {
   );
 }
 
-function DataExport() {
+export function DataExport() {
   const { t } = useI18n();
   const { toast } = useToast();
   const [exporting, setExporting] = useState(false);
@@ -384,7 +383,7 @@ const GARMENT_CARD_COLORS = [
 
 function GarmentManager() {
   const { t } = useI18n();
-  const navigate = useNavigate();
+  useNavigate();
   const { data: garments, loading: garmentsLoading } = useGarmentsLoading();
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<ApiGarment | null>(null);

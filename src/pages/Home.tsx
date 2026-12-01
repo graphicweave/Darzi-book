@@ -2,8 +2,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import {
   Scissors, Ruler, ClipboardList, Users, Shield, Smartphone,
   ChevronRight, UserPlus, Pencil, Package, Wallet,
-  Search, Eye, QrCode, TrendingUp, UsersRound,
-  Camera, Globe, ChevronDown, Download, UserPen,
+  TrendingUp, UsersRound,
+  Camera, Globe, ChevronDown,
   Mic, Building2, UserCheck, Check, Sparkles,
 } from 'lucide-react';
 import { useCountUp } from 'react-countup';

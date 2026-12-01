@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Phone, MapPin, Pencil, Trash2, Plus, Ruler, ClipboardList, Users, Mic, Play, Pause, MessageCircle } from 'lucide-react';
+import { Phone, MapPin, Pencil, Trash2, Plus, Mic, Play, Pause, MessageCircle } from 'lucide-react';
 import { useCustomerLoading, useVoiceNote, deleteCustomer, addFamilyMember, updateFamilyMember, deleteFamilyMember, useGarments } from '../hooks/useDB';
 import { resolveGarment, GarmentIcon, garmentDisplayName } from './MeasurementForm';
 import { RELATION_ICONS } from '../data/relations';
@@ -40,7 +40,7 @@ export default function CustomerDetail() {
   const [activeTab, setActiveTab] = useState<'family' | 'measurements' | 'orders'>('orders');
   const [measureFilter, setMeasureFilter] = useState<'all' | number>('all');
   const [measureLimit, setMeasureLimit] = useState(10);
-  const [orderFilter, setOrderFilter] = useState<'all' | number>('all');
+  const [orderFilter, _setOrderFilter] = useState<'all' | number>('all');
   const [orderLimit, setOrderLimit] = useState(10);
   const [voicePlaying, setVoicePlaying] = useState(false);
   const voiceAudioRef = useRef<HTMLAudioElement | null>(null);

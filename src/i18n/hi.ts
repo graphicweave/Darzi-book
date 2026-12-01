@@ -362,6 +362,12 @@ const hi: Translations = {
     termsRequired: 'आपको नियम व शर्तें स्वीकार करनी होंगी',
     privacyPolicy: 'गोपनीयता नीति',
     refundPolicy: 'रिफंड नीति',
+    createAccount: 'अपना अकाउंट बनाएं',
+    createAccountDesc: 'एक मिनट से भी कम समय लगेगा।',
+    otpHint: 'हम इस नंबर को सत्यापित करने के लिए एक कोड भेजेंगे।',
+    createPin: '4 अंकों का PIN बनाएं',
+    signIn: 'साइन इन',
+    signUp: 'साइन अप',
   },
 
   businessType: {

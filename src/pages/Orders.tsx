@@ -5,7 +5,7 @@ import { useOrdersPaginated, useGarments, useDebouncedValue } from '../hooks/use
 import { ORDER_STATUS_KEYS } from '../data/garments';
 import { useAuth } from '../auth/context';
 import { useI18n } from '../i18n/context';
-import { resolveGarment, garmentDisplayName } from './MeasurementForm';
+import { garmentDisplayName } from './MeasurementForm';
 import type { OrderStatus } from '../types';
 import StatusBadge from '../components/StatusBadge';
 import EmptyState from '../components/EmptyState';
@@ -41,7 +41,7 @@ function dateFromRange(range: DateRange): string | undefined {
 
 export default function Orders() {
   const { t } = useI18n();
-  const { user } = useAuth();
+  useAuth();
   const [filter, setFilter] = useState<OrderStatus | undefined>();
   const [search, setSearch] = useState('');
   const [dateRange, setDateRange] = useState<DateRange>('all');
@@ -187,11 +187,8 @@ export default function Orders() {
             {/* Mobile: flat card list */}
             <div className="md:hidden">
               {orders.map(order => {
-                const garment = resolveGarment(order.garmentType, apiGarments);
                 const balance = order.totalAmount - order.paidAmount;
                 const customerName = (order as any).customer?.name ?? '...';
-                const fm = (order as any).familyMember;
-                const familyMemberName = fm && fm.relation !== 'self' ? fm.name : null;
                 const initial = customerName ? customerName.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase() : '?';
                 const displayName = garmentDisplayName(order.garmentType, apiGarments, t);
                 const qty = (order as any).quantity ?? 1;

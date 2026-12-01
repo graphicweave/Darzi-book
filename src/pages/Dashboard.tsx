@@ -8,7 +8,6 @@ import { useI18n } from '../i18n/context';
 import { StatsLoader, CardLoader } from '../components/PageLoader';
 import AppTour, { useShouldShowTour, markTourDone } from '../components/AppTour';
 import TrialBanner from '../components/TrialBanner';
-import MeasuringTape from '../components/MeasuringTape';
 
 function formatAmount(amount: number) {
   if (amount >= 10_00_000) return `${(amount / 10_00_000).toFixed(1).replace(/\.0$/, '')}M`;
@@ -133,7 +132,7 @@ export default function Dashboard() {
             />
             <QuickAction
               icon={<Scissors size={20} className="text-primary-600" />}
-              label={t.settings?.garments || 'New Service'}
+              label={t.settings?.myGarments || 'New Service'}
               onClick={() => navigate('/settings')}
             />
           </div>
@@ -261,7 +260,7 @@ export default function Dashboard() {
 
 /* ── Revenue Card with green gradient + sparkline ── */
 
-function RevenueCard({ amount, growth, prevAmount, months, period, onTogglePeriod, periodLabel }: {
+function RevenueCard({ amount, growth, prevAmount, months, period: _period, onTogglePeriod, periodLabel }: {
   amount: number;
   growth: number | null;
   prevAmount: number | null;
@@ -464,7 +463,7 @@ function OrderPipeline({ stats, t }: { stats: any; t: any }) {
 /* ── Shop Performance — dual-line chart ── */
 
 function ShopPerformance({ months, totalCustomers, totalOrders }: { months: MonthlyBucket[]; totalCustomers: number; totalOrders: number }) {
-  const [perfPeriod, setPerfPeriod] = useState<'6'>('6');
+  const [_perfPeriod, _setPerfPeriod] = useState<'6'>('6');
   if (months.length < 2) return null;
 
   const customerValues = months.map(m => m.customers);
@@ -629,7 +628,7 @@ function DualLineChart({ series1, series2, labels, color1, color2 }: {
 
 /* ── Top Services ── */
 
-function TopServices({ stats, months, t }: { stats: any; months: MonthlyBucket[]; t: any }) {
+function TopServices({ stats, months: _months, t: _t }: { stats: any; months: MonthlyBucket[]; t: any }) {
   const garments: { name: string; count: number }[] = stats?.topGarments ?? (stats?.topGarment ? [stats.topGarment] : []);
   if (garments.length === 0) return null;
 

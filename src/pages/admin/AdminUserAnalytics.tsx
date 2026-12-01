@@ -149,7 +149,8 @@ export default function AdminUserAnalytics() {
 
   const stats = data?.stats;
   const platformStats = data?.platformStats;
-  const activeUsers = data?.activeUsers;
+  const activeUsers = data?.activeUsers ?? [];
+  if (!stats) return <div className="p-8 text-center text-slate-400">Loading...</div>;
 
   const mobileTotal = platformStats ? platformStats.android + platformStats.ios : 0;
   const platformData = platformStats ? [

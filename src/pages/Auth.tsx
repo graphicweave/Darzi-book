@@ -25,7 +25,7 @@ export default function Auth() {
   const [showBusinessPicker, setShowBusinessPicker] = useState(false);
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
-  const [confirmPin, setConfirmPin] = useState('');
+  const [_confirmPin, _setConfirmPin] = useState('');
   const [name, setName] = useState('');
   const [shopName, setShopName] = useState('');
   const [address, setAddress] = useState('');

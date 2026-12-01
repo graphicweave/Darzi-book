@@ -32,7 +32,7 @@ const NEXT_STATUS: Record<OrderStatus, OrderStatus | null> = {
 export default function OrderDetail() {
   const { id } = useParams();
   const orderId = Number(id);
-  const { data: order, loading } = useOrderLoading(orderId);
+  const { data: order, loading: _loading } = useOrderLoading(orderId);
   const apiGarments = useGarments();
   const voiceNote = useVoiceNote('order', orderId);
   const navigate = useNavigate();
@@ -88,6 +88,7 @@ export default function OrderDetail() {
   const nextStatus = NEXT_STATUS[order.status as OrderStatus];
 
   function openWhatsApp(statusOverride?: string) {
+    if (!order) return;
     const shop = user?.shopName || 'DarziBook';
     const custName = familyMember
       ? `${customer?.name} (${familyMember.name})`
