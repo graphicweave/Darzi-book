@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { Scissors, ArrowLeft, ChevronLeft, Eye, EyeOff, Store, Building2, MapPin, ArrowRight } from 'lucide-react';
+import { Scissors, ChevronLeft, ChevronDown, Eye, EyeOff, Store, Building2, MapPin, ArrowRight } from 'lucide-react';
 import { useAuth } from '../auth/context';
 import { useI18n } from '../i18n/context';
 import { useToast } from '../components/Toast';
@@ -25,7 +25,7 @@ export default function Auth() {
   const [showBusinessPicker, setShowBusinessPicker] = useState(false);
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
-  const [_confirmPin, _setConfirmPin] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
   const [name, setName] = useState('');
   const [shopName, setShopName] = useState('');
   const [address, setAddress] = useState('');
@@ -68,6 +68,10 @@ export default function Auth() {
       errors.pin = t.auth.pinRequired;
     } else if (pin.length !== 4 || !/^\d{4}$/.test(pin)) {
       errors.pin = t.auth.pinLength;
+    }
+
+    if (mode === 'signup' && pin && confirmPin !== pin) {
+      errors.confirmPin = t.auth.pinMismatch;
     }
 
     if (mode === 'signup') {
@@ -249,10 +253,6 @@ export default function Auth() {
   const isSignup = mode === 'signup';
   const needsBusinessPicker = isTailor && isSignup && !businessType;
 
-  function RequiredMark() {
-    return isSignup ? <span className="text-red-400 ml-0.5">*</span> : null;
-  }
-
   function handleBusinessTypeSelect(type: BusinessType) {
     setBusinessType(type);
     setShowBusinessPicker(false);
@@ -332,29 +332,27 @@ export default function Auth() {
           <div className="absolute top-0 left-0 right-0 h-48 bg-gradient-to-b from-emerald-50/80 via-emerald-50/40 to-transparent pointer-events-none" />
           <MeasuringTape />
 
-          {/* Back button for signup/forgot */}
+          {/* Back button + header for signup/forgot */}
           {(isSignup || mode === 'forgot') && (
-            <div className="px-5 pt-4 pb-2 relative z-10">
-              <button
-                onClick={() => {
-                  if (mode === 'forgot') { goBackToLogin(); return; }
-                  if (isSignup) { setMode('login'); setError(''); setFieldErrors({}); setBusinessType(null); return; }
-                  navigate('/');
-                }}
-                className="flex items-center gap-1.5 text-slate-500 text-sm font-medium active:text-slate-700"
-              >
-                <ArrowLeft size={18} />
-                {isSignup ? t.auth.signup : t.common.back}
-              </button>
+            <div className="px-5 relative z-10">
+              <div className="pt-4 pb-2 flex items-center justify-between">
+                <button
+                  onClick={() => {
+                    if (mode === 'forgot') { goBackToLogin(); return; }
+                    if (isSignup) { setMode('login'); setError(''); setFieldErrors({}); setBusinessType(null); return; }
+                    navigate('/');
+                  }}
+                  className="text-primary-600 active:text-primary-800"
+                >
+                  <ChevronLeft size={26} strokeWidth={2.5} />
+                </button>
+                <div className="w-6 h-1 rounded-full bg-primary-500" />
+              </div>
               {isSignup && (
-                <>
-                  <div className="flex items-center justify-end gap-1 mt-1">
-                    <span className="w-2 h-2 rounded-full bg-slate-300" />
-                    <span className="w-6 h-2 rounded-full bg-primary-600" />
-                  </div>
-                  <h1 className="text-[22px] font-extrabold text-slate-900 mt-3">{t.auth.createAccount || 'Create your account'}</h1>
-                  <p className="text-sm text-slate-400 mt-1">{t.auth.createAccountDesc || 'Takes under a minute. Your data stays on your shop account.'}</p>
-                </>
+                <div className="mt-2">
+                  <h1 className="text-2xl font-bold text-slate-900">{t.auth.createAccount}</h1>
+                  <p className="text-[13px] text-slate-400 mt-1 leading-relaxed">{t.auth.createAccountDesc}</p>
+                </div>
               )}
             </div>
           )}
@@ -380,22 +378,17 @@ export default function Auth() {
               </div>
             )}
 
-            {/* Selected type badge for signup */}
+            {/* Selected type — inline label + dropdown */}
             {isSignup && businessType && isTailor && (
-              <div className="flex items-center gap-3 mb-5 mt-3 p-3 bg-primary-50 rounded-xl">
-                <div className="w-9 h-9 rounded-lg bg-white flex items-center justify-center shrink-0">
-                  {businessType === 'studio' ? <Building2 size={18} className="text-slate-600" /> : <Store size={18} className="text-primary-600" />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="text-sm font-bold text-slate-900">{businessType === 'studio' ? t.businessType.studio : t.businessType.smallShop}</span>
-                  <p className="text-xs text-slate-400">Selected store type</p>
-                </div>
+              <div className="flex items-center gap-3 mb-5 mt-4">
+                <span className="text-base font-bold text-primary-600 whitespace-nowrap">{t.businessType.selectedType || 'Selected Type'}</span>
                 <button
                   type="button"
                   onClick={() => setShowBusinessPicker(true)}
-                  className="text-xs font-bold text-primary-600"
+                  className="flex-1 flex items-center justify-between px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900"
                 >
-                  Change
+                  <span>{businessType === 'studio' ? t.businessType.studio : t.businessType.smallShop}</span>
+                  <ChevronDown size={18} className="text-slate-400" />
                 </button>
               </div>
             )}
@@ -516,33 +509,31 @@ export default function Auth() {
 
             /* Login / Signup Form */
             <form onSubmit={handleSubmit} className="space-y-5 max-w-sm mx-auto w-full">
-              {/* Name — signup only */}
+              {/* Enter Your Name — signup only */}
               {isSignup && (
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                    {t.auth.name}<RequiredMark />
-                  </label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Enter Your Name</label>
                   <input
                     type="text"
                     value={name}
                     onChange={e => { setName(e.target.value); clearFieldError('name'); }}
-                    placeholder={t.auth.namePlaceholder}
-                    className={`w-full px-4 py-3.5 rounded-xl border ${fieldBorder('name')} focus:outline-none text-sm transition-colors`}
+                    placeholder="Full Name"
+                    className={`w-full px-4 py-3 rounded-xl border ${fieldBorder('name')} focus:outline-none text-sm transition-colors`}
                   />
                   {fieldErrors.name && <p className="text-xs text-red-500 mt-1">{fieldErrors.name}</p>}
                 </div>
               )}
 
-              {/* Shop name — tailor signup only */}
+              {/* Shop Name — tailor signup only */}
               {isSignup && isTailor && (
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">{t.auth.shopName}</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Shop Name</label>
                   <input
                     type="text"
                     value={shopName}
                     onChange={e => { setShopName(e.target.value); clearFieldError('shopName'); }}
-                    placeholder={t.auth.shopPlaceholder}
-                    className={`w-full px-4 py-3.5 rounded-xl border ${fieldBorder('shopName')} focus:outline-none text-sm transition-colors`}
+                    placeholder="Your Shop Name"
+                    className={`w-full px-4 py-3 rounded-xl border ${fieldBorder('shopName')} focus:outline-none text-sm transition-colors`}
                   />
                   {fieldErrors.shopName && <p className="text-xs text-red-500 mt-1">{fieldErrors.shopName}</p>}
                 </div>
@@ -550,28 +541,21 @@ export default function Auth() {
 
               {/* Phone Number */}
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                  {mode === 'login' ? 'Phone Number' : t.auth.phone}{mode === 'signup' && <RequiredMark />}
-                </label>
+                <label className="block text-xs font-medium text-slate-500 mb-1.5">Phone Number</label>
                 <input
                   type="tel"
                   inputMode="numeric"
                   value={phone}
                   onChange={e => { setPhone(e.target.value.replace(/\D/g, '').slice(0, 10)); clearFieldError('phone'); }}
                   placeholder="10 - digit mobile number"
-                  className={`w-full px-4 py-3.5 rounded-xl border ${fieldBorder('phone')} focus:outline-none text-sm transition-colors placeholder:text-slate-400`}
+                  className={`w-full px-4 py-3 rounded-xl border ${fieldBorder('phone')} focus:outline-none text-sm transition-colors placeholder:text-slate-400`}
                 />
                 {fieldErrors.phone && <p className="text-xs text-red-500 mt-1">{fieldErrors.phone}</p>}
-                {isSignup && (
-                  <p className="text-xs text-slate-400 mt-1">{t.auth.otpHint || "We'll send a one-time code to verify this number."}</p>
-                )}
               </div>
 
-              {/* Enter Your Pin — single input with eye toggle */}
+              {/* Enter Pin */}
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                  {mode === 'login' ? 'Enter Your Pin' : (isSignup ? (t.auth.createPin || 'Create a 4-digit PIN') : t.auth.pin)}{isSignup && <RequiredMark />}
-                </label>
+                <label className="block text-xs font-medium text-slate-500 mb-1.5">Enter Pin</label>
                 <div className="relative">
                   <input
                     type={showPin ? 'text' : 'password'}
@@ -580,7 +564,7 @@ export default function Auth() {
                     value={pin}
                     onChange={e => { setPin(e.target.value.replace(/\D/g, '').slice(0, 4)); clearFieldError('pin'); }}
                     placeholder="4 - digit PIN"
-                    className={`w-full px-4 py-3.5 rounded-xl border ${fieldBorder('pin')} focus:outline-none text-sm tracking-[0.3em] transition-colors placeholder:tracking-normal placeholder:text-slate-400`}
+                    className={`w-full px-4 py-3 rounded-xl border ${fieldBorder('pin')} focus:outline-none text-sm tracking-[0.3em] transition-colors placeholder:tracking-normal placeholder:text-slate-400`}
                   />
                   <button
                     type="button"
@@ -605,24 +589,44 @@ export default function Auth() {
                 )}
               </div>
 
-              {/* Hidden confirm PIN auto-sync for signup */}
-              {isSignup && <input type="hidden" value={pin} onChange={() => {}} />}
-
-              {/* Address — signup only */}
+              {/* Confirm Pin — signup only */}
               {isSignup && (
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                    {isTailor ? t.auth.address : t.auth.customerAddress}
-                    {isTailor && <RequiredMark />}
-                  </label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Confirm Pin</label>
                   <div className="relative">
-                    <MapPin size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type={showPin ? 'text' : 'password'}
+                      inputMode="numeric"
+                      maxLength={4}
+                      value={confirmPin}
+                      onChange={e => { setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 4)); clearFieldError('confirmPin'); }}
+                      placeholder="4 - digit PIN"
+                      className={`w-full px-4 py-3 rounded-xl border ${fieldBorder('confirmPin')} focus:outline-none text-sm tracking-[0.3em] transition-colors placeholder:tracking-normal placeholder:text-slate-400`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPin(!showPin)}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 active:text-slate-600"
+                    >
+                      {showPin ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                  {fieldErrors.confirmPin && <p className="text-xs text-red-500 mt-1">{fieldErrors.confirmPin}</p>}
+                </div>
+              )}
+
+              {/* Shop Address — signup only */}
+              {isSignup && (
+                <div>
+                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Shop Address</label>
+                  <div className="relative">
+                    <MapPin size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
                       value={address}
                       onChange={e => { setAddress(e.target.value); clearFieldError('address'); }}
-                      placeholder={isTailor ? t.auth.addressPlaceholder : t.auth.customerAddressPlaceholder}
-                      className={`w-full pl-10 pr-4 py-3.5 rounded-xl border ${fieldBorder('address')} focus:outline-none text-sm transition-colors`}
+                      placeholder="Enter you Shop Address"
+                      className={`w-full pl-10 pr-4 py-3 rounded-xl border ${fieldBorder('address')} focus:outline-none text-sm transition-colors`}
                     />
                   </div>
                   {fieldErrors.address && <p className="text-xs text-red-500 mt-1">{fieldErrors.address}</p>}
@@ -648,7 +652,7 @@ export default function Auth() {
                       onClick={() => { setTermsAccepted(prev => !prev); clearFieldError('terms'); }}
                       className="text-sm text-slate-600 cursor-pointer select-none"
                     >
-                      {t.auth.termsAccept}{' '}
+                      I accept the{' '}
                       <a
                         href="/terms"
                         target="_blank"
@@ -656,7 +660,7 @@ export default function Auth() {
                         onClick={e => e.stopPropagation()}
                         className="font-semibold underline text-primary-600"
                       >
-                        {t.auth.termsAndConditions}
+                        Terms & Conditions.
                       </a>
                     </span>
                   </div>
@@ -668,7 +672,7 @@ export default function Auth() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-xl font-bold text-base text-white bg-primary-600 active:bg-primary-700 disabled:bg-primary-300 transition-colors"
+                className="w-full py-3.5 rounded-2xl font-bold text-base text-white bg-primary-600 active:bg-primary-700 disabled:bg-primary-300 transition-colors"
               >
                 {loading
                   ? (mode === 'login' ? t.auth.loggingIn : t.otp.sendingOtp)
@@ -677,15 +681,15 @@ export default function Auth() {
               </button>
 
               {/* Toggle mode */}
-              <div className="pt-6">
+              <div className="pt-5">
                 <p className="text-center text-sm text-slate-500">
-                  {mode === 'login' ? (t.auth.noAccount || "Don't have an account?") : t.auth.haveAccount}{' '}
+                  {mode === 'login' ? "Don't have an account?" : 'Already have an account?'}{' '}
                   <button
                     type="button"
                     onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); setFieldErrors({}); if (mode === 'signup') setBusinessType(null); }}
                     className="font-bold text-primary-600"
                   >
-                    {mode === 'login' ? (t.auth.signUp || 'Sign Up') : t.auth.login}
+                    {mode === 'login' ? 'Sign Up' : 'Login'}
                   </button>
                 </p>
               </div>
