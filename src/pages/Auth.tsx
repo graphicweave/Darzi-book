@@ -263,6 +263,7 @@ export default function Auth() {
       {/* Business Type Picker */}
       {(needsBusinessPicker || showBusinessPicker) ? (
         <div className="relative min-h-dvh flex flex-col">
+          <div className="absolute top-0 left-0 right-0 h-48 bg-gradient-to-b from-emerald-50/80 via-emerald-50/40 to-transparent pointer-events-none" />
           <MeasuringTape />
 
           <div className="px-5 pt-4 pb-2 relative z-10">
@@ -327,6 +328,8 @@ export default function Auth() {
         </div>
       ) : (
         <div className="relative min-h-dvh flex flex-col">
+          {/* Green gradient wash behind measuring tape */}
+          <div className="absolute top-0 left-0 right-0 h-48 bg-gradient-to-b from-emerald-50/80 via-emerald-50/40 to-transparent pointer-events-none" />
           <MeasuringTape />
 
           {/* Back button for signup/forgot */}
