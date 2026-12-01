@@ -62,12 +62,14 @@ function MobileBottomNav() {
             <button
               key={tab.path}
               onClick={() => navigate(tab.path)}
-              className={`flex flex-col items-center py-2.5 px-1.5 min-w-0 flex-1 transition-colors ${
-                active ? 'text-primary-700' : 'text-slate-400'
-              }`}
+              className="flex flex-col items-center py-2 px-1.5 min-w-0 flex-1 transition-colors"
             >
-              <tab.icon size={22} strokeWidth={active ? 2.5 : 1.5} />
-              <span className={`text-[11px] mt-1 ${active ? 'font-bold' : 'font-medium'}`}>
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
+                active ? 'bg-primary-50' : ''
+              }`}>
+                <tab.icon size={20} strokeWidth={active ? 2.5 : 1.5} className={active ? 'text-primary-600' : 'text-slate-400'} />
+              </div>
+              <span className={`text-[11px] ${active ? 'font-bold text-slate-900' : 'font-medium text-slate-400'}`}>
                 {tab.label}
               </span>
             </button>
