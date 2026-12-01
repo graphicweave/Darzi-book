@@ -356,10 +356,10 @@ export default function Auth() {
             </div>
           )}
 
-          <div className={`flex-1 px-5 pb-8 relative z-10 ${!isSignup && mode !== 'forgot' ? 'flex flex-col' : ''}`}>
+          <div className={`flex-1 px-5 pb-8 relative z-10 ${!isSignup && mode !== 'forgot' ? 'flex flex-col justify-center' : ''}`}>
             {/* Login header — logo + tagline */}
             {mode === 'login' && (
-              <div className="pt-10 pb-6 flex-shrink-0 text-center">
+              <div className="pb-8 flex-shrink-0 text-center">
                 <div className="w-24 h-24 mx-auto mb-5">
                   <Scissors size={80} className="text-primary-800 mx-auto" strokeWidth={1.2} />
                 </div>
@@ -416,7 +416,7 @@ export default function Auth() {
                     <button
                       type="button"
                       onClick={goBackToLogin}
-                      className="w-full py-3.5 rounded-full font-bold text-base text-white bg-primary-600 active:bg-primary-700"
+                      className="w-full py-3.5 rounded-xl font-bold text-base text-white bg-primary-600 active:bg-primary-700"
                     >
                       {t.auth.backToLogin}
                     </button>
@@ -441,7 +441,7 @@ export default function Auth() {
                       type="button"
                       onClick={handleForgotSendOtp}
                       disabled={loading}
-                      className="w-full py-3.5 rounded-full font-bold text-base text-white bg-primary-600 active:bg-primary-700 disabled:bg-primary-300 transition-colors"
+                      className="w-full py-3.5 rounded-xl font-bold text-base text-white bg-primary-600 active:bg-primary-700 disabled:bg-primary-300 transition-colors"
                     >
                       {loading ? t.common.loading : t.auth.sendOtp}
                     </button>
@@ -497,7 +497,7 @@ export default function Auth() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full py-3.5 rounded-full font-bold text-base text-white bg-primary-600 active:bg-primary-700 disabled:bg-primary-300 transition-colors"
+                      className="w-full py-3.5 rounded-xl font-bold text-base text-white bg-primary-600 active:bg-primary-700 disabled:bg-primary-300 transition-colors"
                     >
                       {loading ? t.auth.resettingPin : t.auth.resetPin}
                     </button>
@@ -665,7 +665,7 @@ export default function Auth() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-full font-bold text-base text-white bg-primary-600 active:bg-primary-700 disabled:bg-primary-300 transition-colors"
+                className="w-full py-3.5 rounded-xl font-bold text-base text-white bg-primary-600 active:bg-primary-700 disabled:bg-primary-300 transition-colors"
               >
                 {loading
                   ? (mode === 'login' ? t.auth.loggingIn : t.otp.sendingOtp)
@@ -673,8 +673,8 @@ export default function Auth() {
                 }
               </button>
 
-              {/* Toggle mode — pushed to bottom on login */}
-              <div className={mode === 'login' ? 'flex-1 flex items-end justify-center pt-8 pb-4' : 'pt-4'}>
+              {/* Toggle mode */}
+              <div className="pt-6">
                 <p className="text-center text-sm text-slate-500">
                   {mode === 'login' ? (t.auth.noAccount || "Don't have an account?") : t.auth.haveAccount}{' '}
                   <button
