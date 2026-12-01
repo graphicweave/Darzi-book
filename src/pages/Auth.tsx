@@ -292,16 +292,16 @@ export default function Auth() {
                 <button
                   type="button"
                   onClick={() => handleBusinessTypeSelect('small_shop')}
-                  className="flex flex-col items-start rounded-2xl border-2 border-primary-100 bg-white p-4 transition-all active:scale-[0.97] active:border-primary-300 text-left"
+                  className="flex flex-col items-center rounded-2xl border border-primary-200 bg-white p-5 transition-all active:scale-[0.97] active:border-primary-400 text-center"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-primary-50 flex items-center justify-center mb-3">
-                    <Store size={22} className="text-primary-600" />
+                  <div className="w-12 h-12 rounded-xl bg-primary-50 flex items-center justify-center mb-3">
+                    <Store size={24} className="text-primary-600" />
                   </div>
-                  <h3 className="text-sm font-bold text-slate-800 leading-tight">{t.businessType.smallShop}</h3>
+                  <h3 className="text-sm font-bold text-slate-900 leading-tight">{t.businessType.smallShop}</h3>
                   <p className="text-xs text-slate-400 mt-1 leading-snug">{t.businessType.smallShopDesc}</p>
-                  <div className="mt-auto pt-4">
-                    <span className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-primary-500 text-white text-xs font-semibold">
-                      {t.businessType.continue} <ArrowRight size={12} />
+                  <div className="mt-auto pt-4 w-full">
+                    <span className="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-full bg-primary-500 text-white text-xs font-semibold">
+                      {t.businessType.continue} <ArrowRight size={13} />
                     </span>
                   </div>
                 </button>
@@ -309,16 +309,16 @@ export default function Auth() {
                 <button
                   type="button"
                   onClick={() => handleBusinessTypeSelect('studio')}
-                  className="flex flex-col items-start rounded-2xl border-2 border-primary-100 bg-white p-4 transition-all active:scale-[0.97] active:border-primary-300 text-left"
+                  className="flex flex-col items-center rounded-2xl border border-primary-200 bg-white p-5 transition-all active:scale-[0.97] active:border-primary-400 text-center"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-primary-50 flex items-center justify-center mb-3">
-                    <Building2 size={22} className="text-primary-600" />
+                  <div className="w-12 h-12 rounded-xl bg-primary-50 flex items-center justify-center mb-3">
+                    <Building2 size={24} className="text-primary-600" />
                   </div>
-                  <h3 className="text-sm font-bold text-slate-800 leading-tight">{t.businessType.studio}</h3>
+                  <h3 className="text-sm font-bold text-slate-900 leading-tight">{t.businessType.studio}</h3>
                   <p className="text-xs text-slate-400 mt-1 leading-snug">{t.businessType.studioDesc}</p>
-                  <div className="mt-auto pt-4">
-                    <span className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-primary-500 text-white text-xs font-semibold">
-                      {t.businessType.continue} <ArrowRight size={12} />
+                  <div className="mt-auto pt-4 w-full">
+                    <span className="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-full bg-primary-500 text-white text-xs font-semibold">
+                      {t.businessType.continue} <ArrowRight size={13} />
                     </span>
                   </div>
                 </button>
