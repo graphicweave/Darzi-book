@@ -64,6 +64,8 @@ export default function OrderDetail() {
   const [fabricPhotoUploading, setFabricPhotoUploading] = useState(false);
   const [fabricPhotoPreview, setFabricPhotoPreview] = useState(false);
   const [showWhatsAppPrompt, setShowWhatsAppPrompt] = useState(false);
+  const [selectedStatus, setSelectedStatus] = useState<OrderStatus | null>(null);
+  const [statusUpdating, setStatusUpdating] = useState(false);
   const voiceAudioRef = useRef<HTMLAudioElement | null>(null);
   const voiceUrlRef = useRef<string | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
@@ -324,23 +326,39 @@ export default function OrderDetail() {
         <div className="space-y-1">
           <h3 className="text-sm font-bold text-slate-900">Update Status</h3>
           <p className="text-xs text-slate-400">What are you stitching?</p>
-          <div className="relative mt-2">
-            <select
-              value={order.status}
-              onChange={async (e) => {
-                await updateOrderStatus(orderId, e.target.value as OrderStatus);
-                if (e.target.value === 'ready') {
-                  try { sessionStorage.setItem('darzi-wa-prompt', String(orderId)); } catch {}
+          <div className="flex items-center gap-2 mt-2">
+            <div className="relative flex-1">
+              <select
+                value={selectedStatus ?? order.status}
+                onChange={(e) => setSelectedStatus(e.target.value as OrderStatus)}
+                className="w-full px-4 py-3 bg-white rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 appearance-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
+              >
+                {ORDER_STATUS_KEYS.map(key => (
+                  <option key={key} value={key}>{t.status[key]}</option>
+                ))}
+              </select>
+              <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            </div>
+            <button
+              disabled={statusUpdating || !selectedStatus || selectedStatus === order.status}
+              onClick={async () => {
+                if (!selectedStatus || selectedStatus === order.status) return;
+                setStatusUpdating(true);
+                try {
+                  await updateOrderStatus(orderId, selectedStatus);
+                  if (selectedStatus === 'ready') {
+                    try { sessionStorage.setItem('darzi-wa-prompt', String(orderId)); } catch {}
+                  }
+                  toast(t.toast.orderStatusUpdated);
+                  setSelectedStatus(null);
+                } finally {
+                  setStatusUpdating(false);
                 }
-                toast(t.toast.orderStatusUpdated);
               }}
-              className="w-full px-4 py-3 bg-white rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 appearance-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
+              className="px-5 py-3 bg-primary-600 text-white rounded-xl text-sm font-semibold active:bg-primary-700 transition-colors disabled:opacity-40"
             >
-              {ORDER_STATUS_KEYS.map(key => (
-                <option key={key} value={key}>{t.status[key]}</option>
-              ))}
-            </select>
-            <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              {statusUpdating ? '...' : 'Update'}
+            </button>
           </div>
         </div>
 
