@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, Calendar, Loader2, MoreVertical, SlidersHorizontal } from 'lucide-react';
+import { Plus, Search, Calendar, Loader2, SlidersHorizontal } from 'lucide-react';
 import { useOrdersPaginated, useGarments, useDebouncedValue } from '../hooks/useDB';
 import { ORDER_STATUS_KEYS } from '../data/garments';
 import { useAuth } from '../auth/context';
@@ -11,6 +11,7 @@ import StatusBadge from '../components/StatusBadge';
 import EmptyState from '../components/EmptyState';
 import { CardLoader } from '../components/PageLoader';
 import ScrollPills from '../components/ScrollPills';
+import MeasuringTape from '../components/MeasuringTape';
 
 function formatDate(d: string) {
   return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
@@ -26,6 +27,21 @@ function dueDateLabel(dueDate: string, status: string): { text: string; urgent: 
   if (diffDays === 0) return { text: 'Due today', urgent: true };
   if (diffDays === 1) return { text: 'Due tomorrow', urgent: true };
   return { text: `Due ${formatDate(dueDate)}`, urgent: false };
+}
+
+const AVATAR_COLORS = [
+  { bg: 'bg-primary-50', text: 'text-primary-700' },
+  { bg: 'bg-amber-50', text: 'text-amber-700' },
+  { bg: 'bg-rose-50', text: 'text-rose-700' },
+  { bg: 'bg-blue-50', text: 'text-blue-700' },
+  { bg: 'bg-purple-50', text: 'text-purple-700' },
+  { bg: 'bg-orange-50', text: 'text-orange-700' },
+];
+
+function avatarColor(name: string) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
 }
 
 type DateRange = 'all' | 'week' | 'month' | '3months';
@@ -59,50 +75,50 @@ export default function Orders() {
   const showControls = orders.length > 0 || hasFilters || loading;
 
   return (
-    <div className="relative pb-20 md:pb-0">
+    <div className="relative pb-24 md:pb-0">
       {/* Mobile header */}
       <div className="md:hidden">
-        <div className="px-5 pt-6 pb-3">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl font-bold text-slate-900">{t.order.title}</h1>
-            <button className="w-9 h-9 rounded-full flex items-center justify-center active:bg-slate-100">
-              <MoreVertical size={20} className="text-slate-500" />
-            </button>
-          </div>
+        <div className="relative">
+          <div className="absolute inset-0 bg-gradient-to-b from-primary-50 via-primary-50/60 to-white pointer-events-none" />
+          <MeasuringTape />
+          <div className="relative z-10 px-5 pt-8 pb-4">
+            <h1 className="text-2xl font-bold text-slate-900 mb-4">{t.order.title}</h1>
 
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Search by name or phone"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
-              />
-            </div>
-            <button className="w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center shrink-0">
-              <SlidersHorizontal size={18} className="text-slate-500" />
-            </button>
-          </div>
-
-          {/* Filter pills */}
-          <div className="flex gap-2 mt-3 overflow-x-auto no-scrollbar">
-            <button
-              onClick={() => setFilter(undefined)}
-              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${!filter ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
-            >
-              All{orders.length > 0 ? ` ${orders.length}` : ''}
-            </button>
-            {ORDER_STATUS_KEYS.map(key => (
-              <button
-                key={key}
-                onClick={() => setFilter(filter === key ? undefined : key as OrderStatus)}
-                className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === key ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
-              >
-                {t.status[key]}
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="Search by name or phone"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
+                />
+              </div>
+              <button className="flex items-center gap-1.5 shrink-0 px-3 py-2.5 text-xs font-medium text-slate-500">
+                <SlidersHorizontal size={14} className="text-slate-400" />
+                Filters
               </button>
-            ))}
+            </div>
+
+            {/* Filter pills */}
+            <div className="flex gap-2 mt-3 overflow-x-auto no-scrollbar">
+              <button
+                onClick={() => setFilter(undefined)}
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${!filter ? 'bg-primary-600 text-white' : 'text-slate-500'}`}
+              >
+                All{orders.length > 0 ? ` ${orders.length}` : ''}
+              </button>
+              {ORDER_STATUS_KEYS.map(key => (
+                <button
+                  key={key}
+                  onClick={() => setFilter(filter === key ? undefined : key as OrderStatus)}
+                  className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === key ? 'bg-primary-600 text-white' : 'text-slate-500'}`}
+                >
+                  {t.status[key]}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -184,8 +200,8 @@ export default function Orders() {
           </div>
         ) : (
           <>
-            {/* Mobile: flat card list */}
-            <div className="md:hidden">
+            {/* Mobile: card list */}
+            <div className="md:hidden px-5 space-y-3">
               {orders.map(order => {
                 const balance = order.totalAmount - order.paidAmount;
                 const customerName = (order as any).customer?.name ?? '...';
@@ -194,6 +210,7 @@ export default function Orders() {
                 const qty = (order as any).quantity ?? 1;
                 const garmentLine = `${displayName} × ${qty}`;
                 const dueInfo = dueDateLabel(order.dueDate, order.status);
+                const color = avatarColor(customerName);
 
                 let paymentLabel = '';
                 let paymentCls = 'text-slate-400';
@@ -212,10 +229,10 @@ export default function Orders() {
                   <button
                     key={order.id}
                     onClick={() => navigate(`/orders/${order.id}`)}
-                    className="w-full px-5 py-4 border-b border-slate-100 active:bg-slate-50 transition-colors text-left"
+                    className="w-full bg-white rounded-2xl border border-slate-100 p-4 active:bg-slate-50 transition-colors text-left"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="w-11 h-11 rounded-full bg-primary-50 flex items-center justify-center shrink-0 text-sm font-bold text-primary-700">
+                      <div className={`w-11 h-11 rounded-full ${color.bg} flex items-center justify-center shrink-0 text-sm font-bold ${color.text}`}>
                         {initial}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -229,7 +246,7 @@ export default function Orders() {
                         <p className="text-xs text-slate-500 mt-0.5">{garmentLine}</p>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between mt-2.5 ml-14">
+                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 ml-14">
                       <div className="flex items-center gap-1 text-xs">
                         <Calendar size={12} className={dueInfo.urgent ? 'text-rose-500' : 'text-slate-400'} />
                         <span className={dueInfo.urgent ? 'text-rose-500 font-semibold' : 'text-slate-400'}>{dueInfo.text}</span>
@@ -307,10 +324,10 @@ export default function Orders() {
       </div>
 
       {/* Floating add button — mobile only */}
-      <div className="md:hidden fixed bottom-20 left-0 right-0 px-5 z-30">
+      <div className="md:hidden fixed bottom-20 left-0 right-0 flex justify-center z-30">
         <button
           onClick={() => navigate('/orders/new')}
-          className="w-full flex items-center justify-center gap-2 py-3.5 bg-primary-600 text-white rounded-2xl active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"
+          className="flex items-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-full active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"
         >
           <Plus size={18} />
           New order
