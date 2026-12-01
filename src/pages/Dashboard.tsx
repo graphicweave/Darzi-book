@@ -183,11 +183,11 @@ export default function Dashboard() {
           {/* Order Pipeline */}
           <OrderPipeline stats={stats} t={t} />
 
-          {/* Shop Performance — line chart */}
-          <ShopPerformance months={months} totalCustomers={monthlyData?.totalCustomers ?? 0} totalOrders={monthlyData?.totalOrders ?? 0} />
-
           {/* Top Services */}
           <TopServices stats={periodStats ?? stats} months={months} t={t} />
+
+          {/* Shop Performance — line chart */}
+          <ShopPerformance months={months} totalCustomers={monthlyData?.totalCustomers ?? 0} totalOrders={monthlyData?.totalOrders ?? 0} />
         </div>
       </div>
 
