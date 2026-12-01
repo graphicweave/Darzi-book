@@ -1,13 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, Ruler, Plus, Camera, X, UsersRound, Search, SlidersHorizontal, Check } from 'lucide-react';
+import { ChevronLeft, Ruler, Plus, Camera, X, UsersRound, Search, SlidersHorizontal, Check, AlertCircle } from 'lucide-react';
 import { addOrder, addMeasurement, addVoiceNote, uploadFabricPhoto, useCustomersLoading, useCustomer, useFamilyMembers, useMeasurements, useGarmentsLoading, useDebouncedValue, useStudioMembers } from '../hooks/useDB';
 import PersonPicker from '../components/PersonPicker';
 import VoiceRecorder from '../components/VoiceRecorder';
 import { useAuth } from '../auth/context';
 import { useI18n } from '../i18n/context';
 import { useToast } from '../components/Toast';
-import { GarmentPicker, resolveGarment, GarmentIcon, garmentDisplayName, FreeMeasurementFields, DefinedMeasurementFields } from './MeasurementForm';
+import { GarmentPicker, resolveGarment, GarmentIcon, FreeMeasurementFields, DefinedMeasurementFields } from './MeasurementForm';
 import { ListLoader } from '../components/PageLoader';
 import MeasuringTape from '../components/MeasuringTape';
 
@@ -55,7 +55,6 @@ export default function OrderForm() {
   const [fabricPreview, setFabricPreview] = useState<string | null>(null);
   const fabricInputRef = useRef<HTMLInputElement>(null);
 
-  const [showNewMeasurement, setShowNewMeasurement] = useState(false);
   const [measurementValues, setMeasurementValues] = useState<Record<string, string>>({});
   const [measurementVoiceBlob, setMeasurementVoiceBlob] = useState<Blob | null>(null);
   const [measurementVoiceDuration, setMeasurementVoiceDuration] = useState(0);
@@ -79,6 +78,7 @@ export default function OrderForm() {
 
   const selectedGarment = resolveGarment(garmentType, apiGarments);
   const isInitialMount = useRef(true);
+  const [measurementSource, setMeasurementSource] = useState<'existing' | 'new'>('new');
 
   useEffect(() => {
     setDueDate(new Date().toISOString().slice(0, 10));
@@ -90,11 +90,26 @@ export default function OrderForm() {
       return;
     }
     setMeasurementId(null);
-    setShowNewMeasurement(false);
     setMeasurementValues({});
     setMeasurementVoiceBlob(null);
     setMeasurementVoiceDuration(0);
+    setMeasurementSource('new');
   }, [garmentType, familyMemberId]);
+
+  useEffect(() => {
+    if (!garmentType || !filteredMeasurements) return;
+    if (filteredMeasurements.length > 0 && measurementSource === 'new' && Object.keys(measurementValues).length === 0) {
+      const best = filteredMeasurements[0];
+      const vals = best.values as Record<string, number>;
+      const prefill: Record<string, string> = {};
+      for (const [k, v] of Object.entries(vals)) prefill[k] = String(v);
+      setMeasurementValues(prefill);
+      setMeasurementId(best.id!);
+      setMeasurementSource('existing');
+    } else if (filteredMeasurements.length === 0) {
+      setMeasurementSource('new');
+    }
+  }, [garmentType, filteredMeasurements]);
 
   const [saving, setSaving] = useState(false);
 
@@ -108,23 +123,21 @@ export default function OrderForm() {
 
     let finalMeasurementId = measurementId;
 
-    if (showNewMeasurement) {
-      const numValues: Record<string, number> = {};
-      for (const [k, v] of Object.entries(measurementValues)) {
-        const n = parseFloat(v);
-        if (!isNaN(n) && n > 0) numValues[k] = n;
-      }
-      if (Object.keys(numValues).length > 0) {
-        finalMeasurementId = await addMeasurement({
-          customerId,
-          familyMemberId,
-          garmentType,
-          values: numValues,
-          notes: '',
-        }) as number;
-        if (measurementVoiceBlob && finalMeasurementId) {
-          await addVoiceNote({ entityType: 'measurement', entityId: finalMeasurementId, audio: measurementVoiceBlob, duration: measurementVoiceDuration });
-        }
+    const numValues: Record<string, number> = {};
+    for (const [k, v] of Object.entries(measurementValues)) {
+      const n = parseFloat(v);
+      if (!isNaN(n) && n > 0) numValues[k] = n;
+    }
+    if (Object.keys(numValues).length > 0) {
+      finalMeasurementId = await addMeasurement({
+        customerId,
+        familyMemberId,
+        garmentType,
+        values: numValues,
+        notes: '',
+      }) as number;
+      if (measurementVoiceBlob && finalMeasurementId) {
+        await addVoiceNote({ entityType: 'measurement', entityId: finalMeasurementId, audio: measurementVoiceBlob, duration: measurementVoiceDuration });
       }
     }
 
@@ -320,108 +333,30 @@ export default function OrderForm() {
 
           {garmentType && (
             <>
+              {/* Measurements — always editable */}
               <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <Ruler size={16} className="text-primary-600" />
-                  <label className="text-sm font-semibold text-slate-700">{t.measurement.title}</label>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <Ruler size={16} className="text-primary-600" />
+                    <label className="text-sm font-semibold text-slate-700">{t.measurement.title}</label>
+                  </div>
+                  {measurementSource === 'existing' && (
+                    <span className="text-[10px] font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">Saved</span>
+                  )}
                 </div>
 
-                {filteredMeasurements && filteredMeasurements.length > 0 && !showNewMeasurement && (
-                  <div className="space-y-2 mb-3">
-                    {filteredMeasurements.map(m => {
-                      const isSelected = measurementId === m.id;
-                      const vals = m.values as Record<string, number>;
-                      return (
-                        <div key={m.id}>
-                          <button
-                            type="button"
-                            onClick={() => setMeasurementId(m.id!)}
-                            className={`w-full p-3 rounded-xl border-2 text-left text-sm transition-colors ${
-                              isSelected ? 'border-primary-500 bg-primary-50' : 'border-slate-100'
-                            }`}
-                          >
-                            <span className="font-medium">{garmentDisplayName(m.garmentType, apiGarments, t)}</span>
-                            <span className="text-xs text-slate-400 ml-2">
-                              ({Object.keys(vals).length} {t.measurement.valuesSaved})
-                            </span>
-                          </button>
-                          {isSelected && Object.keys(vals).length > 0 && (
-                            <div className="mt-2 p-3 bg-slate-50 rounded-xl">
-                              <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 mb-3">
-                                {Object.entries(vals).map(([key, val]) => {
-                                  const fieldDef = selectedGarment?.fields.find(f => f.key === key);
-                                  const label = fieldDef ? (t.field[fieldDef.label as keyof typeof t.field] ?? fieldDef.label) : key.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-                                  return (
-                                    <div key={key} className="flex justify-between">
-                                      <span className="text-xs text-slate-500">{label}</span>
-                                      <span className="text-xs font-semibold text-slate-800">{val}"</span>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const prefill: Record<string, string> = {};
-                                  for (const [k, v] of Object.entries(vals)) prefill[k] = String(v);
-                                  setMeasurementValues(prefill);
-                                  setShowNewMeasurement(true);
-                                  setMeasurementId(null);
-                                }}
-                                className="w-full flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-primary-700 bg-primary-50 rounded-lg active:bg-primary-100 transition-colors"
-                              >
-                                {t.common.edit} {t.measurement.title}
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                <div className="bg-slate-50 rounded-2xl p-4 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <GarmentIcon garment={selectedGarment} size="text-lg" />
+                    <h4 className="text-sm font-bold text-slate-700">{selectedGarment?.name ?? garmentType}</h4>
+                    <span className="text-xs text-slate-400">{t.measurement.inInches}</span>
                   </div>
-                )}
-
-                {!showNewMeasurement ? (
-                  !measurementId && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowNewMeasurement(true);
-                      setMeasurementId(null);
-                    }}
-                    className="w-full flex items-center justify-center gap-2 py-3 bg-primary-50 text-primary-700 rounded-xl font-semibold text-sm active:bg-primary-100 transition-colors border-2 border-dashed border-primary-200"
-                  >
-                    <Plus size={16} />
-                    {t.measurement.addNew}
-                  </button>
-                  )
-                ) : (
-                  <div className="bg-slate-50 rounded-2xl p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <GarmentIcon garment={selectedGarment} size="text-lg" />
-                        <h4 className="text-sm font-bold text-slate-700">{selectedGarment?.name ?? garmentType}</h4>
-                        <span className="text-xs text-slate-400">{t.measurement.inInches}</span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowNewMeasurement(false);
-                          setMeasurementValues({});
-                          setMeasurementVoiceBlob(null);
-                          setMeasurementVoiceDuration(0);
-                        }}
-                        className="text-xs text-slate-400 underline"
-                      >
-                        {t.common.cancel}
-                      </button>
-                    </div>
-                    {selectedGarment && selectedGarment.fields.length > 0 ? (
-                      <DefinedMeasurementFields fields={selectedGarment.fields} values={measurementValues} onChange={setMeasurementValues} />
-                    ) : (
-                      <FreeMeasurementFields values={measurementValues} onChange={setMeasurementValues} />
-                    )}
-                  </div>
-                )}
+                  {selectedGarment && selectedGarment.fields.length > 0 ? (
+                    <DefinedMeasurementFields fields={selectedGarment.fields} values={measurementValues} onChange={setMeasurementValues} />
+                  ) : (
+                    <FreeMeasurementFields values={measurementValues} onChange={setMeasurementValues} />
+                  )}
+                </div>
               </div>
 
               <div>
@@ -535,6 +470,25 @@ export default function OrderForm() {
                   </div>
                 </div>
               </div>
+
+              {/* Balance due on delivery */}
+              {(() => {
+                const total = parseFloat(totalAmount) || 0;
+                const advance = parseFloat(advanceAmount) || 0;
+                const balance = total - advance;
+                if (total > 0 && balance > 0) {
+                  return (
+                    <div className="flex items-center justify-between px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl">
+                      <div className="flex items-center gap-2 text-sm text-amber-700">
+                        <AlertCircle size={16} />
+                        <span>Balance due on delivery</span>
+                      </div>
+                      <span className="text-sm font-bold text-amber-700">₹{balance.toLocaleString('en-IN')}</span>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
 
               <button
                 onClick={handleSubmit}
