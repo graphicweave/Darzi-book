@@ -137,7 +137,7 @@ export default function ServiceForm() {
           </button>
           <div>
             <h1 className="text-lg font-bold text-slate-900">{headerTitle}</h1>
-            <p className="text-xs text-slate-400">{t.settings.myGarmentsDesc || 'The Garments You Stitch'}</p>
+            <p className="text-xs text-slate-400">{t.settings.myGarmentsDesc || 'Add the garments you stitch'}</p>
           </div>
         </div>
       </div>
@@ -150,7 +150,7 @@ export default function ServiceForm() {
           </button>
           <div>
             <h1 className="text-xl font-bold text-slate-900">{headerTitle}</h1>
-            <p className="text-xs text-slate-400">{t.settings.myGarmentsDesc || 'The Garments You Stitch'}</p>
+            <p className="text-xs text-slate-400">{t.settings.myGarmentsDesc || 'Add the garments you stitch'}</p>
           </div>
         </div>
       </div>

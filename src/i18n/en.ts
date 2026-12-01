@@ -449,7 +449,7 @@ const en = {
     clearTitle: 'Clear All Data?',
     clearMessage: 'This will permanently delete all customers, measurements, orders and payments. Export a backup first if you want to save your data.',
     clearConfirm: 'Clear Everything',
-    myGarments: 'Garments I Stitch',
+    myGarments: 'Services',
     myGarmentsDesc: 'Add the garments you stitch',
     noGarments: 'No garments added yet',
     noGarmentsDesc: 'Add the garments you stitch so customers can see them',

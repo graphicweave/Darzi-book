@@ -38,7 +38,7 @@ export default function Services() {
           <MeasuringTape />
           <div className="relative z-10 px-5 pt-8 pb-4">
             <h1 className="text-2xl font-bold text-slate-900">{t.settings.myGarments || 'Services'}</h1>
-            <p className="text-xs text-slate-400 mt-0.5">{t.settings.myGarmentsDesc || 'The Garments You Stitched'}</p>
+            <p className="text-xs text-slate-400 mt-0.5">{t.settings.myGarmentsDesc || 'Add the garments you stitch'}</p>
 
             <div className="mt-4">
               <div className="relative">
@@ -61,7 +61,7 @@ export default function Services() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h1 className="text-xl font-bold text-slate-900">{t.settings.myGarments || 'Services'}</h1>
-            <p className="text-xs text-slate-400 mt-0.5">{t.settings.myGarmentsDesc || 'The Garments You Stitched'}</p>
+            <p className="text-xs text-slate-400 mt-0.5">{t.settings.myGarmentsDesc || 'Add the garments you stitch'}</p>
           </div>
           <button
             onClick={() => navigate('/services/new')}
