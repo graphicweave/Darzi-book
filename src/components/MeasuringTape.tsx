@@ -2,7 +2,7 @@ export default function MeasuringTape({ className = '' }: { className?: string }
   return (
     <div
       className={`absolute top-0 left-0 overflow-hidden pointer-events-none select-none ${className}`}
-      style={{ width: '65%', maxWidth: 320 }}
+      style={{ width: '100%' }}
       aria-hidden
     >
       <img
