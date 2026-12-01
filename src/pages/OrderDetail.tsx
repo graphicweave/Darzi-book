@@ -445,13 +445,23 @@ export default function OrderDetail() {
         </div>
 
         {/* Measurements */}
-        {measurement && (
-          <div className="bg-white rounded-2xl border border-slate-100 p-4">
-            <div className="flex items-center gap-2 mb-3">
+        <div className="bg-white rounded-2xl border border-slate-100 p-4">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
               <Ruler size={16} className="text-primary-600" />
               <h3 className="text-sm font-bold text-slate-800">{t.measurement.title}</h3>
-              <span className="text-xs text-slate-400">({t.measurement.inInches})</span>
+              {measurement && <span className="text-xs text-slate-400">({t.measurement.inInches})</span>}
             </div>
+            {measurement && customer && (
+              <button
+                onClick={() => navigate(`/customers/${customer.id}/measurements/${order.measurementId}`)}
+                className="text-xs font-semibold text-primary-600"
+              >
+                {t.common.edit}
+              </button>
+            )}
+          </div>
+          {measurement ? (
             <div className="grid grid-cols-2 gap-x-4 gap-y-2">
               {(garment?.fields && garment.fields.length > 0
                 ? garment.fields.map(f => {
@@ -472,8 +482,20 @@ export default function OrderDetail() {
                   ))
               )}
             </div>
-          </div>
-        )}
+          ) : (
+            <div className="text-center py-4">
+              <p className="text-xs text-slate-400 mb-2">No measurements recorded</p>
+              {customer && (
+                <button
+                  onClick={() => navigate(`/customers/${customer.id}/measurements/new?garment=${order.garmentType}&order=${orderId}`)}
+                  className="text-xs font-semibold text-primary-600"
+                >
+                  + Add measurements
+                </button>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Studio assignment */}
         {isStudioOwner && (
