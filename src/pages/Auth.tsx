@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { Scissors, ArrowLeft, Eye, EyeOff, Store, Building2, MapPin, ArrowRight } from 'lucide-react';
+import { Scissors, ArrowLeft, ChevronLeft, Eye, EyeOff, Store, Building2, MapPin, ArrowRight } from 'lucide-react';
 import { useAuth } from '../auth/context';
 import { useI18n } from '../i18n/context';
 import { useToast } from '../components/Toast';
@@ -274,7 +274,7 @@ export default function Auth() {
               }}
               className="text-primary-600 active:text-primary-800"
             >
-              <ArrowLeft size={22} strokeWidth={2.5} />
+              <ChevronLeft size={26} strokeWidth={2.5} />
             </button>
             <div className="w-6 h-1 rounded-full bg-primary-500" />
           </div>
@@ -292,15 +292,15 @@ export default function Auth() {
                 <button
                   type="button"
                   onClick={() => handleBusinessTypeSelect('small_shop')}
-                  className="flex flex-col rounded-2xl border-2 border-primary-100 bg-white p-4 transition-all active:scale-[0.97] active:border-primary-300 text-left"
+                  className="flex flex-col items-start rounded-2xl border-2 border-primary-100 bg-white p-4 transition-all active:scale-[0.97] active:border-primary-300 text-left"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-primary-50 flex items-center justify-center mb-3">
-                    <Store size={24} className="text-primary-600" />
+                  <div className="w-11 h-11 rounded-xl bg-primary-50 flex items-center justify-center mb-3">
+                    <Store size={22} className="text-primary-600" />
                   </div>
                   <h3 className="text-sm font-bold text-slate-800 leading-tight">{t.businessType.smallShop}</h3>
                   <p className="text-xs text-slate-400 mt-1 leading-snug">{t.businessType.smallShopDesc}</p>
                   <div className="mt-auto pt-4">
-                    <span className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-primary-500 text-white text-xs font-semibold">
+                    <span className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-primary-500 text-white text-xs font-semibold">
                       {t.businessType.continue} <ArrowRight size={12} />
                     </span>
                   </div>
@@ -309,15 +309,15 @@ export default function Auth() {
                 <button
                   type="button"
                   onClick={() => handleBusinessTypeSelect('studio')}
-                  className="flex flex-col rounded-2xl border-2 border-primary-100 bg-white p-4 transition-all active:scale-[0.97] active:border-primary-300 text-left"
+                  className="flex flex-col items-start rounded-2xl border-2 border-primary-100 bg-white p-4 transition-all active:scale-[0.97] active:border-primary-300 text-left"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-primary-50 flex items-center justify-center mb-3">
-                    <Building2 size={24} className="text-primary-600" />
+                  <div className="w-11 h-11 rounded-xl bg-primary-50 flex items-center justify-center mb-3">
+                    <Building2 size={22} className="text-primary-600" />
                   </div>
                   <h3 className="text-sm font-bold text-slate-800 leading-tight">{t.businessType.studio}</h3>
                   <p className="text-xs text-slate-400 mt-1 leading-snug">{t.businessType.studioDesc}</p>
                   <div className="mt-auto pt-4">
-                    <span className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-primary-500 text-white text-xs font-semibold">
+                    <span className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-primary-500 text-white text-xs font-semibold">
                       {t.businessType.continue} <ArrowRight size={12} />
                     </span>
                   </div>

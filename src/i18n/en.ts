@@ -365,7 +365,7 @@ const en = {
 
   businessType: {
     title: 'How do you work?',
-    subtitle: 'This helps us set up DarziBook perfectly for you',
+    subtitle: 'This sets up your workspace. You can change it later in settings.',
     smallShop: 'Small Shop',
     smallShopDesc: 'I work alone or with a helper',
     smallShopFeat1: 'Manage your own orders',
