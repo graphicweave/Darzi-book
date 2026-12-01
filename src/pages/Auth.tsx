@@ -266,27 +266,27 @@ export default function Auth() {
           <div className="absolute top-0 left-0 right-0 h-48 bg-gradient-to-b from-emerald-50/80 via-emerald-50/40 to-transparent pointer-events-none" />
           <MeasuringTape />
 
-          <div className="px-5 pt-4 pb-2 relative z-10">
+          <div className="px-5 pt-4 pb-2 relative z-10 flex items-center justify-between">
             <button
               onClick={() => {
                 if (showBusinessPicker) { setShowBusinessPicker(false); return; }
                 setMode('login');
               }}
-              className="flex items-center gap-1.5 text-slate-500 text-sm font-medium active:text-slate-700"
+              className="text-primary-600 active:text-primary-800"
             >
-              <ArrowLeft size={18} />
-              {t.common.back}
+              <ArrowLeft size={22} strokeWidth={2.5} />
             </button>
+            <div className="w-6 h-1 rounded-full bg-primary-500" />
           </div>
 
           <div className="flex-1 px-5 pb-8 relative z-10">
             <div className="max-w-lg mx-auto">
-              <div className="mb-8 mt-4">
-                <h1 className="text-[26px] font-extrabold text-slate-900 leading-tight">{t.businessType.title}</h1>
-                <p className="text-sm text-slate-500 mt-1.5">{t.businessType.subtitle}</p>
+              <div className="mb-8 mt-6 text-center">
+                <h1 className="text-2xl font-bold text-slate-900 leading-tight">{t.businessType.title}</h1>
+                <p className="text-sm text-slate-400 mt-2 leading-relaxed">{t.businessType.subtitle}</p>
               </div>
 
-              <h2 className="text-base font-bold text-primary-700 text-center mb-5">{t.businessType.selectType || 'Select Your Store Type'}</h2>
+              <h2 className="text-base font-bold text-primary-600 text-center mb-5">{t.businessType.selectType || 'Select Your Store Type'}</h2>
 
               <div className="grid grid-cols-2 gap-4">
                 <button
@@ -297,10 +297,10 @@ export default function Auth() {
                   <div className="w-12 h-12 rounded-xl bg-primary-50 flex items-center justify-center mb-3">
                     <Store size={24} className="text-primary-600" />
                   </div>
-                  <h3 className="text-sm font-bold text-primary-700 leading-tight">{t.businessType.smallShop}</h3>
+                  <h3 className="text-sm font-bold text-slate-800 leading-tight">{t.businessType.smallShop}</h3>
                   <p className="text-xs text-slate-400 mt-1 leading-snug">{t.businessType.smallShopDesc}</p>
                   <div className="mt-auto pt-4">
-                    <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-50 text-primary-700 text-xs font-semibold">
+                    <span className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-primary-500 text-white text-xs font-semibold">
                       {t.businessType.continue} <ArrowRight size={12} />
                     </span>
                   </div>
@@ -309,15 +309,15 @@ export default function Auth() {
                 <button
                   type="button"
                   onClick={() => handleBusinessTypeSelect('studio')}
-                  className="flex flex-col rounded-2xl border-2 border-slate-100 bg-white p-4 transition-all active:scale-[0.97] active:border-primary-300 text-left"
+                  className="flex flex-col rounded-2xl border-2 border-primary-100 bg-white p-4 transition-all active:scale-[0.97] active:border-primary-300 text-left"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center mb-3">
-                    <Building2 size={24} className="text-slate-600" />
+                  <div className="w-12 h-12 rounded-xl bg-primary-50 flex items-center justify-center mb-3">
+                    <Building2 size={24} className="text-primary-600" />
                   </div>
-                  <h3 className="text-sm font-bold text-primary-700 leading-tight">{t.businessType.studio}</h3>
+                  <h3 className="text-sm font-bold text-slate-800 leading-tight">{t.businessType.studio}</h3>
                   <p className="text-xs text-slate-400 mt-1 leading-snug">{t.businessType.studioDesc}</p>
                   <div className="mt-auto pt-4">
-                    <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-50 text-slate-600 text-xs font-semibold">
+                    <span className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-primary-500 text-white text-xs font-semibold">
                       {t.businessType.continue} <ArrowRight size={12} />
                     </span>
                   </div>
