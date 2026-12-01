@@ -168,7 +168,7 @@ export default function OrderForm() {
   return (
     <div>
       {step === 1 && (
-        <div className="min-h-dvh md:min-h-0 flex flex-col md:block">
+        <div className="min-h-dvh md:min-h-0 flex flex-col md:block pb-24 md:pb-0">
           {/* Sheet-style customer selector */}
           <div className="flex-1 flex flex-col md:block">
             {/* Sheet header */}
@@ -258,9 +258,9 @@ export default function OrderForm() {
               )}
             </div>
 
-            {/* Continue button */}
+            {/* Fixed continue button */}
             {selectedForContinue && (
-              <div className="px-5 py-4">
+              <div className="fixed bottom-20 left-0 right-0 px-5 pb-4 z-30 md:static md:px-5 md:py-4">
                 <button
                   onClick={handleContinueWithCustomer}
                   className="w-full py-3.5 bg-primary-600 text-white rounded-2xl font-semibold text-sm active:bg-primary-700 transition-colors shadow-lg shadow-primary-600/25"
