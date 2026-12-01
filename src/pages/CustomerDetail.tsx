@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Phone, MapPin, Pencil, Trash2, Plus, Mic, Play, Pause, MessageCircle } from 'lucide-react';
+import { Phone, MapPin, Pencil, Trash2, Plus, Mic, Play, Pause, MessageCircle, ChevronLeft, User, ClipboardList, Users, Ruler } from 'lucide-react';
 import { useCustomerLoading, useVoiceNote, deleteCustomer, addFamilyMember, updateFamilyMember, deleteFamilyMember, useGarments } from '../hooks/useDB';
 import { resolveGarment, GarmentIcon, garmentDisplayName } from './MeasurementForm';
 import { RELATION_ICONS } from '../data/relations';
@@ -8,12 +8,12 @@ import { useAuth } from '../auth/context';
 import { useI18n } from '../i18n/context';
 import { useToast } from '../components/Toast';
 import type { Relation } from '../types';
-import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
 import ConfirmDialog from '../components/ConfirmDialog';
 import FamilyMemberForm from '../components/FamilyMemberForm';
 import { DetailLoader } from '../components/PageLoader';
 import ScrollPills from '../components/ScrollPills';
+import MeasuringTape from '../components/MeasuringTape';
 
 function formatDate(d: Date | string) {
   return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -67,7 +67,17 @@ export default function CustomerDetail() {
   if (loading || !customer) {
     return (
       <div>
-        <PageHeader title={t.customer.customer} back />
+        {/* Header skeleton */}
+        <div className="relative">
+          <div className="absolute inset-0 bg-gradient-to-b from-primary-50 via-primary-50/60 to-white pointer-events-none" />
+          <MeasuringTape />
+          <div className="relative z-10 flex items-center gap-2 px-4 h-14">
+            <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-xl hover:bg-slate-100 active:bg-slate-200 transition-colors">
+              <ChevronLeft size={22} />
+            </button>
+            <h1 className="text-lg font-bold text-slate-900">{t.customer.customer}</h1>
+          </div>
+        </div>
         <DetailLoader />
       </div>
     );
@@ -122,55 +132,70 @@ export default function CustomerDetail() {
 
   return (
     <div className="pb-20 md:pb-0">
-      <PageHeader
-        title={t.customer.customer}
-        back
-        action={
-          <div className="flex gap-1">
-            <button
-              onClick={() => navigate(`/customers/${id}/edit`)}
-              className="p-2 rounded-xl hover:bg-slate-100 active:bg-slate-200 transition-colors"
-              title={t.common.edit}
-            >
-              <Pencil size={18} className="text-slate-500" />
+      {/* Header with measuring tape */}
+      <div className="relative md:hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-primary-50 via-primary-50/60 to-white pointer-events-none" />
+        <MeasuringTape />
+        <div className="relative z-10 flex items-center gap-2 px-4 h-14">
+          <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-xl hover:bg-slate-100 active:bg-slate-200 transition-colors">
+            <ChevronLeft size={22} />
+          </button>
+          <h1 className="text-lg font-bold text-slate-900">{t.customer.customer}</h1>
+        </div>
+      </div>
+
+      {/* Desktop header */}
+      <div className="hidden md:block">
+        <div className="flex items-center justify-between px-0 h-16">
+          <div className="flex items-center gap-2">
+            <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-xl hover:bg-slate-100 active:bg-slate-200 transition-colors">
+              <ChevronLeft size={22} />
             </button>
-            <button
-              onClick={() => setShowDelete(true)}
-              className="p-2 rounded-xl hover:bg-rose-50 active:bg-rose-100 transition-colors"
-              title={t.common.delete}
-            >
-              <Trash2 size={18} className="text-rose-500" />
-            </button>
+            <h1 className="text-xl font-bold text-slate-900">{t.customer.customer}</h1>
           </div>
-        }
-      />
+        </div>
+      </div>
 
       <div className="px-4 md:px-0 py-4 space-y-4">
         {/* Customer card */}
         <div className="bg-white rounded-2xl border border-slate-100 p-4">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
-              <span className="text-2xl font-bold text-primary-700">
-                {customer.name.charAt(0).toUpperCase()}
-              </span>
+          <div className="flex items-start gap-3">
+            <div className="w-12 h-12 rounded-full bg-primary-50 flex items-center justify-center flex-shrink-0">
+              <User size={22} className="text-primary-600" />
             </div>
             <div className="min-w-0 flex-1">
               <h2 className="text-lg font-bold text-slate-900 truncate">{customer.name}</h2>
-              <div className="flex items-center gap-1.5 text-sm text-slate-500 mt-0.5">
+              <div className="flex items-center gap-1.5 text-sm text-primary-600 mt-0.5">
                 <Phone size={14} />
-                <span>{customer.phone}</span>
+                <span>+91 {customer.phone}</span>
               </div>
               {customerSince && (
                 <p className="text-xs text-slate-400 mt-0.5">Customer since {customerSince}</p>
               )}
             </div>
+            <div className="flex gap-1 shrink-0">
+              <button
+                onClick={() => navigate(`/customers/${id}/edit`)}
+                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 active:bg-slate-200 transition-colors"
+                title={t.common.edit}
+              >
+                <Pencil size={16} className="text-primary-600" />
+              </button>
+              <button
+                onClick={() => setShowDelete(true)}
+                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-rose-50 active:bg-rose-100 transition-colors"
+                title={t.common.delete}
+              >
+                <Trash2 size={16} className="text-rose-400" />
+              </button>
+            </div>
           </div>
 
           {/* Call + WhatsApp */}
-          <div className="flex gap-2 mt-3">
+          <div className="flex gap-2 mt-4">
             <a
               href={`tel:${customer.phone}`}
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-primary-50 text-primary-700 rounded-xl text-sm font-semibold active:bg-primary-100 transition-colors"
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 active:bg-slate-50 transition-colors"
             >
               <Phone size={16} />
               Call
@@ -179,7 +204,7 @@ export default function CustomerDetail() {
               href={`https://wa.me/91${customer.phone.replace(/\D/g, '')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-emerald-50 text-emerald-700 rounded-xl text-sm font-semibold active:bg-emerald-100 transition-colors"
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 active:bg-slate-50 transition-colors"
             >
               <MessageCircle size={16} />
               WhatsApp
@@ -207,33 +232,41 @@ export default function CustomerDetail() {
         </div>
 
         {/* Stats row */}
-        <div className="grid grid-cols-3 gap-2">
-          <div className="bg-blue-50 rounded-xl p-3 text-center">
-            <div className="text-lg font-bold text-blue-800">{totalOrders}</div>
-            <div className="text-[10px] font-medium text-blue-600">Total</div>
+        <div className="flex items-center justify-around py-2">
+          <div className="text-center">
+            <div className="text-xl font-bold text-slate-900">{totalOrders}</div>
+            <div className="text-[11px] text-slate-400">Total orders</div>
           </div>
-          <div className="bg-amber-50 rounded-xl p-3 text-center">
-            <div className="text-lg font-bold text-amber-800">{inProgressOrders}</div>
-            <div className="text-[10px] font-medium text-amber-600">In progress</div>
+          <div className="w-px h-8 bg-slate-200" />
+          <div className="text-center">
+            <div className="text-xl font-bold text-primary-600">{inProgressOrders}</div>
+            <div className="text-[11px] text-slate-400">In progress</div>
           </div>
-          <div className="bg-rose-50 rounded-xl p-3 text-center">
-            <div className="text-lg font-bold text-rose-800">₹{outstandingAmount > 0 ? outstandingAmount.toLocaleString('en-IN') : '0'}</div>
-            <div className="text-[10px] font-medium text-rose-600">Outstanding</div>
+          <div className="w-px h-8 bg-slate-200" />
+          <div className="text-center">
+            <div className="text-xl font-bold text-rose-500">₹{outstandingAmount > 0 ? outstandingAmount.toLocaleString('en-IN') : '0'}</div>
+            <div className="text-[11px] text-slate-400">Outstanding</div>
           </div>
         </div>
 
-        {/* Tabs — underline style */}
+        {/* Tabs — underline style with icons */}
         <div className="flex border-b border-slate-200">
           {(['orders', 'family', 'measurements'] as const).map(tab => {
+            const icon = tab === 'orders'
+              ? <ClipboardList size={14} />
+              : tab === 'family'
+                ? <Users size={14} />
+                : <Ruler size={14} />;
             const label = tab === 'family' ? t.family.title : tab === 'measurements' ? t.measurement.title : t.order.title;
             return (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`flex-1 py-3 text-sm font-semibold text-center transition-colors relative ${
+                className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-semibold transition-colors relative ${
                   activeTab === tab ? 'text-slate-900' : 'text-slate-400'
                 }`}
               >
+                {icon}
                 {label}
                 {activeTab === tab && (
                   <span className="absolute bottom-0 left-4 right-4 h-0.5 bg-slate-900 rounded-full" />
@@ -499,7 +532,7 @@ export default function CustomerDetail() {
       <div className="md:hidden fixed bottom-20 left-0 right-0 px-5 z-30">
         <button
           onClick={() => navigate(`/orders/new?customer=${id}`)}
-          className="w-full flex items-center justify-center gap-2 py-3.5 bg-primary-600 text-white rounded-xl active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"
+          className="w-full flex items-center justify-center gap-2 py-3.5 bg-primary-600 text-white rounded-2xl active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"
         >
           <Plus size={18} />
           New order for {customer.name.split(' ')[0]}
