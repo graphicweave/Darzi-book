@@ -86,7 +86,7 @@ export default function OrderDetail() {
           <div className="absolute inset-0 bg-gradient-to-b from-primary-50 via-primary-50/60 to-white pointer-events-none" />
           <MeasuringTape />
           <div className="relative z-10 flex items-center gap-2 px-4 h-14">
-            <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-xl active:bg-slate-200 transition-colors">
+            <button onClick={() => navigate('/orders')} className="p-2 -ml-2 rounded-xl active:bg-slate-200 transition-colors">
               <ChevronLeft size={22} />
             </button>
             <h1 className="text-lg font-bold text-slate-900">{t.order.title}</h1>
@@ -240,7 +240,7 @@ export default function OrderDetail() {
         <div className="absolute inset-0 bg-gradient-to-b from-primary-50 via-primary-50/60 to-white pointer-events-none" />
         <MeasuringTape />
         <div className="relative z-10 flex items-center gap-2 px-4 h-14">
-          <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-xl active:bg-slate-200 transition-colors">
+          <button onClick={() => navigate('/orders')} className="p-2 -ml-2 rounded-xl active:bg-slate-200 transition-colors">
             <ChevronLeft size={22} />
           </button>
           <h1 className="text-lg font-bold text-slate-900">{t.order.title}</h1>
@@ -250,7 +250,7 @@ export default function OrderDetail() {
       {/* Desktop header */}
       <div className="hidden md:block">
         <div className="flex items-center gap-2 px-0 h-16">
-          <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-xl hover:bg-slate-100 active:bg-slate-200 transition-colors">
+          <button onClick={() => navigate('/orders')} className="p-2 -ml-2 rounded-xl hover:bg-slate-100 active:bg-slate-200 transition-colors">
             <ChevronLeft size={22} />
           </button>
           <h1 className="text-xl font-bold text-slate-900">{t.order.title}</h1>
