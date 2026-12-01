@@ -522,72 +522,86 @@ export default function OrderDetail() {
         )}
 
         {/* Fabric Photo */}
-        <div className="bg-white rounded-2xl border border-slate-100 p-4">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <Camera size={16} className="text-amber-600" />
-              <h3 className="text-sm font-bold text-slate-800">{t.order.fabricPhoto}</h3>
-            </div>
-            {order.fabricPhotoUrl && (
+        <input ref={fabricPhotoInputRef} type="file" accept="image/*" capture="environment" onChange={handleFabricPhotoUpload} className="hidden" />
+        {order.fabricPhotoUrl ? (
+          <div className="bg-white rounded-2xl border border-slate-100 p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Camera size={16} className="text-amber-600" />
+                <h3 className="text-sm font-bold text-slate-800">{t.order.fabricPhoto}</h3>
+              </div>
               <div className="flex items-center gap-1">
                 <button onClick={() => fabricPhotoInputRef.current?.click()} className="text-xs font-semibold text-primary-600">{t.order.changeFabricPhoto}</button>
                 <span className="text-slate-300">·</span>
                 <button onClick={handleFabricPhotoRemove} className="text-xs font-semibold text-rose-500">{t.order.removeFabricPhoto}</button>
               </div>
+            </div>
+            <img src={imageUrl(order.fabricPhotoUrl)!} alt={t.order.fabricPhoto} onClick={() => setFabricPhotoPreview(true)} className="w-full rounded-xl object-cover max-h-64 cursor-pointer active:opacity-90 transition-opacity" />
+            {fabricPhotoPreview && (
+              <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setFabricPhotoPreview(false)}>
+                <button onClick={() => setFabricPhotoPreview(false)} className="absolute top-4 right-4 p-2 bg-white/20 rounded-full text-white"><X size={20} /></button>
+                <img src={imageUrl(order.fabricPhotoUrl)!} alt={t.order.fabricPhoto} className="max-w-full max-h-full object-contain rounded-lg" />
+              </div>
             )}
           </div>
-          <input ref={fabricPhotoInputRef} type="file" accept="image/*" capture="environment" onChange={handleFabricPhotoUpload} className="hidden" />
-          {order.fabricPhotoUrl ? (
-            <>
-              <img src={imageUrl(order.fabricPhotoUrl)!} alt={t.order.fabricPhoto} onClick={() => setFabricPhotoPreview(true)} className="w-full rounded-xl object-cover max-h-64 cursor-pointer active:opacity-90 transition-opacity" />
-              {fabricPhotoPreview && (
-                <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setFabricPhotoPreview(false)}>
-                  <button onClick={() => setFabricPhotoPreview(false)} className="absolute top-4 right-4 p-2 bg-white/20 rounded-full text-white"><X size={20} /></button>
-                  <img src={imageUrl(order.fabricPhotoUrl)!} alt={t.order.fabricPhoto} className="max-w-full max-h-full object-contain rounded-lg" />
-                </div>
-              )}
-            </>
-          ) : (
-            <button onClick={() => fabricPhotoInputRef.current?.click()} disabled={fabricPhotoUploading} className="w-full flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-200 rounded-xl text-slate-400 active:border-primary-300 active:text-primary-500 transition-colors">
-              <Camera size={24} />
-              <span className="text-xs font-semibold">{fabricPhotoUploading ? t.order.photoUploading : t.order.addFabricPhoto}</span>
-            </button>
-          )}
-        </div>
-
-        {/* Finished Photo */}
-        <div className="bg-white rounded-2xl border border-slate-100 p-4">
-          <div className="flex items-center justify-between mb-3">
+        ) : (
+          <div className="flex items-center justify-between py-2">
             <div className="flex items-center gap-2">
-              <Camera size={16} className="text-primary-600" />
-              <h3 className="text-sm font-bold text-slate-800">{t.order.finishedPhoto}</h3>
+              <Camera size={14} className="text-slate-400" />
+              <span className="text-sm text-slate-400">Fabric photo not added</span>
             </div>
-            {order.finishedPhotoUrl && (
+            <button
+              onClick={() => fabricPhotoInputRef.current?.click()}
+              disabled={fabricPhotoUploading}
+              className="text-xs font-semibold text-primary-600 active:text-primary-700"
+            >
+              {fabricPhotoUploading ? '...' : t.order.addFabricPhoto}
+            </button>
+          </div>
+        )}
+
+        {/* Finished Garment Photo — only enabled at ready/delivered status */}
+        <input ref={photoInputRef} type="file" accept="image/*" capture="environment" onChange={handlePhotoUpload} className="hidden" />
+        {order.finishedPhotoUrl ? (
+          <div className="bg-white rounded-2xl border border-slate-100 p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Camera size={16} className="text-primary-600" />
+                <h3 className="text-sm font-bold text-slate-800">{t.order.finishedPhoto}</h3>
+              </div>
               <div className="flex items-center gap-1">
                 <button onClick={() => photoInputRef.current?.click()} className="text-xs font-semibold text-primary-600">{t.order.changePhoto}</button>
                 <span className="text-slate-300">·</span>
                 <button onClick={handlePhotoRemove} className="text-xs font-semibold text-rose-500">{t.order.removePhoto}</button>
               </div>
+            </div>
+            <img src={imageUrl(order.finishedPhotoUrl)!} alt={t.order.finishedPhoto} onClick={() => setPhotoPreview(true)} className="w-full rounded-xl object-cover max-h-64 cursor-pointer active:opacity-90 transition-opacity" />
+            {photoPreview && (
+              <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setPhotoPreview(false)}>
+                <button onClick={() => setPhotoPreview(false)} className="absolute top-4 right-4 p-2 bg-white/20 rounded-full text-white"><X size={20} /></button>
+                <img src={imageUrl(order.finishedPhotoUrl)!} alt={t.order.finishedPhoto} className="max-w-full max-h-full object-contain rounded-lg" />
+              </div>
             )}
           </div>
-          <input ref={photoInputRef} type="file" accept="image/*" capture="environment" onChange={handlePhotoUpload} className="hidden" />
-          {order.finishedPhotoUrl ? (
-            <>
-              <img src={imageUrl(order.finishedPhotoUrl)!} alt={t.order.finishedPhoto} onClick={() => setPhotoPreview(true)} className="w-full rounded-xl object-cover max-h-64 cursor-pointer active:opacity-90 transition-opacity" />
-              {photoPreview && (
-                <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setPhotoPreview(false)}>
-                  <button onClick={() => setPhotoPreview(false)} className="absolute top-4 right-4 p-2 bg-white/20 rounded-full text-white"><X size={20} /></button>
-                  <img src={imageUrl(order.finishedPhotoUrl)!} alt={t.order.finishedPhoto} className="max-w-full max-h-full object-contain rounded-lg" />
-                </div>
-              )}
-            </>
-          ) : (
-            <button onClick={() => photoInputRef.current?.click()} disabled={photoUploading} className="w-full flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-200 rounded-xl text-slate-400 active:border-primary-300 active:text-primary-500 transition-colors">
-              <Camera size={24} />
-              <span className="text-xs font-semibold">{photoUploading ? t.order.photoUploading : t.order.addPhoto}</span>
-            </button>
-          )}
-        </div>
+        ) : (
+          <div className="flex items-center justify-between py-2">
+            <div className="flex items-center gap-2">
+              <Camera size={14} className="text-slate-400" />
+              <span className="text-sm text-slate-400">Finished garment photo not added</span>
+            </div>
+            {(order.status === 'ready' || order.status === 'delivered') ? (
+              <button
+                onClick={() => photoInputRef.current?.click()}
+                disabled={photoUploading}
+                className="text-xs font-semibold text-primary-600 active:text-primary-700"
+              >
+                {photoUploading ? '...' : t.order.addPhoto}
+              </button>
+            ) : (
+              <span className="text-[11px] text-slate-300">Available at ready status</span>
+            )}
+          </div>
+        )}
 
         {/* Action buttons */}
         <div className="space-y-3 pt-2">
