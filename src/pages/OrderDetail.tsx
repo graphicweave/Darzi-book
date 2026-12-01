@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  Calendar, Ruler, IndianRupee, Plus, ChevronRight,
-  Trash2, ArrowRight, Mic, Play, Pause, Shirt, FileText, Receipt, Camera, X, UsersRound, RefreshCw, MessageCircle
+  Ruler, Plus, ChevronLeft, AlertCircle,
+  Trash2, Mic, Play, Pause, Camera, X, UsersRound, RefreshCw, MessageCircle, Receipt, ChevronDown
 } from 'lucide-react';
 import { useOrderLoading, useVoiceNote, useGarments, updateOrderStatus, addPayment, deleteOrder, uploadOrderPhoto, removeOrderPhoto, uploadFabricPhoto, removeFabricPhoto, useStudioMembers, assignOrder } from '../hooks/useDB';
 import { imageUrl } from '../api/client';
@@ -10,24 +10,34 @@ import { ORDER_STATUS_KEYS } from '../data/garments';
 import { useAuth } from '../auth/context';
 import { useI18n } from '../i18n/context';
 import { useToast } from '../components/Toast';
-import { resolveGarment, GarmentIcon, garmentDisplayName } from './MeasurementForm';
+import { resolveGarment, garmentDisplayName } from './MeasurementForm';
 import type { OrderStatus } from '../types';
-import PageHeader from '../components/PageHeader';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { DetailLoader } from '../components/PageLoader';
 import OrderReceipt from '../components/OrderReceipt';
+import MeasuringTape from '../components/MeasuringTape';
 
 function formatDate(d: string | Date) {
+  return new Date(d).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function formatDateShort(d: string | Date) {
   return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-const NEXT_STATUS: Record<OrderStatus, OrderStatus | null> = {
-  pending: 'cutting',
-  cutting: 'stitching',
-  stitching: 'ready',
-  ready: 'delivered',
-  delivered: null,
-};
+const AVATAR_COLORS = [
+  { bg: 'bg-primary-50', text: 'text-primary-700' },
+  { bg: 'bg-amber-50', text: 'text-amber-700' },
+  { bg: 'bg-rose-50', text: 'text-rose-700' },
+  { bg: 'bg-blue-50', text: 'text-blue-700' },
+  { bg: 'bg-purple-50', text: 'text-purple-700' },
+];
+
+function avatarColor(name: string) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+}
 
 export default function OrderDetail() {
   const { id } = useParams();
@@ -72,7 +82,16 @@ export default function OrderDetail() {
   if (!order) {
     return (
       <div>
-        <PageHeader title={t.order.order} back />
+        <div className="relative md:hidden">
+          <div className="absolute inset-0 bg-gradient-to-b from-primary-50 via-primary-50/60 to-white pointer-events-none" />
+          <MeasuringTape />
+          <div className="relative z-10 flex items-center gap-2 px-4 h-14">
+            <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-xl active:bg-slate-200 transition-colors">
+              <ChevronLeft size={22} />
+            </button>
+            <h1 className="text-lg font-bold text-slate-900">{t.order.title}</h1>
+          </div>
+        </div>
         <DetailLoader />
       </div>
     );
@@ -82,10 +101,13 @@ export default function OrderDetail() {
   const familyMember = order.familyMember;
   const measurement = order.measurement;
   const payments = order.payments ?? [];
-
   const garment = resolveGarment(order.garmentType, apiGarments);
   const pending = order.totalAmount - order.paidAmount;
-  const nextStatus = NEXT_STATUS[order.status as OrderStatus];
+  const customerName = customer?.name ?? '...';
+  const color = avatarColor(customerName);
+  const initial = customerName.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
+  const displayName = garmentDisplayName(order.garmentType, apiGarments, t);
+  const qty = (order as any).quantity ?? 1;
 
   function openWhatsApp(statusOverride?: string) {
     if (!order) return;
@@ -95,7 +117,7 @@ export default function OrderDetail() {
       : (customer?.name ?? '');
     const gName = garmentDisplayName(order.garmentType, apiGarments, t);
     const st = statusOverride || (t.status[order.status as keyof typeof t.status] || order.status);
-    const due = order.dueDate ? formatDate(order.dueDate + 'T00:00:00') : '—';
+    const due = order.dueDate ? formatDateShort(order.dueDate + 'T00:00:00') : '—';
     const balance = order.totalAmount - order.paidAmount;
 
     const lines: string[] = [];
@@ -108,12 +130,8 @@ export default function OrderDetail() {
     lines.push(`📌 ${t.order.statusLabel}: *${st}*`);
     lines.push(`📅 ${t.order.dueDate}: ${due}`);
 
-    if (order.fabricDetails) {
-      lines.push(`🧶 ${t.order.fabric}: ${order.fabricDetails}`);
-    }
-    if (order.designNotes) {
-      lines.push(`📝 ${t.order.designNotes}: ${order.designNotes}`);
-    }
+    if (order.fabricDetails) lines.push(`🧶 ${t.order.fabric}: ${order.fabricDetails}`);
+    if (order.designNotes) lines.push(`📝 ${t.order.designNotes}: ${order.designNotes}`);
 
     if (measurement) {
       lines.push('');
@@ -148,25 +166,10 @@ export default function OrderDetail() {
     window.open(url, '_blank');
   }
 
-  async function handleNextStatus() {
-    if (nextStatus) {
-      if (nextStatus === 'ready') {
-        try { sessionStorage.setItem('darzi-wa-prompt', String(orderId)); } catch {}
-      }
-      await updateOrderStatus(orderId, nextStatus);
-      toast(t.toast.orderStatusUpdated);
-    }
-  }
-
   async function handleAddPayment() {
     const amt = parseFloat(paymentAmount);
     if (!amt || amt <= 0) return;
-    await addPayment({
-      orderId,
-      amount: amt,
-      date: new Date(),
-      note: paymentNote.trim(),
-    });
+    await addPayment({ orderId, amount: amt, date: new Date(), note: paymentNote.trim() });
     setPaymentAmount('');
     setPaymentNote('');
     setShowPayment(false);
@@ -202,46 +205,26 @@ export default function OrderDetail() {
     const file = e.target.files?.[0];
     if (!file) return;
     setPhotoUploading(true);
-    try {
-      await uploadOrderPhoto(orderId, file);
-      toast(t.toast.photoUploaded);
-    } catch {
-      toast(t.toast.photoFailed);
-    }
+    try { await uploadOrderPhoto(orderId, file); toast(t.toast.photoUploaded); } catch { toast(t.toast.photoFailed); }
     setPhotoUploading(false);
     if (photoInputRef.current) photoInputRef.current.value = '';
   }
 
   async function handlePhotoRemove() {
-    try {
-      await removeOrderPhoto(orderId);
-      toast(t.toast.photoRemoved);
-    } catch {
-      toast(t.toast.photoFailed);
-    }
+    try { await removeOrderPhoto(orderId); toast(t.toast.photoRemoved); } catch { toast(t.toast.photoFailed); }
   }
 
   async function handleFabricPhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setFabricPhotoUploading(true);
-    try {
-      await uploadFabricPhoto(orderId, file);
-      toast(t.toast.photoUploaded);
-    } catch {
-      toast(t.toast.photoFailed);
-    }
+    try { await uploadFabricPhoto(orderId, file); toast(t.toast.photoUploaded); } catch { toast(t.toast.photoFailed); }
     setFabricPhotoUploading(false);
     if (fabricPhotoInputRef.current) fabricPhotoInputRef.current.value = '';
   }
 
   async function handleFabricPhotoRemove() {
-    try {
-      await removeFabricPhoto(orderId);
-      toast(t.toast.photoRemoved);
-    } catch {
-      toast(t.toast.photoFailed);
-    }
+    try { await removeFabricPhoto(orderId); toast(t.toast.photoRemoved); } catch { toast(t.toast.photoFailed); }
   }
 
   async function handleDelete() {
@@ -251,26 +234,97 @@ export default function OrderDetail() {
   }
 
   return (
-    <div>
-      <PageHeader
-        title={`${t.order.order} #${orderId}`}
-        back
-        action={
-          <button
-            onClick={() => setShowDelete(true)}
-            className="p-2 rounded-xl hover:bg-rose-50 active:bg-rose-100 transition-colors"
-            title={t.common.delete}
-          >
-            <Trash2 size={18} className="text-rose-500" />
+    <div className="pb-6">
+      {/* Header with measuring tape */}
+      <div className="relative md:hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-primary-50 via-primary-50/60 to-white pointer-events-none" />
+        <MeasuringTape />
+        <div className="relative z-10 flex items-center gap-2 px-4 h-14">
+          <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-xl active:bg-slate-200 transition-colors">
+            <ChevronLeft size={22} />
           </button>
-        }
-      />
+          <h1 className="text-lg font-bold text-slate-900">{t.order.title}</h1>
+        </div>
+      </div>
+
+      {/* Desktop header */}
+      <div className="hidden md:block">
+        <div className="flex items-center gap-2 px-0 h-16">
+          <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-xl hover:bg-slate-100 active:bg-slate-200 transition-colors">
+            <ChevronLeft size={22} />
+          </button>
+          <h1 className="text-xl font-bold text-slate-900">{t.order.title}</h1>
+        </div>
+      </div>
 
       <div className="px-4 md:px-0 py-4 space-y-4">
-        {/* Status dropdown */}
+        {/* Customer card with garment info */}
         <div className="bg-white rounded-2xl border border-slate-100 p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-slate-700">{t.order.statusLabel}</span>
+          <div className="flex items-start gap-3">
+            <button onClick={() => customer && navigate(`/customers/${customer.id}`)} className={`w-11 h-11 rounded-full ${color.bg} flex items-center justify-center shrink-0 text-sm font-bold ${color.text}`}>
+              {initial}
+            </button>
+            <div className="flex-1 min-w-0">
+              <button onClick={() => customer && navigate(`/customers/${customer.id}`)} className="text-sm font-bold text-slate-900 truncate block text-left">
+                {customerName}
+                {familyMember && <span className="text-xs font-normal text-primary-600 ml-1">— {familyMember.name}</span>}
+              </button>
+              <p className="text-xs text-slate-400 mt-0.5">
+                {displayName} × {qty} · due {formatDate(order.dueDate + 'T00:00:00')}
+              </p>
+            </div>
+            <button
+              onClick={() => setShowDelete(true)}
+              className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-rose-50 active:bg-rose-100 transition-colors shrink-0"
+            >
+              <Trash2 size={16} className="text-rose-400" />
+            </button>
+          </div>
+
+          {/* Financial summary */}
+          <div className="mt-4 space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-slate-500">Total</span>
+              <span className="text-sm font-bold text-slate-900">₹{order.totalAmount.toLocaleString('en-IN')}</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-slate-500">Advance paid</span>
+              <span className="text-sm font-semibold text-primary-600">₹{order.paidAmount.toLocaleString('en-IN')}</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-slate-500">Balance due</span>
+              <span className={`text-sm font-bold ${pending > 0 ? 'text-rose-500' : 'text-primary-600'}`}>₹{pending.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Voice note */}
+        {voiceNote && (
+          <div className="flex items-center gap-3 bg-primary-50 rounded-xl p-3">
+            <button
+              onClick={voicePlaying ? pauseVoice : playVoice}
+              className="w-10 h-10 rounded-full bg-primary-600 flex items-center justify-center flex-shrink-0 active:bg-primary-700 transition-colors"
+            >
+              {voicePlaying ? <Pause size={18} className="text-white" /> : <Play size={18} className="text-white ml-0.5" />}
+            </button>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-1.5 mb-1">
+                <Mic size={12} className="text-primary-600" />
+                <span className="text-xs font-semibold text-primary-700">{t.voice.voiceNote}</span>
+              </div>
+              <div className="w-full h-1.5 bg-primary-200 rounded-full overflow-hidden">
+                <div className="h-full bg-primary-600 rounded-full transition-all duration-200" style={{ width: `${voiceProgress * 100}%` }} />
+              </div>
+            </div>
+            <span className="text-xs font-medium text-primary-600 tabular-nums">{formatVoiceTime(voiceNote.duration)}</span>
+          </div>
+        )}
+
+        {/* Update Status */}
+        <div className="space-y-1">
+          <h3 className="text-sm font-bold text-slate-900">Update Status</h3>
+          <p className="text-xs text-slate-400">What are you stitching?</p>
+          <div className="relative mt-2">
             <select
               value={order.status}
               onChange={async (e) => {
@@ -280,135 +334,117 @@ export default function OrderDetail() {
                 }
                 toast(t.toast.orderStatusUpdated);
               }}
-              className="px-3 py-2 bg-primary-50 text-primary-700 rounded-lg text-sm font-semibold border-0 focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
+              className="w-full px-4 py-3 bg-white rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 appearance-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
             >
               {ORDER_STATUS_KEYS.map(key => (
                 <option key={key} value={key}>{t.status[key]}</option>
               ))}
             </select>
+            <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           </div>
         </div>
 
-        {nextStatus && (
-          <button
-            onClick={handleNextStatus}
-            className="w-full flex items-center justify-center gap-2 py-3.5 bg-primary-600 text-white rounded-xl font-semibold text-sm active:bg-primary-700 transition-colors"
-          >
-            {t.order.moveTo} {t.status[nextStatus]}
-            <ArrowRight size={16} />
-          </button>
-        )}
+        {/* Due date & payment */}
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold text-slate-900">Due date & payment</h3>
 
-        {customer && (
-          <button
-            onClick={() => navigate(`/customers/${customer.id}`)}
-            className="w-full flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-100 active:bg-slate-50 transition-colors text-left"
-          >
-            <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
-              <span className="text-base font-bold text-primary-700">
-                {customer.name.charAt(0).toUpperCase()}
-              </span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-semibold text-slate-800">
-                {customer.name}
-                {familyMember && (
-                  <span className="text-xs font-normal text-primary-600 ml-1.5">
-                    — {t.common.forLabel} {familyMember.name} ({t.relation[familyMember.relation as keyof typeof t.relation]})
-                  </span>
-                )}
-              </div>
-              <div className="text-xs text-slate-400">{customer.phone}</div>
-            </div>
-            <ChevronRight size={16} className="text-slate-300" />
-          </button>
-        )}
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">Delivery date</label>
+            <input
+              type="date"
+              value={order.dueDate}
+              className="w-full px-4 py-3 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              readOnly
+            />
+          </div>
 
-        <div className="bg-white rounded-2xl border border-slate-100 p-4 space-y-3">
-          <div className="flex items-center gap-2">
-            <GarmentIcon garment={garment} />
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <div className="text-base font-bold text-slate-800">{garmentDisplayName(order.garmentType, apiGarments, t)}</div>
+              <label className="block text-xs text-slate-400 mb-1">Total amount</label>
+              <div className="px-4 py-3 bg-white rounded-xl border border-slate-200 text-sm font-medium text-slate-900">
+                ₹ {order.totalAmount.toLocaleString('en-IN')}
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">Advance paid</label>
+              <div className="px-4 py-3 bg-white rounded-xl border border-slate-200 text-sm font-medium text-slate-900">
+                ₹ {order.paidAmount.toLocaleString('en-IN')}
+              </div>
             </div>
           </div>
 
-          {voiceNote && (
-            <div className="flex items-center gap-3 bg-primary-50 rounded-xl p-3">
-              <button
-                onClick={voicePlaying ? pauseVoice : playVoice}
-                className="w-10 h-10 rounded-full bg-primary-600 flex items-center justify-center flex-shrink-0 active:bg-primary-700 transition-colors"
-                title={voicePlaying ? t.common.pause : t.common.play}
-              >
-                {voicePlaying ? <Pause size={18} className="text-white" /> : <Play size={18} className="text-white ml-0.5" />}
-              </button>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5 mb-1">
-                  <Mic size={12} className="text-primary-600" />
-                  <span className="text-xs font-semibold text-primary-700">{t.voice.voiceNote}</span>
+          {/* Balance due banner */}
+          {pending > 0 && (
+            <div className="flex items-center justify-between px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl">
+              <div className="flex items-center gap-2 text-sm text-amber-700">
+                <AlertCircle size={16} />
+                <span>Balance due on delivery</span>
+              </div>
+              <span className="text-sm font-bold text-amber-700">₹{pending.toLocaleString('en-IN')}</span>
+            </div>
+          )}
+
+          {/* Payment history */}
+          {payments.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="text-xs font-medium text-slate-400 uppercase">{t.payment.history}</div>
+              {payments.map((p: any) => (
+                <div key={p.id} className="flex justify-between items-center text-xs">
+                  <div>
+                    <span className="text-slate-500">{formatDateShort(p.date)}</span>
+                    {p.note && <span className="text-slate-400 ml-2">({p.note})</span>}
+                  </div>
+                  <span className="font-semibold text-primary-700">+₹{p.amount.toLocaleString('en-IN')}</span>
                 </div>
-                <div className="w-full h-1.5 bg-primary-200 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-primary-600 rounded-full transition-all duration-200"
-                    style={{ width: `${voiceProgress * 100}%` }}
-                  />
-                </div>
-              </div>
-              <span className="text-xs font-medium text-primary-600 tabular-nums">{formatVoiceTime(voiceNote.duration)}</span>
-            </div>
-          )}
-
-          {order.fabricDetails && (
-            <div className="flex gap-2">
-              <Shirt size={16} className="text-slate-400 mt-0.5 flex-shrink-0" />
-              <div>
-                <div className="text-xs font-medium text-slate-500">{t.order.fabric}</div>
-                <div className="text-sm text-slate-700">{order.fabricDetails}</div>
-              </div>
-            </div>
-          )}
-
-          {order.designNotes && (
-            <div className="flex gap-2">
-              <FileText size={16} className="text-slate-400 mt-0.5 flex-shrink-0" />
-              <div>
-                <div className="text-xs font-medium text-slate-500">{t.order.designNotes}</div>
-                <div className="text-sm text-slate-700">{order.designNotes}</div>
-              </div>
-            </div>
-          )}
-
-          <div className="flex gap-2">
-            <Calendar size={16} className="text-slate-400 mt-0.5 flex-shrink-0" />
-            <div>
-              <div className="text-xs font-medium text-slate-500">{t.order.dueDate}</div>
-              <div className="text-sm text-slate-700">{formatDate(order.dueDate + 'T00:00:00')}</div>
-            </div>
-          </div>
-        </div>
-
-        {isStudioOwner && (
-          <div className="bg-white rounded-2xl border border-slate-100 p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <UsersRound size={16} className="text-violet-600" />
-              <h3 className="text-sm font-bold text-slate-800">{t.studio.assignTo}</h3>
-            </div>
-            <select
-              value={order.assignedTo?.id ?? ''}
-              onChange={async (e) => {
-                const val = e.target.value ? Number(e.target.value) : null;
-                await assignOrder(orderId, val);
-                toast(val ? t.studio.orderAssigned : t.studio.orderUnassigned);
-              }}
-              className="w-full px-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-            >
-              <option value="">{t.studio.noSelection}</option>
-              {(studioMembers ?? []).map(m => (
-                <option key={m.userId} value={m.userId}>{m.name}</option>
               ))}
-            </select>
-          </div>
-        )}
+            </div>
+          )}
 
+          {/* Add payment */}
+          {pending > 0 && !showPayment && (
+            <button
+              onClick={() => setShowPayment(true)}
+              className="flex items-center gap-2 text-sm font-semibold text-slate-600"
+            >
+              <Plus size={16} />
+              Add Pending Payment
+            </button>
+          )}
+
+          {showPayment && (
+            <div className="space-y-3 border-t border-slate-100 pt-3">
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-500 font-medium">₹</span>
+                <input
+                  type="number"
+                  value={paymentAmount}
+                  onChange={e => setPaymentAmount(e.target.value)}
+                  placeholder={t.payment.amount}
+                  min="0"
+                  autoFocus
+                  className="w-full pl-7 pr-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-base font-medium focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                />
+              </div>
+              <input
+                type="text"
+                value={paymentNote}
+                onChange={e => setPaymentNote(e.target.value)}
+                placeholder={t.payment.notePlaceholder}
+                className="w-full px-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
+              />
+              <div className="flex gap-2">
+                <button onClick={() => setShowPayment(false)} className="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold text-sm active:bg-slate-200 transition-colors">
+                  {t.common.cancel}
+                </button>
+                <button onClick={handleAddPayment} className="flex-1 py-3 bg-primary-600 text-white rounded-xl font-semibold text-sm active:bg-primary-700 transition-colors">
+                  {t.payment.savePayment}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Measurements */}
         {measurement && (
           <div className="bg-white rounded-2xl border border-slate-100 p-4">
             <div className="flex items-center gap-2 mb-3">
@@ -439,6 +475,30 @@ export default function OrderDetail() {
           </div>
         )}
 
+        {/* Studio assignment */}
+        {isStudioOwner && (
+          <div className="bg-white rounded-2xl border border-slate-100 p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <UsersRound size={16} className="text-violet-600" />
+              <h3 className="text-sm font-bold text-slate-800">{t.studio.assignTo}</h3>
+            </div>
+            <select
+              value={order.assignedTo?.id ?? ''}
+              onChange={async (e) => {
+                const val = e.target.value ? Number(e.target.value) : null;
+                await assignOrder(orderId, val);
+                toast(val ? t.studio.orderAssigned : t.studio.orderUnassigned);
+              }}
+              className="w-full px-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            >
+              <option value="">{t.studio.noSelection}</option>
+              {(studioMembers ?? []).map(m => (
+                <option key={m.userId} value={m.userId}>{m.name}</option>
+              ))}
+            </select>
+          </div>
+        )}
+
         {/* Fabric Photo */}
         <div className="bg-white rounded-2xl border border-slate-100 p-4">
           <div className="flex items-center justify-between mb-3">
@@ -448,75 +508,32 @@ export default function OrderDetail() {
             </div>
             {order.fabricPhotoUrl && (
               <div className="flex items-center gap-1">
-                <button
-                  onClick={() => fabricPhotoInputRef.current?.click()}
-                  className="text-xs font-semibold text-primary-600 active:text-primary-700"
-                >
-                  {t.order.changeFabricPhoto}
-                </button>
+                <button onClick={() => fabricPhotoInputRef.current?.click()} className="text-xs font-semibold text-primary-600">{t.order.changeFabricPhoto}</button>
                 <span className="text-slate-300">·</span>
-                <button
-                  onClick={handleFabricPhotoRemove}
-                  className="text-xs font-semibold text-rose-500 active:text-rose-600"
-                >
-                  {t.order.removeFabricPhoto}
-                </button>
+                <button onClick={handleFabricPhotoRemove} className="text-xs font-semibold text-rose-500">{t.order.removeFabricPhoto}</button>
               </div>
             )}
           </div>
-
-          <input
-            ref={fabricPhotoInputRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={handleFabricPhotoUpload}
-            className="hidden"
-          />
-
+          <input ref={fabricPhotoInputRef} type="file" accept="image/*" capture="environment" onChange={handleFabricPhotoUpload} className="hidden" />
           {order.fabricPhotoUrl ? (
             <>
-              <img
-                src={imageUrl(order.fabricPhotoUrl)!}
-                alt={t.order.fabricPhoto}
-                onClick={() => setFabricPhotoPreview(true)}
-                className="w-full rounded-xl object-cover max-h-64 cursor-pointer active:opacity-90 transition-opacity"
-              />
+              <img src={imageUrl(order.fabricPhotoUrl)!} alt={t.order.fabricPhoto} onClick={() => setFabricPhotoPreview(true)} className="w-full rounded-xl object-cover max-h-64 cursor-pointer active:opacity-90 transition-opacity" />
               {fabricPhotoPreview && (
-                <div
-                  className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
-                  onClick={() => setFabricPhotoPreview(false)}
-                >
-                  <button
-                    onClick={() => setFabricPhotoPreview(false)}
-                    className="absolute top-4 right-4 p-2 bg-white/20 rounded-full text-white"
-                    title={t.common.close}
-                  >
-                    <X size={20} />
-                  </button>
-                  <img
-                    src={imageUrl(order.fabricPhotoUrl)!}
-                    alt={t.order.fabricPhoto}
-                    className="max-w-full max-h-full object-contain rounded-lg"
-                  />
+                <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setFabricPhotoPreview(false)}>
+                  <button onClick={() => setFabricPhotoPreview(false)} className="absolute top-4 right-4 p-2 bg-white/20 rounded-full text-white"><X size={20} /></button>
+                  <img src={imageUrl(order.fabricPhotoUrl)!} alt={t.order.fabricPhoto} className="max-w-full max-h-full object-contain rounded-lg" />
                 </div>
               )}
             </>
           ) : (
-            <button
-              onClick={() => fabricPhotoInputRef.current?.click()}
-              disabled={fabricPhotoUploading}
-              className="w-full flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-200 rounded-xl text-slate-400 active:border-primary-300 active:text-primary-500 transition-colors"
-            >
+            <button onClick={() => fabricPhotoInputRef.current?.click()} disabled={fabricPhotoUploading} className="w-full flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-200 rounded-xl text-slate-400 active:border-primary-300 active:text-primary-500 transition-colors">
               <Camera size={24} />
-              <span className="text-xs font-semibold">
-                {fabricPhotoUploading ? t.order.photoUploading : t.order.addFabricPhoto}
-              </span>
+              <span className="text-xs font-semibold">{fabricPhotoUploading ? t.order.photoUploading : t.order.addFabricPhoto}</span>
             </button>
           )}
         </div>
 
-        {/* Finished Garment Photo */}
+        {/* Finished Photo */}
         <div className="bg-white rounded-2xl border border-slate-100 p-4">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
@@ -525,170 +542,33 @@ export default function OrderDetail() {
             </div>
             {order.finishedPhotoUrl && (
               <div className="flex items-center gap-1">
-                <button
-                  onClick={() => photoInputRef.current?.click()}
-                  className="text-xs font-semibold text-primary-600 active:text-primary-700"
-                >
-                  {t.order.changePhoto}
-                </button>
+                <button onClick={() => photoInputRef.current?.click()} className="text-xs font-semibold text-primary-600">{t.order.changePhoto}</button>
                 <span className="text-slate-300">·</span>
-                <button
-                  onClick={handlePhotoRemove}
-                  className="text-xs font-semibold text-rose-500 active:text-rose-600"
-                >
-                  {t.order.removePhoto}
-                </button>
+                <button onClick={handlePhotoRemove} className="text-xs font-semibold text-rose-500">{t.order.removePhoto}</button>
               </div>
             )}
           </div>
-
-          <input
-            ref={photoInputRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={handlePhotoUpload}
-            className="hidden"
-          />
-
+          <input ref={photoInputRef} type="file" accept="image/*" capture="environment" onChange={handlePhotoUpload} className="hidden" />
           {order.finishedPhotoUrl ? (
             <>
-              <img
-                src={imageUrl(order.finishedPhotoUrl)!}
-                alt={t.order.finishedPhoto}
-                onClick={() => setPhotoPreview(true)}
-                className="w-full rounded-xl object-cover max-h-64 cursor-pointer active:opacity-90 transition-opacity"
-              />
+              <img src={imageUrl(order.finishedPhotoUrl)!} alt={t.order.finishedPhoto} onClick={() => setPhotoPreview(true)} className="w-full rounded-xl object-cover max-h-64 cursor-pointer active:opacity-90 transition-opacity" />
               {photoPreview && (
-                <div
-                  className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
-                  onClick={() => setPhotoPreview(false)}
-                >
-                  <button
-                    onClick={() => setPhotoPreview(false)}
-                    className="absolute top-4 right-4 p-2 bg-white/20 rounded-full text-white"
-                    title={t.common.close}
-                  >
-                    <X size={20} />
-                  </button>
-                  <img
-                    src={imageUrl(order.finishedPhotoUrl)!}
-                    alt={t.order.finishedPhoto}
-                    className="max-w-full max-h-full object-contain rounded-lg"
-                  />
+                <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setPhotoPreview(false)}>
+                  <button onClick={() => setPhotoPreview(false)} className="absolute top-4 right-4 p-2 bg-white/20 rounded-full text-white"><X size={20} /></button>
+                  <img src={imageUrl(order.finishedPhotoUrl)!} alt={t.order.finishedPhoto} className="max-w-full max-h-full object-contain rounded-lg" />
                 </div>
               )}
             </>
           ) : (
-            <button
-              onClick={() => photoInputRef.current?.click()}
-              disabled={photoUploading}
-              className="w-full flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-200 rounded-xl text-slate-400 active:border-primary-300 active:text-primary-500 transition-colors"
-            >
+            <button onClick={() => photoInputRef.current?.click()} disabled={photoUploading} className="w-full flex flex-col items-center gap-2 py-6 border-2 border-dashed border-slate-200 rounded-xl text-slate-400 active:border-primary-300 active:text-primary-500 transition-colors">
               <Camera size={24} />
-              <span className="text-xs font-semibold">
-                {photoUploading ? t.order.photoUploading : t.order.addPhoto}
-              </span>
+              <span className="text-xs font-semibold">{photoUploading ? t.order.photoUploading : t.order.addPhoto}</span>
             </button>
           )}
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-100 p-4">
-          <div className="flex items-center gap-2 mb-3">
-            <IndianRupee size={16} className="text-primary-600" />
-            <h3 className="text-sm font-bold text-slate-800">{t.payment.title}</h3>
-          </div>
-
-          <div className="space-y-2 mb-3">
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-slate-500">{t.payment.total}</span>
-              <span className="text-sm font-bold text-slate-800">₹{order.totalAmount.toLocaleString('en-IN')}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-slate-500">{t.payment.paid}</span>
-              <span className="text-sm font-semibold text-primary-600">₹{order.paidAmount.toLocaleString('en-IN')}</span>
-            </div>
-            <div className="border-t border-slate-100 pt-2 flex justify-between items-center">
-              <span className="text-sm font-semibold text-slate-700">{t.payment.pending}</span>
-              <span className={`text-base font-bold ${pending > 0 ? 'text-rose-500' : 'text-primary-600'}`}>
-                ₹{pending.toLocaleString('en-IN')}
-              </span>
-            </div>
-          </div>
-
-          {payments.length > 0 && (
-            <div className="mb-3 space-y-1.5">
-              <div className="text-xs font-medium text-slate-400 uppercase">{t.payment.history}</div>
-              {payments.map((p: any) => (
-                <div key={p.id} className="flex justify-between items-center text-xs">
-                  <div>
-                    <span className="text-slate-500">{formatDate(p.date)}</span>
-                    {p.note && <span className="text-slate-400 ml-2">({p.note})</span>}
-                  </div>
-                  <span className="font-semibold text-primary-700">+₹{p.amount.toLocaleString('en-IN')}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {pending > 0 && (
-            <div className="bg-rose-50 border border-rose-100 rounded-xl px-3 py-2 flex items-center gap-2">
-              <IndianRupee size={14} className="text-rose-500" />
-              <span className="text-xs font-semibold text-rose-600">₹{pending.toLocaleString('en-IN')} balance remaining</span>
-            </div>
-          )}
-
-          {pending > 0 && !showPayment && (
-            <button
-              onClick={() => setShowPayment(true)}
-              className="w-full flex items-center justify-center gap-2 py-3 bg-primary-50 text-primary-700 rounded-xl font-semibold text-sm active:bg-primary-100 transition-colors"
-            >
-              <Plus size={16} />
-              {t.payment.addPayment}
-            </button>
-          )}
-
-          {showPayment && (
-            <div className="space-y-3 border-t border-slate-100 pt-3">
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-500 font-medium">₹</span>
-                <input
-                  type="number"
-                  value={paymentAmount}
-                  onChange={e => setPaymentAmount(e.target.value)}
-                  placeholder={t.payment.amount}
-                  min="0"
-                  autoFocus
-                  className="w-full pl-7 pr-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-base font-medium focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-              </div>
-              <input
-                type="text"
-                value={paymentNote}
-                onChange={e => setPaymentNote(e.target.value)}
-                placeholder={t.payment.notePlaceholder}
-                className="w-full px-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
-              />
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setShowPayment(false)}
-                  className="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold text-sm active:bg-slate-200 transition-colors"
-                >
-                  {t.common.cancel}
-                </button>
-                <button
-                  onClick={handleAddPayment}
-                  className="flex-1 py-3 bg-primary-600 text-white rounded-xl font-semibold text-sm active:bg-primary-700 transition-colors"
-                >
-                  {t.payment.savePayment}
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Receipt & Reorder buttons */}
-        <div className="px-4 md:px-0 pb-6 space-y-3">
+        {/* Action buttons */}
+        <div className="space-y-3 pt-2">
           <button
             onClick={() => setShowReceipt(true)}
             className="w-full flex items-center justify-center gap-2 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-semibold text-sm active:bg-slate-50 transition-colors"
@@ -759,17 +639,11 @@ export default function OrderDetail() {
             <h3 className="text-lg font-bold text-slate-900 mb-2">{t.order.orderReadyTitle}</h3>
             <p className="text-sm text-slate-500 mb-6">{t.order.orderReadyMessage}</p>
             <div className="flex gap-3">
-              <button
-                onClick={() => setShowWhatsAppPrompt(false)}
-                className="flex-1 py-3 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 active:bg-slate-200 transition-colors"
-              >
+              <button onClick={() => setShowWhatsAppPrompt(false)} className="flex-1 py-3 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 active:bg-slate-200 transition-colors">
                 {t.common.cancel}
               </button>
               <button
-                onClick={() => {
-                  setShowWhatsAppPrompt(false);
-                  openWhatsApp(t.status.ready);
-                }}
+                onClick={() => { setShowWhatsAppPrompt(false); openWhatsApp(t.status.ready); }}
                 className="flex-1 py-3 rounded-xl text-sm font-semibold bg-green-600 text-white active:bg-green-700 transition-colors"
               >
                 {t.order.sendMessage}
