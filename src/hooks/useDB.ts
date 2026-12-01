@@ -32,13 +32,15 @@ function useDataVersion() {
 function useApiQuery<T>(path: string | null, deps: unknown[] = []): T | undefined {
   const version = useDataVersion();
   const [data, setData] = useState<T | undefined>(undefined);
-  const [, setLoaded] = useState(false);
+  const pathRef = useRef(path);
 
   useEffect(() => {
-    if (!path) { setData(undefined); setLoaded(false); return; }
+    const pathChanged = path !== pathRef.current;
+    pathRef.current = path;
+    if (!path) { setData(undefined); return; }
+    if (pathChanged) setData(undefined);
     let cancelled = false;
-    setLoaded(false);
-    api.get(`/api/tailor${path}`).then(d => { if (!cancelled) { setData(d); setLoaded(true); } }).catch(() => { if (!cancelled) setLoaded(true); });
+    api.get(`/api/tailor${path}`).then(d => { if (!cancelled) setData(d); }).catch(() => {});
     return () => { cancelled = true; };
   }, [path, version, ...deps]);
 
@@ -49,11 +51,15 @@ export function useApiLoading<T>(path: string | null, deps: unknown[] = []): { d
   const version = useDataVersion();
   const [data, setData] = useState<T | undefined>(undefined);
   const [loading, setLoading] = useState(!!path);
+  const pathRef = useRef(path);
 
   useEffect(() => {
+    const pathChanged = path !== pathRef.current;
+    pathRef.current = path;
     if (!path) { setData(undefined); setLoading(false); return; }
     let cancelled = false;
-    setLoading(true);
+    // Only show loading spinner on initial load or path change, not on background revalidation
+    if (!data || pathChanged) setLoading(true);
     api.get(`/api/tailor${path}`).then(d => { if (!cancelled) { setData(d); setLoading(false); } }).catch(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [path, version, ...deps]);
@@ -80,11 +86,20 @@ export function usePaginatedApi<T>(basePath: string, deps: unknown[] = []): {
   const pageRef = useRef(1);
   const depsKey = JSON.stringify(deps);
 
+  const prevBasePathRef = useRef(basePath);
+  const prevDepsKeyRef = useRef(depsKey);
+
   useEffect(() => {
     pageRef.current = 1;
     let cancelled = false;
-    setLoading(true);
-    setData([]);
+    const filtersChanged = basePath !== prevBasePathRef.current || depsKey !== prevDepsKeyRef.current;
+    prevBasePathRef.current = basePath;
+    prevDepsKeyRef.current = depsKey;
+    // Only show full loading on initial load or filter changes, not background revalidation
+    if (data.length === 0 || filtersChanged) {
+      setLoading(true);
+      setData([]);
+    }
     const sep = basePath.includes('?') ? '&' : '?';
     api.get(`/api/tailor${basePath}${sep}page=1`).then((res: PaginatedResponse<T>) => {
       if (cancelled) return;
