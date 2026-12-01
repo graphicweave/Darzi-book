@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, UserPlus, Phone, Plus, Loader2, ChevronRight, MoreVertical, SlidersHorizontal } from 'lucide-react';
+import { Search, UserPlus, Phone, Plus, Loader2, ArrowRight, SlidersHorizontal, User } from 'lucide-react';
 import { useCustomersPaginated, useDebouncedValue } from '../hooks/useDB';
 import { useI18n } from '../i18n/context';
 import EmptyState from '../components/EmptyState';
 import { ListLoader } from '../components/PageLoader';
+import MeasuringTape from '../components/MeasuringTape';
 
 function daysAgo(dateStr: string | null): string | null {
   if (!dateStr) return null;
@@ -43,58 +44,55 @@ export default function Customers() {
   const filtered = filter === 'dues' ? withDues : filter === 'new' ? newCustomers : enriched;
 
   return (
-    <div className="relative pb-20 md:pb-0">
+    <div className="relative pb-24 md:pb-0">
       {/* Mobile header */}
       <div className="md:hidden">
-        <div className="px-5 pt-6 pb-3">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl font-bold text-slate-900">{t.customer.title}</h1>
-            <button className="w-9 h-9 rounded-full flex items-center justify-center active:bg-slate-100">
-              <MoreVertical size={20} className="text-slate-500" />
-            </button>
-          </div>
+        {/* Measuring tape + gradient */}
+        <div className="relative">
+          <div className="absolute inset-0 bg-gradient-to-b from-primary-50 via-primary-50/60 to-white pointer-events-none" />
+          <MeasuringTape />
+          <div className="relative z-10 px-5 pt-8 pb-4">
+            <h1 className="text-2xl font-bold text-slate-900 mb-4">{t.customer.title}</h1>
 
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Search by name or phone"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
-              />
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="Search by name or phone"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
+                />
+              </div>
+              <button className="flex items-center gap-1.5 shrink-0 px-3 py-2.5 text-xs font-medium text-slate-500">
+                <SlidersHorizontal size={14} className="text-slate-400" />
+                Filters
+              </button>
             </div>
-            <button className="w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center shrink-0">
-              <SlidersHorizontal size={18} className="text-slate-500" />
-            </button>
-          </div>
 
-          {/* Filter pills */}
-          <div className="flex gap-2 mt-3">
-            <button
-              onClick={() => setFilter('all')}
-              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'all' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
-            >
-              All{total > 0 ? ` ${total}` : ''}
-            </button>
-            <button
-              onClick={() => setFilter('dues')}
-              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'dues' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
-            >
-              With dues{withDues.length > 0 ? ` ${withDues.length}` : ''}
-            </button>
-            <button
-              onClick={() => setFilter('new')}
-              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'new' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
-            >
-              New{newCustomers.length > 0 ? ` ${newCustomers.length}` : ''}
-            </button>
+            {/* Filter pills */}
+            <div className="flex gap-2 mt-3">
+              <button
+                onClick={() => setFilter('all')}
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'all' ? 'bg-primary-600 text-white' : 'text-slate-500'}`}
+              >
+                All{total > 0 ? ` ${total}` : ''}
+              </button>
+              <button
+                onClick={() => setFilter('dues')}
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'dues' ? 'bg-primary-600 text-white' : 'text-slate-500'}`}
+              >
+                With dues{withDues.length > 0 ? ` ${withDues.length}` : ''}
+              </button>
+              <button
+                onClick={() => setFilter('new')}
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'new' ? 'bg-primary-600 text-white' : 'text-slate-500'}`}
+              >
+                New{newCustomers.length > 0 ? ` ${newCustomers.length}` : ''}
+              </button>
+            </div>
           </div>
-
-          {!loading && filtered.length > 0 && (
-            <p className="text-xs text-slate-400 mt-3">{filtered.length} customers · sorted by recent activity</p>
-          )}
         </div>
       </div>
 
@@ -154,10 +152,9 @@ export default function Customers() {
           </div>
         ) : (
           <>
-            {/* Mobile: flat list with dividers */}
-            <div className="md:hidden">
+            {/* Mobile: card list */}
+            <div className="md:hidden px-5 space-y-3">
               {filtered.map(customer => {
-                const initial = customer.name ? customer.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : '?';
                 const lastStr = daysAgo(customer.lastOrderDate);
 
                 let badge: { text: string; cls: string } | null = null;
@@ -181,29 +178,47 @@ export default function Customers() {
                 }
 
                 return (
-                  <button
+                  <div
                     key={customer.id}
-                    onClick={() => navigate(`/customers/${customer.id}`)}
-                    className="w-full flex items-center gap-3 px-5 py-4 border-b border-slate-100 active:bg-slate-50 transition-colors text-left"
+                    className="bg-white rounded-2xl border border-slate-100 p-4 active:bg-slate-50 transition-colors"
                   >
-                    <div className="w-11 h-11 rounded-full bg-primary-50 flex items-center justify-center shrink-0 text-sm font-bold text-primary-700">
-                      {initial}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-slate-900 truncate">{customer.name}</span>
+                    {/* Top row: avatar, info, arrow */}
+                    <button
+                      onClick={() => navigate(`/customers/${customer.id}`)}
+                      className="w-full flex items-center gap-3 text-left"
+                    >
+                      <div className="w-11 h-11 rounded-full bg-primary-50 flex items-center justify-center shrink-0">
+                        <User size={20} className="text-primary-600" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <span className="text-sm font-bold text-slate-900 truncate block">{customer.name}</span>
+                        <div className="flex items-center gap-1 text-xs text-primary-600 mt-0.5">
+                          <Phone size={11} />
+                          <span>+91 {customer.phone}</span>
+                        </div>
+                        <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>
+                      </div>
+                      <ArrowRight size={18} className="text-primary-600 shrink-0" />
+                    </button>
+
+                    {/* Bottom row: badge + add order */}
+                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
+                      <div>
                         {badge && (
-                          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${badge.cls}`}>{badge.text}</span>
+                          <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${badge.cls}`}>{badge.text}</span>
                         )}
                       </div>
-                      <div className="flex items-center gap-1 text-xs text-slate-400 mt-0.5">
-                        <Phone size={11} />
-                        <span>+91 {customer.phone}</span>
-                      </div>
-                      <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>
+                      <button
+                        onClick={() => navigate(`/orders/new?customer=${customer.id}`)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500"
+                      >
+                        <span className="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center">
+                          <Plus size={12} className="text-slate-400" />
+                        </span>
+                        Add Order
+                      </button>
                     </div>
-                    <ChevronRight size={18} className="text-slate-300 shrink-0" />
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -266,10 +281,10 @@ export default function Customers() {
       </div>
 
       {/* Floating add button — mobile only */}
-      <div className="md:hidden fixed bottom-20 left-0 right-0 px-5 z-30">
+      <div className="md:hidden fixed bottom-20 left-0 right-0 flex justify-center z-30">
         <button
           onClick={() => navigate('/customers/new')}
-          className="w-full flex items-center justify-center gap-2 py-3.5 bg-primary-600 text-white rounded-2xl active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"
+          className="flex items-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-full active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"
         >
           <Plus size={18} />
           New customer
