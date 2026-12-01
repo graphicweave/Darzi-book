@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronRight, Ruler, Plus, ArrowLeft, Camera, X, UsersRound } from 'lucide-react';
+import { ChevronLeft, Ruler, Plus, Camera, X, UsersRound, Search, SlidersHorizontal, Check } from 'lucide-react';
 import { addOrder, addMeasurement, addVoiceNote, uploadFabricPhoto, useCustomersLoading, useCustomer, useFamilyMembers, useMeasurements, useGarmentsLoading, useDebouncedValue, useStudioMembers } from '../hooks/useDB';
 import PersonPicker from '../components/PersonPicker';
 import VoiceRecorder from '../components/VoiceRecorder';
@@ -9,6 +9,22 @@ import { useI18n } from '../i18n/context';
 import { useToast } from '../components/Toast';
 import { GarmentPicker, resolveGarment, GarmentIcon, garmentDisplayName, FreeMeasurementFields, DefinedMeasurementFields } from './MeasurementForm';
 import { ListLoader } from '../components/PageLoader';
+import MeasuringTape from '../components/MeasuringTape';
+
+const AVATAR_COLORS = [
+  { bg: 'bg-primary-50', text: 'text-primary-700' },
+  { bg: 'bg-amber-50', text: 'text-amber-700' },
+  { bg: 'bg-rose-50', text: 'text-rose-700' },
+  { bg: 'bg-blue-50', text: 'text-blue-700' },
+  { bg: 'bg-purple-50', text: 'text-purple-700' },
+  { bg: 'bg-orange-50', text: 'text-orange-700' },
+];
+
+function avatarColor(name: string) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+}
 
 export default function OrderForm() {
   const { t } = useI18n();
@@ -51,6 +67,9 @@ export default function OrderForm() {
   const familyMembers = useFamilyMembers(customerId || undefined);
   const measurements = useMeasurements(customerId || undefined);
   const { data: apiGarments, loading: garmentsLoading } = useGarmentsLoading();
+
+  const [selectedForContinue, setSelectedForContinue] = useState<number | null>(presetCustomer ? Number(presetCustomer) : null);
+  const selectedCustomerName = customers?.find(c => c.id === selectedForContinue)?.name;
 
   const filteredMeasurements = measurements?.filter(m => {
     const matchesGarment = !garmentType || m.garmentType === garmentType;
@@ -140,69 +159,145 @@ export default function OrderForm() {
     }
   }
 
+  function handleContinueWithCustomer() {
+    if (!selectedForContinue) return;
+    setCustomerId(selectedForContinue);
+    setStep(2);
+  }
+
   return (
     <div>
-      <div>
-        <div className="flex items-center px-4 h-14">
-          <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-xl active:bg-slate-200 transition-colors">
-            <ArrowLeft size={22} className="text-slate-700" />
-          </button>
-          <h1 className="text-lg font-bold text-slate-900 truncate ml-1">{t.order.newOrder}</h1>
-        </div>
-      </div>
-
       {step === 1 && (
-        <div className="px-4 md:px-0 py-4">
-          <h2 className="text-base font-bold text-slate-800 mb-3">{t.order.selectCustomer}</h2>
-          <input
-            type="text"
-            placeholder={t.customer.searchPlaceholder}
-            value={customerSearch}
-            onChange={e => setCustomerSearch(e.target.value)}
-            className="w-full px-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
-          />
-          {customersLoading ? (
-            <ListLoader count={4} />
-          ) : customers && customers.length > 0 ? (
-            <div className="space-y-2 max-h-[60vh] overflow-y-auto">
-              {customers.map(c => (
+        <div className="min-h-dvh md:min-h-0 flex flex-col md:block">
+          {/* Sheet-style customer selector */}
+          <div className="flex-1 flex flex-col md:block">
+            {/* Sheet header */}
+            <div className="px-5 pt-6 pb-4">
+              <div className="flex items-center justify-between mb-4">
+                <h1 className="text-xl font-bold text-slate-900">{t.order.selectCustomer}</h1>
                 <button
-                  key={c.id}
-                  onClick={() => {
-                    setCustomerId(c.id!);
-                    setStep(2);
-                  }}
-                  className="w-full flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-100 active:bg-slate-50 transition-colors text-left"
+                  onClick={() => navigate(-1)}
+                  className="text-sm font-medium text-slate-500"
                 >
-                  <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
-                    <span className="text-base font-bold text-primary-700">
-                      {c.name.charAt(0).toUpperCase()}
-                    </span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-semibold text-slate-800">{c.name}</div>
-                    <div className="text-xs text-slate-400">{c.phone}</div>
-                  </div>
-                  <ChevronRight size={16} className="text-slate-300" />
+                  Cancel
                 </button>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <p className="text-sm text-slate-400 mb-3">{t.order.noCustomersFound}</p>
+              </div>
+
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    placeholder="Search by name or phone"
+                    value={customerSearch}
+                    onChange={e => setCustomerSearch(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
+                  />
+                </div>
+                <button className="flex items-center justify-center shrink-0 w-10 h-10 rounded-xl border border-slate-200">
+                  <SlidersHorizontal size={16} className="text-slate-400" />
+                </button>
+              </div>
+
+              {/* Add new customer link */}
               <button
                 onClick={() => navigate('/customers/new')}
-                className="px-4 py-2 bg-primary-600 text-white rounded-xl text-sm font-semibold active:bg-primary-700 transition-colors"
+                className="flex items-center gap-2 mt-4 text-sm font-semibold text-primary-600"
               >
-                {t.order.addCustomerFirst}
+                <Plus size={18} className="text-primary-600" />
+                Add a new customer
               </button>
             </div>
-          )}
+
+            {/* Customer list */}
+            <div className="flex-1 overflow-y-auto px-5">
+              {customersLoading ? (
+                <ListLoader count={4} />
+              ) : customers && customers.length > 0 ? (
+                <div className="space-y-1">
+                  {customers.map(c => {
+                    const isSelected = selectedForContinue === c.id;
+                    const initial = c.name ? c.name.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase() : '?';
+                    const color = avatarColor(c.name);
+                    const orderCount = (c as any).orderCount ?? (c as any)._count?.orders ?? 0;
+
+                    return (
+                      <button
+                        key={c.id}
+                        onClick={() => setSelectedForContinue(c.id!)}
+                        className={`w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left ${
+                          isSelected ? 'bg-primary-50' : 'active:bg-slate-50'
+                        }`}
+                      >
+                        <div className={`w-10 h-10 rounded-full ${color.bg} flex items-center justify-center shrink-0 text-xs font-bold ${color.text}`}>
+                          {initial}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-semibold text-slate-900">{c.name}</div>
+                          <div className="text-xs text-slate-400">+91 {c.phone} · {orderCount} orders</div>
+                        </div>
+                        <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                          isSelected ? 'border-primary-600 bg-primary-600' : 'border-slate-300'
+                        }`}>
+                          {isSelected && <Check size={14} className="text-white" />}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <p className="text-sm text-slate-400 mb-3">{t.order.noCustomersFound}</p>
+                  <button
+                    onClick={() => navigate('/customers/new')}
+                    className="px-4 py-2 bg-primary-600 text-white rounded-xl text-sm font-semibold active:bg-primary-700 transition-colors"
+                  >
+                    {t.order.addCustomerFirst}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Continue button */}
+            {selectedForContinue && (
+              <div className="px-5 py-4">
+                <button
+                  onClick={handleContinueWithCustomer}
+                  className="w-full py-3.5 bg-primary-600 text-white rounded-2xl font-semibold text-sm active:bg-primary-700 transition-colors shadow-lg shadow-primary-600/25"
+                >
+                  Continue with {selectedCustomerName || '...'}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
       {step === 2 && (
-        <div className="px-4 md:px-0 py-4 space-y-5 md:max-w-2xl">
+        <div>
+          {/* Header with measuring tape */}
+          <div className="relative md:hidden">
+            <div className="absolute inset-0 bg-gradient-to-b from-primary-50 via-primary-50/60 to-white pointer-events-none" />
+            <MeasuringTape />
+            <div className="relative z-10 flex items-center gap-2 px-4 h-14">
+              <button onClick={() => { if (presetCustomer) navigate(-1); else setStep(1); }} className="p-2 -ml-2 rounded-xl active:bg-slate-200 transition-colors">
+                <ChevronLeft size={22} className="text-slate-700" />
+              </button>
+              <h1 className="text-lg font-bold text-slate-900 truncate">{t.order.newOrder}</h1>
+            </div>
+          </div>
+
+          {/* Desktop header */}
+          <div className="hidden md:block">
+            <div className="flex items-center gap-2 px-0 h-16">
+              <button onClick={() => { if (presetCustomer) navigate(-1); else setStep(1); }} className="p-2 -ml-2 rounded-xl hover:bg-slate-100 active:bg-slate-200 transition-colors">
+                <ChevronLeft size={22} />
+              </button>
+              <h1 className="text-xl font-bold text-slate-900 truncate">{t.order.newOrder}</h1>
+            </div>
+          </div>
+
+          <div className="px-4 md:px-0 py-4 space-y-5 md:max-w-2xl">
           {customer && familyMembers && familyMembers.length > 0 && (
             <PersonPicker
               customerName={customer.name}
@@ -444,12 +539,13 @@ export default function OrderForm() {
               <button
                 onClick={handleSubmit}
                 disabled={!totalAmount || saving}
-                className="w-full py-4 bg-primary-600 text-white rounded-xl font-semibold text-base active:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-4 bg-primary-600 text-white rounded-2xl font-semibold text-base active:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? '...' : t.order.createOrder}
               </button>
             </>
           )}
+          </div>
         </div>
       )}
     </div>
