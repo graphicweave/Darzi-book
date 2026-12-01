@@ -106,33 +106,51 @@ export default function Dashboard() {
         <div className="px-5">
           <TrialBanner />
 
-          {/* Revenue Card — green gradient with sparkline */}
-          <RevenueCard
-            amount={periodStats?.totalRevenue ?? stats?.totalRevenue ?? 0}
-            growth={revenueGrowth}
-            prevAmount={prevMonth?.revenue ?? null}
-            months={months}
-            period={period}
-            onTogglePeriod={() => setPeriod(p => p === 'all' ? 'month' : p === 'month' ? 'year' : 'all')}
-            periodLabel={period === 'all' ? t.dashboard.allTime : period === 'month' ? t.dashboard.thisMonth : t.dashboard.thisYear}
-          />
+          {/* Revenue */}
+          {(stats?.totalRevenue ?? 0) > 0 && (
+            <div className="mb-5">
+              <div className="flex items-start justify-between">
+                <div>
+                  <span className="text-3xl font-bold text-slate-900">₹ {formatAmount(periodStats?.totalRevenue ?? stats?.totalRevenue ?? 0)}</span>
+                  <div className="flex items-center gap-1.5 mt-1">
+                    <span className="text-xs text-slate-400">Total Revenue</span>
+                    {revenueGrowth !== null && (
+                      <span className={`text-xs font-semibold ${revenueGrowth >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                        <TrendingUp size={10} className="inline" /> {revenueGrowth > 0 ? '+' : ''}{revenueGrowth}%
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <button
+                  onClick={() => setPeriod(p => p === 'all' ? 'month' : p === 'month' ? 'year' : 'all')}
+                  className="flex items-center gap-1 px-3 py-1.5 bg-slate-100 rounded-lg text-xs font-medium text-slate-600"
+                >
+                  {period === 'all' ? t.dashboard.allTime : period === 'month' ? t.dashboard.thisMonth : t.dashboard.thisYear}
+                  <ChevronDown size={14} />
+                </button>
+              </div>
+            </div>
+          )}
 
-          {/* Quick Actions — horizontal row */}
+          {/* Quick Actions */}
           <h3 className="text-sm font-bold text-slate-700 mb-3">{t.dashboard.quickActions || 'Quick Actions'}</h3>
           <div className="flex gap-3 mb-5">
             <QuickAction
               icon={<UserPlus size={20} className="text-primary-600" />}
+              iconBg="bg-primary-50"
               label={t.dashboard.addCustomer}
               onClick={() => navigate('/customers/new')}
             />
             <QuickAction
-              icon={<ClipboardList size={20} className="text-primary-600" />}
+              icon={<Plus size={20} className="text-slate-600" />}
+              iconBg="bg-slate-100"
               label={t.dashboard.newOrder}
               onClick={() => navigate('/orders/new')}
             />
             <QuickAction
-              icon={<Scissors size={20} className="text-primary-600" />}
-              label={t.settings?.myGarments || 'New Service'}
+              icon={<Scissors size={20} className="text-rose-500" />}
+              iconBg="bg-rose-50"
+              label={'New service'}
               onClick={() => navigate('/settings')}
             />
           </div>
@@ -258,116 +276,21 @@ export default function Dashboard() {
   );
 }
 
-/* ── Revenue Card with green gradient + sparkline ── */
-
-function RevenueCard({ amount, growth, prevAmount, months, period: _period, onTogglePeriod, periodLabel }: {
-  amount: number;
-  growth: number | null;
-  prevAmount: number | null;
-  months: MonthlyBucket[];
-  period: string;
-  onTogglePeriod: () => void;
-  periodLabel: string;
-}) {
-  return (
-    <div className="rounded-2xl p-5 mb-5 relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #0d9488 0%, #14b8a6 50%, #5eead4 100%)' }}>
-      <div className="relative z-10">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-medium text-white/80">Total revenue</span>
-          <button
-            onClick={onTogglePeriod}
-            className="flex items-center gap-1 px-3 py-1 bg-white/20 backdrop-blur-sm rounded-lg text-xs font-medium text-white"
-          >
-            {periodLabel}
-            <ChevronDown size={14} />
-          </button>
-        </div>
-        <div className="text-3xl font-bold text-white mb-1">₹{formatAmount(amount)}</div>
-        <div className="flex items-center gap-2">
-          {growth !== null && (
-            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 bg-white/20 rounded-full text-xs font-semibold text-white">
-              <TrendingUp size={10} /> {growth > 0 ? '+' : ''}{growth}%
-            </span>
-          )}
-          {prevAmount !== null && (
-            <span className="text-xs text-white/70">vs ₹{formatAmount(prevAmount)} last month</span>
-          )}
-        </div>
-      </div>
-
-      {/* Sparkline overlay */}
-      {months.length > 1 && (
-        <div className="absolute bottom-0 left-0 right-0 h-20 opacity-30">
-          <SparklineSVG values={months.map(m => m.revenue)} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function SparklineSVG({ values }: { values: number[] }) {
-  if (values.length < 2) return null;
-  const w = 393;
-  const h = 80;
-  const max = Math.max(...values, 1);
-  const min = Math.min(...values, 0);
-  const range = max - min || 1;
-  const pad = 4;
-
-  const points = values.map((v, i) => ({
-    x: (i / (values.length - 1)) * w,
-    y: h - pad - ((v - min) / range) * (h - pad * 2),
-  }));
-
-  function catmullRom(pts: { x: number; y: number }[]): string {
-    if (pts.length < 2) return '';
-    let d = `M ${pts[0].x},${pts[0].y}`;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[Math.max(i - 1, 0)];
-      const p1 = pts[i];
-      const p2 = pts[i + 1];
-      const p3 = pts[Math.min(i + 2, pts.length - 1)];
-      const cp1x = p1.x + (p2.x - p0.x) / 6;
-      const cp1y = p1.y + (p2.y - p0.y) / 6;
-      const cp2x = p2.x - (p3.x - p1.x) / 6;
-      const cp2y = p2.y - (p3.y - p1.y) / 6;
-      d += ` C ${cp1x},${cp1y} ${cp2x},${cp2y} ${p2.x},${p2.y}`;
-    }
-    return d;
-  }
-
-  const linePath = catmullRom(points);
-  const areaPath = `${linePath} L ${w},${h} L 0,${h} Z`;
-
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="w-full h-full">
-      <defs>
-        <linearGradient id="spark-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="white" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="white" stopOpacity="0.05" />
-        </linearGradient>
-      </defs>
-      <path d={areaPath} fill="url(#spark-fill)" />
-      <path d={linePath} fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 /* ── Quick Action ── */
 
-function QuickAction({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) {
+function QuickAction({ icon, iconBg = 'bg-primary-50', label, onClick }: { icon: React.ReactNode; iconBg?: string; label: string; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="flex-1 flex flex-col items-center gap-2 p-3 bg-white rounded-2xl border border-slate-100 active:bg-slate-50 transition-colors relative"
+      className="flex-1 flex flex-col items-center gap-2 active:opacity-70 transition-opacity"
     >
-      <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center relative">
+      <div className={`w-12 h-12 rounded-full ${iconBg} flex items-center justify-center relative`}>
         {icon}
-        <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary-600 flex items-center justify-center">
+        <div className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-primary-600 flex items-center justify-center">
           <Plus size={10} className="text-white" strokeWidth={3} />
         </div>
       </div>
-      <span className="text-xs font-semibold text-slate-700 text-center leading-tight">{label}</span>
+      <span className="text-xs font-medium text-slate-600 text-center leading-tight">{label}</span>
     </button>
   );
 }
