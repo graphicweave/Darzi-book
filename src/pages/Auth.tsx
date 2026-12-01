@@ -279,9 +279,9 @@ export default function Auth() {
             <div className="w-6 h-1 rounded-full bg-primary-500" />
           </div>
 
-          <div className="flex-1 px-5 pb-8 relative z-10">
+          <div className="flex-1 px-5 pb-8 relative z-10 flex flex-col justify-center">
             <div className="max-w-lg mx-auto">
-              <div className="mb-8 mt-8 text-center">
+              <div className="mb-8 text-center">
                 <h1 className="text-[22px] font-bold text-slate-900 leading-tight">{t.businessType.title}</h1>
                 <p className="text-sm text-slate-400 mt-2 leading-relaxed">{t.businessType.subtitle}</p>
               </div>
