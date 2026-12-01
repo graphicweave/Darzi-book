@@ -113,8 +113,22 @@ export default function OrderForm() {
 
   const [saving, setSaving] = useState(false);
 
+  const [measurementError, setMeasurementError] = useState('');
+
   async function handleSubmit() {
     if (!customerId || !garmentType || !totalAmount || saving) return;
+
+    const numValues: Record<string, number> = {};
+    for (const [k, v] of Object.entries(measurementValues)) {
+      const n = parseFloat(v);
+      if (!isNaN(n) && n > 0) numValues[k] = n;
+    }
+    if (Object.keys(numValues).length === 0) {
+      setMeasurementError('At least one measurement is required');
+      return;
+    }
+    setMeasurementError('');
+
     setSaving(true);
     try {
 
@@ -123,11 +137,6 @@ export default function OrderForm() {
 
     let finalMeasurementId = measurementId;
 
-    const numValues: Record<string, number> = {};
-    for (const [k, v] of Object.entries(measurementValues)) {
-      const n = parseFloat(v);
-      if (!isNaN(n) && n > 0) numValues[k] = n;
-    }
     if (Object.keys(numValues).length > 0) {
       finalMeasurementId = await addMeasurement({
         customerId,
@@ -357,6 +366,9 @@ export default function OrderForm() {
                     <FreeMeasurementFields values={measurementValues} onChange={setMeasurementValues} />
                   )}
                 </div>
+                {measurementError && (
+                  <p className="text-xs text-rose-500 font-medium mt-2">{measurementError}</p>
+                )}
               </div>
 
               <div>
