@@ -298,10 +298,10 @@ export default function OrderForm() {
           </div>
 
           <div className="px-4 md:px-0 py-4 space-y-5 md:max-w-2xl">
-          {customer && familyMembers && familyMembers.length > 0 && (
+          {customer && (
             <PersonPicker
               customerName={customer.name}
-              familyMembers={familyMembers}
+              familyMembers={familyMembers ?? []}
               selectedId={familyMemberId}
               onChange={setFamilyMemberId}
             />

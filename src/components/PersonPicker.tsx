@@ -12,8 +12,6 @@ interface Props {
 export default function PersonPicker({ customerName, familyMembers, selectedId, onChange }: Props) {
   const { t } = useI18n();
 
-  if (familyMembers.length === 0) return null;
-
   return (
     <div>
       <label className="block text-sm font-semibold text-slate-700 mb-2">{t.family.whoIsThisFor}</label>
