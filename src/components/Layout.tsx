@@ -55,14 +55,14 @@ function MobileBottomNav() {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 z-50 pb-[env(safe-area-inset-bottom)]">
-      <div className="flex justify-around items-center">
+      <div className="flex items-center overflow-x-auto no-scrollbar">
         {tabs.map(tab => {
           const active = isActive(tab.path, location.pathname);
           return (
             <button
               key={tab.path}
               onClick={() => navigate(tab.path)}
-              className="flex flex-col items-center py-2 px-1.5 min-w-0 flex-1 transition-colors"
+              className="flex flex-col items-center py-2 px-1.5 min-w-[64px] flex-1 transition-colors shrink-0"
             >
               <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
                 active ? 'bg-primary-50' : ''
