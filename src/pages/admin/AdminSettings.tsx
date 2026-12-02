@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Eye, EyeOff, Check, X, AlertTriangle } from 'lucide-react';
+import { Eye, EyeOff, Check, X, AlertTriangle, Loader2 } from 'lucide-react';
 import { adminApi } from '../../api/adminClient';
 
 const STRENGTH_RULES = [
@@ -21,9 +21,20 @@ export default function AdminSettings() {
   const [success, setSuccess] = useState('');
   const [weakWarning, setWeakWarning] = useState(false);
 
+  const [trialDays, setTrialDays] = useState('');
+  const [trialLoading, setTrialLoading] = useState(true);
+  const [trialSaving, setTrialSaving] = useState(false);
+  const [trialSaved, setTrialSaved] = useState(false);
+
   useEffect(() => {
     const weak = sessionStorage.getItem('darzibook-admin-password-weak');
     if (weak) setWeakWarning(true);
+    adminApi('/api/admin/settings/app')
+      .then((data: Record<string, string>) => {
+        setTrialDays(data.TRIAL_DAYS || '90');
+      })
+      .catch(() => setTrialDays('90'))
+      .finally(() => setTrialLoading(false));
   }, []);
 
   const allRulesPass = STRENGTH_RULES.every(r => r.test(newPassword));
@@ -166,6 +177,48 @@ export default function AdminSettings() {
             {loading ? 'Updating...' : 'Update Password'}
           </button>
         </form>
+      </div>
+      {/* Trial Days Setting */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-lg mt-6">
+        <h2 className="text-lg font-semibold text-slate-900 mb-1">Free Trial Period</h2>
+        <p className="text-sm text-slate-400 mb-4">Number of days new tailors get free access</p>
+
+        {trialLoading ? (
+          <div className="flex items-center gap-2 text-slate-400 text-sm">
+            <Loader2 size={16} className="animate-spin" /> Loading...
+          </div>
+        ) : (
+          <div className="flex items-center gap-3">
+            <input
+              type="number"
+              min="1"
+              max="365"
+              value={trialDays}
+              onChange={e => { setTrialDays(e.target.value); setTrialSaved(false); }}
+              className="w-24 px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-primary-500 focus:outline-none text-base text-center font-semibold transition-colors"
+            />
+            <span className="text-sm text-slate-500">days</span>
+            <button
+              disabled={trialSaving || !trialDays || parseInt(trialDays) < 1}
+              onClick={async () => {
+                setTrialSaving(true);
+                setTrialSaved(false);
+                try {
+                  await adminApi('/api/admin/settings/app', {
+                    method: 'PUT',
+                    body: JSON.stringify({ key: 'TRIAL_DAYS', value: trialDays }),
+                  });
+                  setTrialSaved(true);
+                } catch {}
+                setTrialSaving(false);
+              }}
+              className="px-5 py-3 rounded-xl font-bold text-sm text-white bg-primary-600 active:bg-primary-700 disabled:bg-primary-300 transition-colors"
+            >
+              {trialSaving ? '...' : 'Save'}
+            </button>
+            {trialSaved && <span className="text-sm text-emerald-600 font-medium">Saved!</span>}
+          </div>
+        )}
       </div>
     </div>
   );
