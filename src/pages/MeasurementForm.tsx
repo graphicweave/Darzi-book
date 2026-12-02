@@ -12,6 +12,7 @@ import { useI18n } from '../i18n/context';
 import { useToast } from '../components/Toast';
 import { DetailLoader } from '../components/PageLoader';
 import { HAS_SPEECH, startSpeech } from '../hooks/useSpeech';
+import { wordToNumber } from '../utils/numberWords';
 import type { SpeechSession } from '../hooks/useSpeech';
 import { Trash2, Plus, X, Mic, MicOff } from 'lucide-react';
 
@@ -291,13 +292,25 @@ export function GarmentIcon({ garment, size = 'text-2xl' }: { garment: ResolvedG
 }
 
 function parseVoiceText(text: string): { label: string; value: string } | null {
-  const cleaned = text.trim().replace(/\s*(inches?|inch|in)\s*$/i, '').trim();
-  const match = cleaned.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*$/);
-  if (!match) return null;
-  const label = match[1].trim().replace(/\b\w/g, c => c.toUpperCase());
-  const value = match[2].replace(',', '.');
-  if (!label || !value) return null;
-  return { label, value };
+  const cleaned = text.trim().replace(/\s*(inches?|inch|in|इंच|انچ)\s*$/i, '').trim();
+  // Try digits first
+  const digitMatch = cleaned.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*$/);
+  if (digitMatch) {
+    const label = digitMatch[1].trim().replace(/\b\w/g, c => c.toUpperCase());
+    const value = digitMatch[2].replace(',', '.');
+    if (label && value) return { label, value };
+  }
+  // Try word-to-number on last word(s)
+  const words = cleaned.split(/\s+/);
+  for (let take = Math.min(words.length - 1, 3); take >= 1; take--) {
+    const tail = words.slice(-take).join(' ');
+    const num = wordToNumber(tail);
+    if (num !== null && words.length > take) {
+      const label = words.slice(0, -take).join(' ').trim().replace(/\b\w/g, c => c.toUpperCase());
+      if (label) return { label, value: String(num) };
+    }
+  }
+  return null;
 }
 
 const SPEECH_LANG: Record<string, string> = { en: 'en-IN', hi: 'hi-IN', ur: 'ur-PK' };
@@ -367,12 +380,31 @@ export function DefinedMeasurementFields({ fields, values, onChange }: {
   }
 
   function handleVoiceResult(text: string) {
-    const cleaned = text.trim().replace(/\s*(inches?|inch|in)\s*$/i, '').trim();
-    const numMatch = cleaned.match(/(\d+(?:[.,]\d+)?)\s*$/);
+    const cleaned = text.trim().replace(/\s*(inches?|inch|in|इंच|انچ)\s*$/i, '').trim();
 
-    if (numMatch) {
-      const numVal = numMatch[1].replace(',', '.');
-      const prefix = cleaned.slice(0, -numMatch[0].length).trim().toLowerCase();
+    function extractNumber(str: string): { numVal: string; prefix: string } | null {
+      // Try digits first
+      const digitMatch = str.match(/(\d+(?:[.,]\d+)?)\s*$/);
+      if (digitMatch) {
+        return { numVal: digitMatch[1].replace(',', '.'), prefix: str.slice(0, -digitMatch[0].length).trim().toLowerCase() };
+      }
+      // Try word-to-number on the last word(s)
+      const words = str.split(/\s+/);
+      for (let take = Math.min(words.length, 3); take >= 1; take--) {
+        const tail = words.slice(-take).join(' ');
+        const num = wordToNumber(tail);
+        if (num !== null) {
+          const pre = words.slice(0, -take).join(' ').trim().toLowerCase();
+          return { numVal: String(num), prefix: pre };
+        }
+      }
+      return null;
+    }
+
+    const result = extractNumber(cleaned);
+
+    if (result) {
+      const { numVal, prefix } = result;
 
       if (prefix) {
         const match = fields.find(f =>
