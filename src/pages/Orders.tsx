@@ -59,6 +59,7 @@ export default function Orders() {
   const { t } = useI18n();
   useAuth();
   const [filter, setFilter] = useState<OrderStatus | undefined>();
+  const [showFilters, setShowFilters] = useState(true);
   const [search, setSearch] = useState('');
   const [dateRange, setDateRange] = useState<DateRange>('all');
   const debouncedSearch = useDebouncedValue(search);
@@ -95,14 +96,14 @@ export default function Orders() {
                   className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
                 />
               </div>
-              <button className="flex items-center gap-1.5 shrink-0 px-3 py-2.5 text-xs font-medium text-slate-500">
+              <button onClick={() => setShowFilters(v => !v)} className="flex items-center gap-1.5 shrink-0 px-3 py-2.5 text-xs font-medium text-slate-500">
                 <SlidersHorizontal size={14} className="text-slate-400" />
                 Filters
               </button>
             </div>
 
             {/* Filter pills */}
-            <div className="flex gap-2 mt-3 overflow-x-auto no-scrollbar">
+            {showFilters && <div className="flex gap-2 mt-3 overflow-x-auto no-scrollbar">
               <button
                 onClick={() => setFilter(undefined)}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${!filter ? 'bg-primary-600 text-white' : 'text-slate-500'}`}
@@ -118,7 +119,7 @@ export default function Orders() {
                   {t.status[key]}
                 </button>
               ))}
-            </div>
+            </div>}
           </div>
         </div>
       </div>

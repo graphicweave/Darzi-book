@@ -80,7 +80,7 @@ export default function Dashboard() {
               <h1 className="text-xl font-bold text-slate-900">{getGreeting()}, {user?.name?.split(' ')[0] || ''}</h1>
               <p className="text-xs text-slate-400 mt-0.5">{formatTodayDate()} · DarziBook</p>
             </div>
-            <button className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center relative">
+            <button onClick={() => navigate('/orders?status=overdue')} className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center relative">
               <Bell size={18} className="text-slate-600" />
               {(stats?.overdueCount ?? 0) > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-500 rounded-full text-[9px] text-white flex items-center justify-center font-bold">{stats!.overdueCount}</span>
@@ -151,7 +151,7 @@ export default function Dashboard() {
               icon={<Scissors size={20} className="text-rose-500" />}
               iconBg="bg-rose-50"
               label={'New service'}
-              onClick={() => navigate('/settings')}
+              onClick={() => navigate('/services/new')}
             />
           </div>
 
