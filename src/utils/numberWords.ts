@@ -14,7 +14,7 @@ const HINDI_WORDS: Record<string, number> = {
 const ROMAN_HINDI: Record<string, number> = {
   shunya:0,ek:1,do:2,teen:3,tin:3,char:4,chaar:4,paanch:5,panch:5,cheh:6,chhe:6,saat:7,sat:7,aath:8,ath:8,nau:9,das:10,
   gyarah:11,gyaarah:11,barah:12,baarah:12,terah:13,chaudah:14,pandrah:15,solah:16,satrah:17,atharah:18,unees:19,unnees:19,bees:20,bis:20,
-  ikkees:21,bais:22,baees:22,teis:23,teis:23,chaubees:24,chaubis:24,pachchees:25,pachees:25,chhabbees:26,chabbis:26,sattais:27,sattaees:27,atthaees:28,atthais:28,untees:29,unatis:29,tees:30,tis:30,
+  ikkees:21,bais:22,baees:22,teis:23,teeis:23,chaubees:24,chaubis:24,pachchees:25,pachees:25,chhabbees:26,chabbis:26,sattais:27,sattaees:27,atthaees:28,atthais:28,untees:29,unatis:29,tees:30,tis:30,
   ikatees:31,iktis:31,battees:32,battis:32,taintees:33,taintis:33,chauntees:34,chauntis:34,paintees:35,paintis:35,chhattees:36,chhattis:36,saintees:37,saintis:37,adtees:38,adhtis:38,untaalees:39,untalis:39,chaalees:40,chalis:40,
   iktaalees:41,iktalis:41,bayaalees:42,bayalis:42,taintaalees:43,taintalis:43,chavaalees:44,chavalis:44,paintaalees:45,paintalis:45,chhiyaalees:46,chhiyalis:46,saintaalees:47,saintalis:47,adtaalees:48,adtalis:48,unchaas:49,unachas:49,pachaas:50,pachas:50,
   ikyaavan:51,ikyavan:51,baavan:52,bavan:52,tirpan:53,tirapan:53,chauvan:54,pachpan:55,chhappan:56,chappan:56,sattaavan:57,sattavan:57,atthaavan:58,atthavan:58,unsath:59,saath:60,sath:60,
