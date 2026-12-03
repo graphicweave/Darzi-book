@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, Ruler, Plus, Camera, X, UsersRound, Search, SlidersHorizontal, Check, AlertCircle } from 'lucide-react';
-import { addOrder, addMeasurement, addVoiceNote, uploadFabricPhoto, useCustomersLoading, useCustomer, useFamilyMembers, useMeasurements, useGarmentsLoading, useDebouncedValue, useStudioMembers } from '../hooks/useDB';
+import { addOrder, addMeasurement, addVoiceNote, uploadFabricPhoto, useCustomersLoading, useCustomerLoading, useMeasurements, useGarmentsLoading, useDebouncedValue, useStudioMembers } from '../hooks/useDB';
 import PersonPicker from '../components/PersonPicker';
 import VoiceRecorder from '../components/VoiceRecorder';
 import { useAuth } from '../auth/context';
@@ -62,8 +62,8 @@ export default function OrderForm() {
   const [customerSearch, setCustomerSearch] = useState('');
   const debouncedCustomerSearch = useDebouncedValue(customerSearch);
   const { data: customers, loading: customersLoading } = useCustomersLoading(debouncedCustomerSearch);
-  const customer = useCustomer(customerId || undefined);
-  const familyMembers = useFamilyMembers(customerId || undefined);
+  const { data: customer, loading: customerLoading } = useCustomerLoading(customerId || undefined);
+  const familyMembers = customer?.familyMembers;
   const measurements = useMeasurements(customerId || undefined);
   const { data: apiGarments, loading: garmentsLoading } = useGarmentsLoading();
 
@@ -320,14 +320,25 @@ export default function OrderForm() {
           </div>
 
           <div className="px-4 md:px-0 py-4 space-y-5 md:max-w-2xl">
-          {customer && (
+          {customerLoading ? (
+            <div className="bg-white rounded-2xl border border-slate-100 p-4">
+              <div className="animate-pulse space-y-3">
+                <div className="h-4 w-32 bg-slate-200 rounded" />
+                <div className="flex gap-2">
+                  <div className="h-10 w-24 bg-slate-100 rounded-xl" />
+                  <div className="h-10 w-24 bg-slate-100 rounded-xl" />
+                  <div className="h-10 w-24 bg-slate-100 rounded-xl" />
+                </div>
+              </div>
+            </div>
+          ) : customer ? (
             <PersonPicker
               customerName={customer.name}
               familyMembers={familyMembers ?? []}
               selectedId={familyMemberId}
               onChange={setFamilyMemberId}
             />
-          )}
+          ) : null}
 
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">{t.order.selectGarment}</label>
