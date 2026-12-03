@@ -184,7 +184,7 @@ export default function Dashboard() {
           <OrderPipeline stats={stats} t={t} />
 
           {/* Top Services */}
-          <TopServices stats={periodStats ?? stats} months={months} t={t} />
+          <TopServices stats={periodStats ?? stats} months={months} t={t} onViewAll={() => navigate('/services')} />
 
           {/* Shop Performance — line chart */}
           <ShopPerformance months={months} totalCustomers={monthlyData?.totalCustomers ?? 0} totalOrders={monthlyData?.totalOrders ?? 0} />
@@ -386,12 +386,13 @@ function OrderPipeline({ stats, t }: { stats: any; t: any }) {
 /* ── Shop Performance — dual-line chart ── */
 
 function ShopPerformance({ months, totalCustomers, totalOrders }: { months: MonthlyBucket[]; totalCustomers: number; totalOrders: number }) {
-  const [_perfPeriod, _setPerfPeriod] = useState<'6'>('6');
+  const [perfMonths, setPerfMonths] = useState<3 | 6>(6);
   if (months.length < 2) return null;
 
-  const customerValues = months.map(m => m.customers);
-  const orderValues = months.map(m => m.orders);
-  const labels = months.map(m => m.label);
+  const sliced = months.slice(-perfMonths);
+  const customerValues = sliced.map(m => m.customers);
+  const orderValues = sliced.map(m => m.orders);
+  const labels = sliced.map(m => m.label);
 
   const currentCust = customerValues[customerValues.length - 1];
   const prevCust = customerValues[customerValues.length - 2];
@@ -405,7 +406,7 @@ function ShopPerformance({ months, totalCustomers, totalOrders }: { months: Mont
     <div className="bg-white rounded-2xl border border-slate-100 p-4 mb-5">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-base font-bold text-slate-900">Shop performance</h3>
-        <span className="text-xs text-slate-400 flex items-center gap-1">6 months <ChevronDown size={12} /></span>
+        <button onClick={() => setPerfMonths(p => p === 6 ? 3 : 6)} className="text-xs text-slate-400 flex items-center gap-1 px-2 py-1 rounded-lg active:bg-slate-100 transition-colors">{perfMonths} months <ChevronDown size={12} /></button>
       </div>
 
       {/* Legend + totals */}
@@ -551,7 +552,7 @@ function DualLineChart({ series1, series2, labels, color1, color2 }: {
 
 /* ── Top Services ── */
 
-function TopServices({ stats, months: _months, t: _t }: { stats: any; months: MonthlyBucket[]; t: any }) {
+function TopServices({ stats, months: _months, t: _t, onViewAll }: { stats: any; months: MonthlyBucket[]; t: any; onViewAll?: () => void }) {
   const garments: { name: string; count: number }[] = stats?.topGarments ?? (stats?.topGarment ? [stats.topGarment] : []);
   if (garments.length === 0) return null;
 
@@ -563,7 +564,7 @@ function TopServices({ stats, months: _months, t: _t }: { stats: any; months: Mo
     <div className="bg-white rounded-2xl border border-slate-100 p-4 mb-5">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-base font-bold text-slate-900">Top services</h3>
-        <span className="text-xs text-slate-400">This month</span>
+        {onViewAll && <button onClick={onViewAll} className="text-xs text-primary-600 font-medium px-2 py-1 rounded-lg active:bg-primary-50 transition-colors">View all</button>}
       </div>
       <div className="space-y-3">
         {garments.map((g, i) => {
