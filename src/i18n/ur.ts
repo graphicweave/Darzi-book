@@ -44,7 +44,7 @@ const ur: Translations = {
     deleteTitle: 'گاہک حذف کریں؟',
     deleteMessage: 'اس سے ان کی تمام پیمائشیں، آرڈرز اور ادائیگی کی تاریخ حذف ہو جائے گی۔ یہ واپس نہیں ہو سکتا۔',
     filterAll: 'سب',
-    filterUnpaid: 'بقایا',
+    filterUnpaid: 'ادائیگی باقی',
     filterUnpaidTip: 'جن گاہکوں کی ادائیگی باقی ہے',
     filterNoOrders: 'کوئی آرڈر نہیں',
     filterNoOrdersTip: 'جن گاہکوں نے ابھی تک کوئی آرڈر نہیں دیا',

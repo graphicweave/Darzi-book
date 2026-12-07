@@ -43,7 +43,7 @@ const en = {
     deleteTitle: 'Delete Customer?',
     deleteMessage: 'This will delete all their measurements, orders and payment history. This cannot be undone.',
     filterAll: 'All',
-    filterUnpaid: 'Unpaid',
+    filterUnpaid: 'Payment Pending',
     filterUnpaidTip: 'Customers who have pending payments',
     filterNoOrders: 'No orders yet',
     filterNoOrdersTip: 'Customers who haven\'t placed any order yet',

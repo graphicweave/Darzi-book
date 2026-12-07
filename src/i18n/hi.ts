@@ -44,7 +44,7 @@ const hi: Translations = {
     deleteTitle: 'ग्राहक हटाएं?',
     deleteMessage: 'इससे उनकी सारी नाप, ऑर्डर और पेमेंट हिस्ट्री हट जाएगी। यह वापस नहीं होगा।',
     filterAll: 'सभी',
-    filterUnpaid: 'बकाया',
+    filterUnpaid: 'पेमेंट बाकी',
     filterUnpaidTip: 'जिन ग्राहकों की पेमेंट बाकी है',
     filterNoOrders: 'कोई ऑर्डर नहीं',
     filterNoOrdersTip: 'जिन ग्राहकों ने अभी तक कोई ऑर्डर नहीं दिया',
