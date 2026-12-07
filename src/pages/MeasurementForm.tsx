@@ -790,12 +790,13 @@ export function FreeMeasurementFields({ values, onChange }: {
   );
 }
 
-export function GarmentPicker({ garments, selected, onSelect, t, loading }: {
+export function GarmentPicker({ garments, selected, onSelect, t, loading, returnTo }: {
   garments?: ApiGarment[];
   selected: string;
   onSelect: (type: string) => void;
   t: Record<string, any>;
   loading?: boolean;
+  returnTo?: string;
 }) {
   if (loading) {
     return (
@@ -814,7 +815,7 @@ export function GarmentPicker({ garments, selected, onSelect, t, loading }: {
     return (
       <div className="bg-amber-50 rounded-xl p-4 text-center">
         <p className="text-sm text-amber-700 font-medium">{t.measureEntry?.noGarments ?? 'No garments added yet'}</p>
-        <Link to="/services/new" className="inline-block mt-2 px-4 py-2 bg-primary-600 text-white text-sm font-semibold rounded-xl active:bg-primary-700 transition-colors">
+        <Link to={`/services/new${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`} className="inline-block mt-2 px-4 py-2 bg-primary-600 text-white text-sm font-semibold rounded-xl active:bg-primary-700 transition-colors">
           + Add Service
         </Link>
       </div>

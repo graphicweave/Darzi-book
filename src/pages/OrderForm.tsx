@@ -348,6 +348,7 @@ export default function OrderForm() {
               onSelect={setGarmentType}
               t={t}
               loading={garmentsLoading}
+              returnTo={`/orders/new?customer=${customerId}${familyMemberId ? `&family=${familyMemberId}` : ''}`}
             />
           </div>
 

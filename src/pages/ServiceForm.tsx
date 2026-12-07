@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, Plus, Trash2, Loader2, GripVertical, ImagePlus } from 'lucide-react';
 import { useGarmentsLoading, addGarment, updateGarment, uploadGarmentImage } from '../hooks/useDB';
 import { imageUrl } from '../api/client';
@@ -20,6 +20,8 @@ export default function ServiceForm() {
   const { id } = useParams();
   const isEdit = !!id;
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const returnTo = searchParams.get('returnTo');
   const { t } = useI18n();
   const { toast } = useToast();
   const { data: garments, loading } = useGarmentsLoading();
@@ -108,11 +110,17 @@ export default function ServiceForm() {
       if (isEdit && existing) {
         await updateGarment(existing.id, { name: name.trim(), imageUrl: imgPath || undefined, fields: fieldsPayload });
         toast(t.toast.garmentUpdated);
+        navigate('/services', { replace: true });
       } else {
         await addGarment({ name: name.trim(), imageUrl: imgPath || undefined, fields: fieldsPayload });
         toast(t.toast.garmentAdded);
+        if (returnTo) {
+          const sep = returnTo.includes('?') ? '&' : '?';
+          navigate(`${returnTo}${sep}garment=${encodeURIComponent(name.trim())}`, { replace: true });
+        } else {
+          navigate('/services', { replace: true });
+        }
       }
-      navigate('/services', { replace: true });
     } catch (err) {
       console.error(err);
     } finally {
@@ -124,6 +132,7 @@ export default function ServiceForm() {
   const hasNoFields = fields.every(f => !f.trim());
   const validFieldsCount = fields.filter(f => f.trim()).length;
   const headerTitle = isEdit ? (t.settings.editGarment || 'Edit Service') : (t.settings.newGarment || 'Add Service');
+  const goBack = () => returnTo ? navigate(returnTo, { replace: true }) : navigate('/services');
 
   return (
     <div className="pb-24 md:pb-0">
@@ -132,7 +141,7 @@ export default function ServiceForm() {
         <div className="absolute inset-0 bg-gradient-to-b from-primary-50 via-primary-50/60 to-white pointer-events-none" />
         <MeasuringTape />
         <div className="relative z-10 flex items-center gap-2 px-4 h-14">
-          <button onClick={() => navigate('/services')} className="p-2 -ml-2 rounded-xl active:bg-slate-200 transition-colors">
+          <button onClick={goBack} className="p-2 -ml-2 rounded-xl active:bg-slate-200 transition-colors">
             <ChevronLeft size={22} />
           </button>
           <div>
@@ -145,7 +154,7 @@ export default function ServiceForm() {
       {/* Desktop header */}
       <div className="hidden md:block">
         <div className="flex items-center gap-2 px-0 h-16">
-          <button onClick={() => navigate('/services')} className="p-2 -ml-2 rounded-xl hover:bg-slate-100 active:bg-slate-200 transition-colors">
+          <button onClick={goBack} className="p-2 -ml-2 rounded-xl hover:bg-slate-100 active:bg-slate-200 transition-colors">
             <ChevronLeft size={22} />
           </button>
           <div>
