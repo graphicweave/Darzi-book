@@ -78,21 +78,21 @@ export default function Customers() {
                 onClick={() => setFilter('all')}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'all' ? 'bg-primary-600 text-white' : 'text-slate-500'}`}
               >
-                {t.customer.filterAll}{total > 0 ? ` ${total}` : ''}
+                {t.customer.filterAll}
               </button>
               <button
                 onClick={() => setFilter('dues')}
                 title={t.customer.filterUnpaidTip}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'dues' ? 'bg-primary-600 text-white' : 'text-slate-500'}`}
               >
-                {t.customer.filterUnpaid}{withDues.length > 0 ? ` ${withDues.length}` : ''}
+                {t.customer.filterUnpaid}
               </button>
               <button
                 onClick={() => setFilter('new')}
                 title={t.customer.filterNoOrdersTip}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'new' ? 'bg-primary-600 text-white' : 'text-slate-500'}`}
               >
-                {t.customer.filterNoOrders}{newCustomers.length > 0 ? ` ${newCustomers.length}` : ''}
+                {t.customer.filterNoOrders}
               </button>
             </div>}
           </div>
@@ -130,21 +130,21 @@ export default function Customers() {
                 onClick={() => setFilter('all')}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'all' ? 'bg-primary-600 text-white' : 'text-slate-500 hover:bg-slate-100'}`}
               >
-                {t.customer.filterAll}{total > 0 ? ` ${total}` : ''}
+                {t.customer.filterAll}
               </button>
               <button
                 onClick={() => setFilter('dues')}
                 title={t.customer.filterUnpaidTip}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'dues' ? 'bg-primary-600 text-white' : 'text-slate-500 hover:bg-slate-100'}`}
               >
-                {t.customer.filterUnpaid}{withDues.length > 0 ? ` ${withDues.length}` : ''}
+                {t.customer.filterUnpaid}
               </button>
               <button
                 onClick={() => setFilter('new')}
                 title={t.customer.filterNoOrdersTip}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'new' ? 'bg-primary-600 text-white' : 'text-slate-500 hover:bg-slate-100'}`}
               >
-                {t.customer.filterNoOrders}{newCustomers.length > 0 ? ` ${newCustomers.length}` : ''}
+                {t.customer.filterNoOrders}
               </button>
             </div>
           </div>
