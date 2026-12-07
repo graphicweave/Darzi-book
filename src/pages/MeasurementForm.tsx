@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import { addMeasurement, updateMeasurement, useMeasurementLoading, deleteMeasurement, useCustomer, useFamilyMembers, useGarmentsLoading, addVoiceNote, useVoiceNote } from '../hooks/useDB';
 import type { ApiGarment } from '../hooks/useDB';
 import { imageUrl as toImageUrl } from '../api/client';
@@ -814,7 +814,9 @@ export function GarmentPicker({ garments, selected, onSelect, t, loading }: {
     return (
       <div className="bg-amber-50 rounded-xl p-4 text-center">
         <p className="text-sm text-amber-700 font-medium">{t.measureEntry?.noGarments ?? 'No garments added yet'}</p>
-        <p className="text-xs text-amber-600 mt-1">{t.measureEntry?.noGarmentsHint ?? 'Add garments in Settings first'}</p>
+        <Link to="/services/new" className="inline-block mt-2 px-4 py-2 bg-primary-600 text-white text-sm font-semibold rounded-xl active:bg-primary-700 transition-colors">
+          + Add Service
+        </Link>
       </div>
     );
   }
