@@ -26,7 +26,7 @@ export default function Customers() {
   const [filter, setFilter] = useState<CustomerFilter>('all');
   const [showFilters, setShowFilters] = useState(true);
   const debouncedSearch = useDebouncedValue(search);
-  const { data: customers, loading, loadingMore, hasMore, total, loadMore } = useCustomersPaginated(debouncedSearch);
+  const { data: customers, loading, loadingMore, hasMore, loadMore } = useCustomersPaginated(debouncedSearch);
   const navigate = useNavigate();
   const { t } = useI18n();
 
