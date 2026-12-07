@@ -454,7 +454,16 @@ export default function CustomerDetail() {
               </div>
 
               {visible.length === 0 ? (
-                <div className="text-center py-8 text-sm text-slate-400">{t.order.noOrders}</div>
+                <div className="text-center py-8">
+                  <p className="text-sm text-slate-400 mb-3">{t.order.noOrders}</p>
+                  <button
+                    onClick={() => navigate(`/orders/new?customer=${customerId}`)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary-600 text-white text-sm font-semibold rounded-xl active:bg-primary-700 transition-colors"
+                  >
+                    <Plus size={16} />
+                    {t.order.newOrder}
+                  </button>
+                </div>
               ) : (
                 <div className="divide-y divide-slate-100">
                   {visible.map(order => {
