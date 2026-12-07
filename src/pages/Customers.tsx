@@ -78,19 +78,21 @@ export default function Customers() {
                 onClick={() => setFilter('all')}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'all' ? 'bg-primary-600 text-white' : 'text-slate-500'}`}
               >
-                All{total > 0 ? ` ${total}` : ''}
+                {t.customer.filterAll}{total > 0 ? ` ${total}` : ''}
               </button>
               <button
                 onClick={() => setFilter('dues')}
+                title={t.customer.filterUnpaidTip}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'dues' ? 'bg-primary-600 text-white' : 'text-slate-500'}`}
               >
-                With dues{withDues.length > 0 ? ` ${withDues.length}` : ''}
+                {t.customer.filterUnpaid}{withDues.length > 0 ? ` ${withDues.length}` : ''}
               </button>
               <button
                 onClick={() => setFilter('new')}
+                title={t.customer.filterNoOrdersTip}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'new' ? 'bg-primary-600 text-white' : 'text-slate-500'}`}
               >
-                New{newCustomers.length > 0 ? ` ${newCustomers.length}` : ''}
+                {t.customer.filterNoOrders}{newCustomers.length > 0 ? ` ${newCustomers.length}` : ''}
               </button>
             </div>}
           </div>
@@ -128,19 +130,21 @@ export default function Customers() {
                 onClick={() => setFilter('all')}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'all' ? 'bg-primary-600 text-white' : 'text-slate-500 hover:bg-slate-100'}`}
               >
-                All{total > 0 ? ` ${total}` : ''}
+                {t.customer.filterAll}{total > 0 ? ` ${total}` : ''}
               </button>
               <button
                 onClick={() => setFilter('dues')}
+                title={t.customer.filterUnpaidTip}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'dues' ? 'bg-primary-600 text-white' : 'text-slate-500 hover:bg-slate-100'}`}
               >
-                With dues{withDues.length > 0 ? ` ${withDues.length}` : ''}
+                {t.customer.filterUnpaid}{withDues.length > 0 ? ` ${withDues.length}` : ''}
               </button>
               <button
                 onClick={() => setFilter('new')}
+                title={t.customer.filterNoOrdersTip}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'new' ? 'bg-primary-600 text-white' : 'text-slate-500 hover:bg-slate-100'}`}
               >
-                New{newCustomers.length > 0 ? ` ${newCustomers.length}` : ''}
+                {t.customer.filterNoOrders}{newCustomers.length > 0 ? ` ${newCustomers.length}` : ''}
               </button>
             </div>
           </div>

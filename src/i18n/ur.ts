@@ -43,6 +43,11 @@ const ur: Translations = {
     noResultsDesc: 'کوئی اور نام یا فون نمبر آزمائیں',
     deleteTitle: 'گاہک حذف کریں؟',
     deleteMessage: 'اس سے ان کی تمام پیمائشیں، آرڈرز اور ادائیگی کی تاریخ حذف ہو جائے گی۔ یہ واپس نہیں ہو سکتا۔',
+    filterAll: 'سب',
+    filterUnpaid: 'بقایا',
+    filterUnpaidTip: 'جن گاہکوں کی ادائیگی باقی ہے',
+    filterNoOrders: 'کوئی آرڈر نہیں',
+    filterNoOrdersTip: 'جن گاہکوں نے ابھی تک کوئی آرڈر نہیں دیا',
   },
 
   family: {
