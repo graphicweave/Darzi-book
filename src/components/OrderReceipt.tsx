@@ -3,6 +3,7 @@ import { X, Download, Share2, Scissors, Loader2 } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { useI18n } from '../i18n/context';
 import { useAuth } from '../auth/context';
+import { formatDate } from '../utils/formatDate';
 
 const isNativeApp = navigator.userAgent.includes('DarziBook');
 const canShare = isNativeApp || !!navigator.share;
@@ -33,10 +34,6 @@ interface ReceiptProps {
   tailor?: { name: string; shopName?: string | null } | null;
   familyMember?: { name: string } | null;
   onClose: () => void;
-}
-
-function formatDate(d: string | Date) {
-  return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 export default function OrderReceipt({ order, customer, tailor, familyMember, onClose }: ReceiptProps) {
@@ -194,7 +191,7 @@ export default function OrderReceipt({ order, customer, tailor, familyMember, on
 
           {/* Due date & status */}
           <div className="flex justify-between text-xs text-slate-500 mb-4">
-            <span>{t.order.expectedReady}: {formatDate(order.dueDate + 'T00:00:00')}</span>
+            <span>{t.order.expectedReady}: {formatDate(order.dueDate)}</span>
             <span className="capitalize">{t.status[order.status as keyof typeof t.status]}</span>
           </div>
 

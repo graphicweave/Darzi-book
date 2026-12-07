@@ -11,10 +11,7 @@ import { GARMENTS } from '../data/garments';
 import { GarmentPicker, resolveGarment, GarmentIcon, FreeMeasurementFields } from './MeasurementForm';
 import { useI18n } from '../i18n/context';
 import { useToast } from '../components/Toast';
-
-function formatDate(d: string) {
-  return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-}
+import { formatDateShort as formatDate } from '../utils/formatDate';
 
 const RELATIONS = ['self', 'wife', 'husband', 'son', 'daughter', 'father', 'mother', 'brother', 'sister', 'other'] as const;
 

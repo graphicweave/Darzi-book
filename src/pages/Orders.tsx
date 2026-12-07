@@ -12,10 +12,7 @@ import EmptyState from '../components/EmptyState';
 import { CardLoader } from '../components/PageLoader';
 import ScrollPills from '../components/ScrollPills';
 import MeasuringTape from '../components/MeasuringTape';
-
-function formatDate(d: string) {
-  return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-}
+import { formatDateShort } from '../utils/formatDate';
 
 function dueDateLabel(dueDate: string, status: string): { text: string; urgent: boolean } {
   if (status === 'delivered') return { text: `Delivered`, urgent: false };
@@ -26,7 +23,7 @@ function dueDateLabel(dueDate: string, status: string): { text: string; urgent: 
   if (diffDays < 0) return { text: `Overdue`, urgent: true };
   if (diffDays === 0) return { text: 'Due today', urgent: true };
   if (diffDays === 1) return { text: 'Due tomorrow', urgent: true };
-  return { text: `Due ${formatDate(dueDate)}`, urgent: false };
+  return { text: `Due ${formatDateShort(dueDate)}`, urgent: false };
 }
 
 const AVATAR_COLORS = [
@@ -299,7 +296,7 @@ export default function Orders() {
                         {balance > 0 && <span className="text-xs text-rose-500 font-semibold">₹{balance.toLocaleString('en-IN')}</span>}
                         <div className="flex items-center gap-1 text-xs text-slate-400">
                           <Calendar size={11} />
-                          {formatDate(order.dueDate)}
+                          {formatDateShort(order.dueDate)}
                         </div>
                       </div>
                     </div>

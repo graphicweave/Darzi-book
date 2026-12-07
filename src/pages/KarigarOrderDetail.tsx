@@ -11,15 +11,12 @@ import { imageUrl } from '../api/client';
 import { useI18n } from '../i18n/context';
 import { useToast } from '../components/Toast';
 import type { OrderStatus } from '../types';
+import { formatDate } from '../utils/formatDate';
 
 const ORDER_STATUS_FLOW: OrderStatus[] = ['pending', 'cutting', 'stitching', 'ready'];
 const NEXT_STATUS: Record<string, OrderStatus | null> = {
   pending: 'cutting', cutting: 'stitching', stitching: 'ready', ready: null,
 };
-
-function formatDate(d: string) {
-  return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-}
 
 export default function KarigarOrderDetail() {
   const { id } = useParams();

@@ -6,6 +6,7 @@ import { useI18n } from '../i18n/context';
 import { useToast } from '../components/Toast';
 import ScrollPills from '../components/ScrollPills';
 import type { OrderStatus } from '../types';
+import { formatDateShort as formatDate } from '../utils/formatDate';
 
 const ORDER_STATUS_FLOW: OrderStatus[] = ['pending', 'cutting', 'stitching', 'ready'];
 
@@ -15,10 +16,6 @@ const NEXT_STATUS: Record<string, OrderStatus | null> = {
   stitching: 'ready',
   ready: null,
 };
-
-function formatDate(d: string) {
-  return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-}
 
 export default function KarigarDashboard() {
   const navigate = useNavigate();

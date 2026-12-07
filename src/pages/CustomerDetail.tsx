@@ -14,10 +14,7 @@ import FamilyMemberForm from '../components/FamilyMemberForm';
 import { DetailLoader } from '../components/PageLoader';
 import ScrollPills from '../components/ScrollPills';
 import MeasuringTape from '../components/MeasuringTape';
-
-function formatDate(d: Date | string) {
-  return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-}
+import { formatDate } from '../utils/formatDate';
 
 export default function CustomerDetail() {
   const { id } = useParams();

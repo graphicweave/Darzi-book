@@ -16,14 +16,7 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import { DetailLoader } from '../components/PageLoader';
 import OrderReceipt from '../components/OrderReceipt';
 import MeasuringTape from '../components/MeasuringTape';
-
-function formatDate(d: string | Date) {
-  return new Date(d).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-}
-
-function formatDateShort(d: string | Date) {
-  return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-}
+import { formatDateLong as formatDate, formatDate as formatDateShort } from '../utils/formatDate';
 
 const AVATAR_COLORS = [
   { bg: 'bg-primary-50', text: 'text-primary-700' },
@@ -119,7 +112,7 @@ export default function OrderDetail() {
       : (customer?.name ?? '');
     const gName = garmentDisplayName(order.garmentType, apiGarments, t);
     const st = statusOverride || (t.status[order.status as keyof typeof t.status] || order.status);
-    const due = order.dueDate ? formatDateShort(order.dueDate + 'T00:00:00') : '—';
+    const due = order.dueDate ? formatDateShort(order.dueDate) : '—';
     const balance = order.totalAmount - order.paidAmount;
 
     const lines: string[] = [];
@@ -272,7 +265,7 @@ export default function OrderDetail() {
                 {familyMember && <span className="text-xs font-normal text-primary-600 ml-1">— {familyMember.name}</span>}
               </button>
               <p className="text-xs text-slate-400 mt-0.5">
-                {displayName} × {qty} · due {formatDate(order.dueDate + 'T00:00:00')}
+                {displayName} × {qty} · due {formatDate(order.dueDate)}
               </p>
             </div>
             <button
