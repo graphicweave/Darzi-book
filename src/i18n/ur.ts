@@ -431,7 +431,7 @@ const ur: Translations = {
     voiceNote: 'وائس نوٹ',
     orderNotes: 'آرڈر نوٹس (کپڑا، ڈیزائن، ہدایات)',
     needsHttps: 'مائیکروفون کے لیے محفوظ کنکشن (HTTPS) ضروری ہے',
-    micDenied: 'مائیکروفون کی اجازت نہیں دی گئی۔ براہ کرم اجازت دیں۔',
+    micDenied: 'مائیکروفون کی اجازت نہیں ملی۔ Settings → Apps → DarziBook → Permissions میں جا کر مائیکروفون آن کریں۔',
     playbackFailed: 'اس براؤزر میں یہ وائس نوٹ نہیں چل سکتا۔',
   },
 

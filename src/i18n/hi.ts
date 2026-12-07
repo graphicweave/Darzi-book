@@ -431,7 +431,7 @@ const hi: Translations = {
     voiceNote: 'वॉइस नोट',
     orderNotes: 'ऑर्डर नोट्स (कपड़ा, डिज़ाइन, हिदायतें)',
     needsHttps: 'माइक्रोफ़ोन के लिए सुरक्षित कनेक्शन (HTTPS) ज़रूरी है',
-    micDenied: 'माइक्रोफ़ोन की अनुमति नहीं दी गई। कृपया अनुमति दें।',
+    micDenied: 'माइक्रोफ़ोन की अनुमति नहीं मिली। Settings → Apps → DarziBook → Permissions में जाकर माइक्रोफ़ोन चालू करें।',
     playbackFailed: 'इस ब्राउज़र में यह वॉइस नोट नहीं चल सकता।',
   },
 

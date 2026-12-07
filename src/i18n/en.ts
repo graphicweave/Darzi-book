@@ -430,7 +430,7 @@ const en = {
     voiceNote: 'Voice Note',
     orderNotes: 'Order Notes (Fabric, Design, Instructions)',
     needsHttps: 'Microphone needs a secure connection (HTTPS)',
-    micDenied: 'Microphone permission denied. Please allow access.',
+    micDenied: 'Microphone access denied. Go to Settings → Apps → DarziBook → Permissions and allow Microphone.',
     playbackFailed: 'Cannot play this voice note in your browser.',
   },
 
