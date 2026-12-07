@@ -59,6 +59,7 @@ export default function VoiceRecorder({ audio, audioUrl, duration: initDuration,
         setError(t.voice.needsHttps);
         return;
       }
+
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mime = getRecordingMime();
       const recorder = mime

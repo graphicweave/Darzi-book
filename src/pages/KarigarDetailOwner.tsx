@@ -6,10 +6,7 @@ import {
 } from 'lucide-react';
 import { useStudioMemberDetail } from '../hooks/useDB';
 import { useI18n } from '../i18n/context';
-
-function formatDate(d: string) {
-  return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-}
+import { formatDateShort as formatDate } from '../utils/formatDate';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-amber-100 text-amber-700',

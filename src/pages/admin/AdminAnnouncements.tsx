@@ -3,6 +3,7 @@ import { Megaphone, Plus, Pencil, Trash2, X, Loader2 } from 'lucide-react';
 import { adminApi } from '../../api/adminClient';
 import { useToast } from '../../components/Toast';
 import AdminConfirmDialog from '../../components/AdminConfirmDialog';
+import { formatDate } from '../../utils/formatDate';
 
 interface Announcement {
   id: number;
@@ -31,10 +32,6 @@ const emptyForm = {
   startsAt: '',
   expiresAt: '',
 };
-
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-}
 
 function toLocal(iso: string) {
   const d = new Date(iso);
@@ -245,7 +242,7 @@ export default function AdminAnnouncements() {
                   </div>
                   <p className="text-sm text-slate-600 mt-1 line-clamp-2">{a.message}</p>
                   <div className="text-xs text-slate-400 mt-1.5">
-                    {fmtDate(a.startsAt)}{a.expiresAt ? ` — ${fmtDate(a.expiresAt)}` : ' — No expiry'}
+                    {formatDate(a.startsAt)}{a.expiresAt ? ` — ${formatDate(a.expiresAt)}` : ' — No expiry'}
                   </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/context';
 import { useI18n } from '../i18n/context';
 import { getPublicData } from '../api/publicData';
+import { formatDate } from '../utils/formatDate';
 
 interface OfferPlan {
   id: number;
@@ -101,7 +102,7 @@ export default function OfferModal() {
   if (!visible || !offer) return null;
 
   const discount = Math.round(((offer.originalAmount - offer.offerAmount) / offer.originalAmount) * 100);
-  const expiryDate = new Date(offer.expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const expiryDate = formatDate(offer.expiresAt);
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" onClick={dismiss}>

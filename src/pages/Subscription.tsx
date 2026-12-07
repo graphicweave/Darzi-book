@@ -7,6 +7,7 @@ import { useAuth } from '../auth/context';
 import { useSubscriptionStatus } from '../hooks/useSubscription';
 import { apiFetch } from '../api/client';
 import { invalidateAll } from '../hooks/useDB';
+import { formatDate, formatDateShort } from '../utils/formatDate';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3050';
 
@@ -226,7 +227,7 @@ export default function Subscription() {
               {(sub.subscription.plan === 'MONTHLY' || sub.subscription.plan === 'STUDIO_MONTHLY') ? t.subscription.monthly : t.subscription.yearly}
             </p>
             <p className="text-sm text-slate-500">
-              {t.subscription.activeTill.replace('{date}', new Date(sub.subscription.expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }))}
+              {t.subscription.activeTill.replace('{date}', formatDate(sub.subscription.expiresAt, { day: 'numeric', month: 'long', year: 'numeric' }))}
             </p>
             <div className="mt-6 space-y-2">
               {features.map((feat, i) => (
@@ -308,7 +309,7 @@ export default function Subscription() {
                   {offers.map(offer => {
                     const discount = Math.round((1 - offer.offerAmount / offer.originalAmount) * 100);
                     const isSelected = selectedOffer?.id === offer.id;
-                    const expiresDate = new Date(offer.expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+                    const expiresDate = formatDateShort(offer.expiresAt);
                     return (
                       <button
                         key={offer.id}

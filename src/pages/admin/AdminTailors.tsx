@@ -4,6 +4,7 @@ import { adminApi } from '../../api/adminClient';
 import { useDebouncedValue } from '../../hooks/useDB';
 import type { StatsPeriod } from '../../hooks/useDB';
 import ScrollPills from '../../components/ScrollPills';
+import { formatDate } from '../../utils/formatDate';
 
 interface Tailor {
   id: number;
@@ -66,10 +67,6 @@ export default function AdminTailors() {
       .catch(() => {})
       .finally(() => setLoadingMore(false));
   }, [debouncedSearch, period, loadingMore, hasMore]);
-
-  function formatDate(d: string) {
-    return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-  }
 
   return (
     <div className="space-y-4">

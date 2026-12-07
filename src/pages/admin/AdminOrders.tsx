@@ -3,6 +3,7 @@ import { Search, Loader2, Filter, Calendar, IndianRupee } from 'lucide-react';
 import { adminApi } from '../../api/adminClient';
 import type { StatsPeriod } from '../../hooks/useDB';
 import ScrollPills from '../../components/ScrollPills';
+import { formatDate } from '../../utils/formatDate';
 
 interface Order {
   id: number;
@@ -75,10 +76,6 @@ export default function AdminOrders() {
     const next = pageRef.current + 1;
     pageRef.current = next;
     fetchData(next, true);
-  }
-
-  function formatDate(d: string) {
-    return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   return (

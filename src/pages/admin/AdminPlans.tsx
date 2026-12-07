@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { CreditCard, Pencil, X, Loader2, Check } from 'lucide-react';
 import { adminApi } from '../../api/adminClient';
 import { useToast } from '../../components/Toast';
+import { formatDate } from '../../utils/formatDate';
 
 interface Plan {
   id: number;
@@ -229,7 +230,7 @@ export default function AdminPlans() {
                 )}
 
                 <p className="text-[11px] text-slate-300 mt-3">
-                  Last updated: {new Date(plan.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  Last updated: {formatDate(plan.updatedAt)}
                 </p>
               </div>
             )}

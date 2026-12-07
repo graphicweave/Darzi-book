@@ -11,6 +11,7 @@ import { resolveGarment, garmentDisplayName, GarmentIcon, FreeMeasurementFields 
 import PageHeader from '../components/PageHeader';
 import OrderReceipt from '../components/OrderReceipt';
 import ScrollPills from '../components/ScrollPills';
+import { formatDate, formatDateShort } from '../utils/formatDate';
 
 interface Tailor { id: number; name: string; shopName: string | null; phone: string; address: string | null; upiId: string | null; }
 interface FamilyMember { id: number; name: string; relation: string; phone: string; }
@@ -760,7 +761,7 @@ function MeasurementCard({ measurement, garments, onEdit, t }: { measurement: Me
         {addedBy && <span>{t.measureEntry.addedBy} {addedBy}</span>}
         {updatedBy && <span>{t.measureEntry.updatedBy} {updatedBy}</span>}
         {!addedBy && !updatedBy && (
-          <span>{new Date(measurement.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
+          <span>{formatDateShort(measurement.createdAt)}</span>
         )}
       </div>
     </div>
@@ -776,7 +777,7 @@ function OrderCard({ order, garments, customerName, customerPhone, tailor, t }: 
   const statusColor = STATUS_COLORS[order.status] || 'bg-slate-100 text-slate-500';
   const statusLabel = t.status[order.status] || order.status;
   const pending = order.totalAmount - order.paidAmount;
-  const dueDate = new Date(order.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const dueDate = formatDate(order.dueDate);
   const forLabel = order.familyMember ? `${order.familyMember.name} (${relationLabel(order.familyMember.relation, t)})` : null;
 
   return (
@@ -809,7 +810,7 @@ function OrderCard({ order, garments, customerName, customerPhone, tailor, t }: 
                 {order.payments.map(p => (
                   <div key={p.id} className="flex items-center justify-between text-xs">
                     <span className="text-slate-500">
-                      {new Date(p.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                      {formatDateShort(p.date)}
                       {p.note && ` — ${p.note}`}
                     </span>
                     <span className="font-semibold text-emerald-600">₹{p.amount}</span>

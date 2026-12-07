@@ -3,6 +3,7 @@ import { Tag, Plus, Pencil, Trash2, X, Loader2 } from 'lucide-react';
 import { adminApi } from '../../api/adminClient';
 import { useToast } from '../../components/Toast';
 import AdminConfirmDialog from '../../components/AdminConfirmDialog';
+import { formatDate } from '../../utils/formatDate';
 
 interface OfferPlan {
   id: number;
@@ -42,10 +43,6 @@ const emptyForm = {
   startsAt: '',
   expiresAt: '',
 };
-
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-}
 
 function toLocal(iso: string) {
   const d = new Date(iso);
@@ -312,7 +309,7 @@ export default function AdminOfferPlans() {
                       <span className="font-bold text-emerald-700">₹{(o.offerAmount / 100).toLocaleString('en-IN')}</span>
                     </div>
                     <div className="text-xs text-slate-400 mt-1">
-                      {fmtDate(o.startsAt)} — {fmtDate(o.expiresAt)}
+                      {formatDate(o.startsAt)} — {formatDate(o.expiresAt)}
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
