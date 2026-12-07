@@ -265,7 +265,7 @@ export default function OrderDetail() {
                 {familyMember && <span className="text-xs font-normal text-primary-600 ml-1">— {familyMember.name}</span>}
               </button>
               <p className="text-xs text-slate-400 mt-0.5">
-                {displayName} × {qty} · due {formatDate(order.dueDate)}
+                {displayName} × {qty}{order.dueDate ? ` · due ${formatDate(order.dueDate)}` : ''}
               </p>
             </div>
             <button

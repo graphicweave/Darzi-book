@@ -14,9 +14,10 @@ import ScrollPills from '../components/ScrollPills';
 import MeasuringTape from '../components/MeasuringTape';
 import { formatDateShort } from '../utils/formatDate';
 
-function dueDateLabel(dueDate: string, status: string): { text: string; urgent: boolean } {
+function dueDateLabel(dueDate: string | null, status: string): { text: string; urgent: boolean } {
   if (status === 'delivered') return { text: `Delivered`, urgent: false };
   if (status === 'ready') return { text: 'Ready for pickup', urgent: false };
+  if (!dueDate) return { text: 'In progress', urgent: false };
   const now = new Date();
   const due = new Date(dueDate + 'T00:00:00');
   const diffDays = Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
@@ -294,10 +295,10 @@ export default function Orders() {
                       <StatusBadge status={order.status} />
                       <div className="flex items-center gap-3 text-right">
                         {balance > 0 && <span className="text-xs text-rose-500 font-semibold">₹{balance.toLocaleString('en-IN')}</span>}
-                        <div className="flex items-center gap-1 text-xs text-slate-400">
+                        {order.dueDate && <div className="flex items-center gap-1 text-xs text-slate-400">
                           <Calendar size={11} />
                           {formatDateShort(order.dueDate)}
-                        </div>
+                        </div>}
                       </div>
                     </div>
                   </button>

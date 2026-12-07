@@ -469,10 +469,10 @@ export default function CustomerDetail() {
                     const garmentLine = `${displayName} × ${qty}`;
                     const personLabel = getOrderPersonLabel(order);
                     const dueLabel = order.status === 'delivered'
-                      ? `Delivered ${formatDate(order.dueDate)}`
+                      ? `Delivered${order.dueDate ? ` ${formatDate(order.dueDate)}` : ''}`
                       : order.status === 'ready'
                         ? 'Ready for pickup'
-                        : `Due ${formatDate(order.dueDate)}`;
+                        : order.dueDate ? `Due ${formatDate(order.dueDate)}` : 'In progress';
 
                     return (
                       <button

@@ -81,10 +81,6 @@ export default function OrderForm() {
   const [measurementSource, setMeasurementSource] = useState<'existing' | 'new'>('new');
 
   useEffect(() => {
-    setDueDate(new Date().toISOString().slice(0, 10));
-  }, []);
-
-  useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
       return;
