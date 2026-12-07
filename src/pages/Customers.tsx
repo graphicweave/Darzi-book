@@ -112,7 +112,7 @@ export default function Customers() {
           )}
         </div>
         {(customers.length > 0 || search.trim()) && (
-          <div className="py-3">
+          <div className="py-3 flex items-center gap-4">
             <div className="relative max-w-sm">
               <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
@@ -122,6 +122,26 @@ export default function Customers() {
                 onChange={e => setSearch(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
               />
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setFilter('all')}
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'all' ? 'bg-primary-600 text-white' : 'text-slate-500 hover:bg-slate-100'}`}
+              >
+                All{total > 0 ? ` ${total}` : ''}
+              </button>
+              <button
+                onClick={() => setFilter('dues')}
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'dues' ? 'bg-primary-600 text-white' : 'text-slate-500 hover:bg-slate-100'}`}
+              >
+                With dues{withDues.length > 0 ? ` ${withDues.length}` : ''}
+              </button>
+              <button
+                onClick={() => setFilter('new')}
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter === 'new' ? 'bg-primary-600 text-white' : 'text-slate-500 hover:bg-slate-100'}`}
+              >
+                New{newCustomers.length > 0 ? ` ${newCustomers.length}` : ''}
+              </button>
             </div>
           </div>
         )}
