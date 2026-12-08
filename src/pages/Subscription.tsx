@@ -82,10 +82,21 @@ export default function Subscription() {
         const plan = selectedOffer?.plan || selectedPlan;
         const url = `${WEB_URL}/pay?token=${encodeURIComponent(token)}&plan=${plan}`;
         await Browser.open({ url });
-        const listener = await Browser.addListener('browserFinished', () => {
-          invalidateAll();
-          setProcessing(false);
+        const listener = await Browser.addListener('browserFinished', async () => {
           listener.remove();
+          invalidateAll();
+          try {
+            const res = await apiFetch('/subscription/status');
+            if (res.ok) {
+              const data = await res.json();
+              if (data.hasAccess) {
+                setSuccess(true);
+                setProcessing(false);
+                return;
+              }
+            }
+          } catch {}
+          setProcessing(false);
         });
       } catch {
         setProcessing(false);
