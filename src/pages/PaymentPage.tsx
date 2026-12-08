@@ -198,12 +198,12 @@ export default function PaymentPage() {
         <h2 className="text-2xl font-bold text-slate-900 mb-2">Payment Successful!</h2>
         <p className="text-sm text-slate-500 mb-6">Your plan has been activated. You can now close this window and continue using the app.</p>
         <button
-          onClick={() => window.close()}
+          onClick={() => { window.location.href = 'com.darzibook.app://'; setTimeout(() => window.close(), 500); }}
           className="w-full max-w-xs py-3 bg-emerald-600 text-white rounded-2xl font-semibold text-sm active:bg-emerald-700"
         >
           Close & Return to App
         </button>
-        <p className="text-xs text-slate-400 mt-3">If the window doesn't close, tap the ← back or X button.</p>
+        <p className="text-xs text-slate-400 mt-3">If the button doesn't work, tap the ← back or X button.</p>
       </div>
     );
   }
@@ -227,7 +227,7 @@ export default function PaymentPage() {
               Active till {new Date(sub.subscription.expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
             </p>
             <button
-              onClick={() => window.close()}
+              onClick={() => { window.location.href = 'com.darzibook.app://'; setTimeout(() => window.close(), 500); }}
               className="w-full mt-6 py-3 bg-emerald-600 text-white rounded-2xl font-semibold text-sm active:bg-emerald-700"
             >
               Close & Return to App
