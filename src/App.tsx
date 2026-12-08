@@ -53,6 +53,7 @@ import Refund from './pages/Refund';
 import NotFound from './pages/NotFound';
 import AnnouncementBanner from './components/AnnouncementBanner';
 import OfferModal from './components/OfferModal';
+import PaymentPage from './pages/PaymentPage';
 
 function AdminGuard() {
   const token = localStorage.getItem('darzibook-admin-token');
@@ -89,6 +90,10 @@ function AppRoutes() {
   const { user, loading } = useAuth();
   const location = useLocation();
   const [langChosen, setLangChosen] = useState(hasLangChosen);
+
+  if (location.pathname === '/pay') {
+    return <Routes><Route path="/pay" element={<PaymentPage />} /></Routes>;
+  }
 
   if (location.pathname.startsWith('/admin')) {
     return (

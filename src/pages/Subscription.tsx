@@ -8,8 +8,10 @@ import { useSubscriptionStatus } from '../hooks/useSubscription';
 import { apiFetch } from '../api/client';
 import { invalidateAll } from '../hooks/useDB';
 import { formatDate, formatDateShort } from '../utils/formatDate';
+import { Capacitor } from '@capacitor/core';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3050';
+const WEB_URL = import.meta.env.VITE_WEB_URL || 'https://mydarzibook.vercel.app';
 
 type Plan = 'MONTHLY' | 'YEARLY' | 'STUDIO_MONTHLY' | 'STUDIO_YEARLY';
 
@@ -67,6 +69,31 @@ export default function Subscription() {
 
   async function handleSubscribe() {
     if (processing) return;
+
+    if (Capacitor.isNativePlatform()) {
+      const token = localStorage.getItem('darzibook-token');
+      if (!token) {
+        setError(t.subscription.paymentFailed);
+        return;
+      }
+      setProcessing(true);
+      try {
+        const { Browser } = await import('@capacitor/browser');
+        const plan = selectedOffer?.plan || selectedPlan;
+        const url = `${WEB_URL}/pay?token=${encodeURIComponent(token)}&plan=${plan}`;
+        await Browser.open({ url });
+        const listener = await Browser.addListener('browserFinished', () => {
+          invalidateAll();
+          setProcessing(false);
+          listener.remove();
+        });
+      } catch {
+        setProcessing(false);
+        setError(t.subscription.paymentFailed);
+      }
+      return;
+    }
+
     setProcessing(true);
     setError('');
 
