@@ -42,7 +42,7 @@ export default function Subscription() {
   const [selectedOffer, setSelectedOffer] = useState<OfferPlan | null>(null);
 
   useEffect(() => {
-    if (!document.getElementById('razorpay-script')) {
+    if (!Capacitor.isNativePlatform() && !document.getElementById('razorpay-script')) {
       const script = document.createElement('script');
       script.id = 'razorpay-script';
       script.src = 'https://checkout.razorpay.com/v1/checkout.js';
@@ -401,8 +401,8 @@ export default function Subscription() {
               )}
             </button>
 
-            {/* Test mode shortcut — only works with test Razorpay keys */}
-            {sub?.razorpayKeyId?.startsWith('rzp_test') && (
+            {/* Test mode shortcut — only on web, not mobile */}
+            {!Capacitor.isNativePlatform() && sub?.razorpayKeyId?.startsWith('rzp_test') && (
               <button
                 onClick={async () => {
                   setProcessing(true);
