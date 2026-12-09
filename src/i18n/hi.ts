@@ -63,6 +63,12 @@ const hi: Translations = {
     newBadge: 'नया',
     orderSingular: 'ऑर्डर',
     orderPlural: 'ऑर्डर',
+    lastOrder: 'आखिरी ऑर्डर',
+    today: 'आज',
+    dayAgo: '1 दिन पहले',
+    daysAgo: '{n} दिन पहले',
+    weekAgo: '1 हफ़्ते पहले',
+    weeksAgo: '{n} हफ़्ते पहले',
   },
 
   family: {

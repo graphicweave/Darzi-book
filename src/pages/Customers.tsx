@@ -7,18 +7,18 @@ import EmptyState from '../components/EmptyState';
 import { ListLoader } from '../components/PageLoader';
 import MeasuringTape from '../components/MeasuringTape';
 
-function daysAgo(dateStr: string | null): string | null {
+function daysAgo(dateStr: string | null, t: any): string | null {
   if (!dateStr) return null;
   const s = String(dateStr);
   const d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(s + 'T00:00:00') : new Date(s);
   if (isNaN(d.getTime())) return null;
   const now = new Date();
   const diff = Math.floor((now.getTime() - d.getTime()) / (1000 * 60 * 60 * 24));
-  if (diff === 0) return 'Today';
-  if (diff === 1) return '1 day ago';
-  if (diff < 7) return `${diff} days ago`;
-  if (diff < 14) return '1 week ago';
-  return `${Math.floor(diff / 7)} weeks ago`;
+  if (diff === 0) return t.customer.today;
+  if (diff === 1) return t.customer.dayAgo;
+  if (diff < 7) return t.customer.daysAgo.replace('{n}', String(diff));
+  if (diff < 14) return t.customer.weekAgo;
+  return t.customer.weeksAgo.replace('{n}', String(Math.floor(diff / 7)));
 }
 
 type CustomerFilter = 'all' | 'dues' | 'new';
@@ -182,7 +182,7 @@ export default function Customers() {
             {/* Mobile: card list */}
             <div className="md:hidden px-5 space-y-3">
               {filtered.map(customer => {
-                const lastStr = daysAgo(customer.lastOrderDate);
+                const lastStr = daysAgo(customer.lastOrderDate, t);
 
                 let badge: { text: string; cls: string } | null = null;
                 if (customer.readyCount > 0) {
@@ -254,7 +254,7 @@ export default function Customers() {
             <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-3 px-0 mt-2">
               {filtered.map(customer => {
                 const initial = customer.name?.charAt(0)?.toUpperCase() || '?';
-                const lastStr = daysAgo(customer.lastOrderDate);
+                const lastStr = daysAgo(customer.lastOrderDate, t);
 
                 return (
                   <button
@@ -272,7 +272,7 @@ export default function Customers() {
                           <Phone size={11} />
                           <span>{customer.phone}</span>
                         </div>
-                        {lastStr && <p className="text-xs text-slate-400 mt-1">Last order {lastStr}</p>}
+                        {lastStr && <p className="text-xs text-slate-400 mt-1">{t.customer.lastOrder} {lastStr}</p>}
                       </div>
                     </div>
                     <div className="flex items-center justify-between mt-3 pt-2 border-t border-slate-50">

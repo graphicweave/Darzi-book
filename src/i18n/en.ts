@@ -62,6 +62,12 @@ const en = {
     newBadge: 'New',
     orderSingular: 'order',
     orderPlural: 'orders',
+    lastOrder: 'Last order',
+    today: 'Today',
+    dayAgo: '1 day ago',
+    daysAgo: '{n} days ago',
+    weekAgo: '1 week ago',
+    weeksAgo: '{n} weeks ago',
   },
 
   family: {

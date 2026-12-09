@@ -63,6 +63,12 @@ const ur: Translations = {
     newBadge: 'نیا',
     orderSingular: 'آرڈر',
     orderPlural: 'آرڈرز',
+    lastOrder: 'آخری آرڈر',
+    today: 'آج',
+    dayAgo: '1 دن پہلے',
+    daysAgo: '{n} دن پہلے',
+    weekAgo: '1 ہفتہ پہلے',
+    weeksAgo: '{n} ہفتے پہلے',
   },
 
   family: {
