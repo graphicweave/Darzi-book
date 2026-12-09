@@ -29,6 +29,8 @@ const en = {
     quickActions: 'Quick Actions',
     searchPlaceholder: 'Search customers or orders',
     orderPipeline: 'Order pipeline',
+    ordersInQueue: 'orders in queue',
+    viewAll: 'View all',
     shopPerformance: 'Shop performance',
     topServices: 'Top services',
   },

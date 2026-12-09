@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Search, Calendar, Loader2, SlidersHorizontal } from 'lucide-react';
 import { useOrdersPaginated, useGarments, useDebouncedValue } from '../hooks/useDB';
 import { ORDER_STATUS_KEYS } from '../data/garments';
@@ -56,7 +56,9 @@ function dateFromRange(range: DateRange): string | undefined {
 export default function Orders() {
   const { t } = useI18n();
   useAuth();
-  const [filter, setFilter] = useState<OrderStatus | undefined>();
+  const [searchParams] = useSearchParams();
+  const initialStatus = searchParams.get('status') as OrderStatus | null;
+  const [filter, setFilter] = useState<OrderStatus | undefined>(initialStatus && ORDER_STATUS_KEYS.includes(initialStatus) ? initialStatus : undefined);
   const [showFilters, setShowFilters] = useState(true);
   const [search, setSearch] = useState('');
   const [dateRange, setDateRange] = useState<DateRange>('all');

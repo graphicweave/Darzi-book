@@ -181,7 +181,7 @@ export default function Dashboard() {
           )}
 
           {/* Order Pipeline */}
-          <OrderPipeline stats={stats} t={t} onViewAll={() => navigate('/orders')} />
+          <OrderPipeline stats={stats} t={t} onViewAll={() => navigate('/orders')} onStatusClick={(status) => navigate(`/orders?status=${status}`)} />
 
           {/* Top Services */}
           <TopServices stats={periodStats ?? stats} months={months} t={t} onViewAll={() => navigate('/services')} />
@@ -323,7 +323,7 @@ const PIPELINE_COLORS = {
   ready: { bg: 'bg-emerald-50', dot: 'bg-emerald-500', bar: 'bg-emerald-400', text: 'text-emerald-700' },
 };
 
-function OrderPipeline({ stats, t, onViewAll }: { stats: any; t: any; onViewAll?: () => void }) {
+function OrderPipeline({ stats, t, onViewAll, onStatusClick }: { stats: any; t: any; onViewAll?: () => void; onStatusClick?: (status: string) => void }) {
   if (!stats) return null;
   const pending = stats.pendingCount ?? 0;
   const cutting = stats.cuttingCount ?? 0;
@@ -343,11 +343,11 @@ function OrderPipeline({ stats, t, onViewAll }: { stats: any; t: any; onViewAll?
     <div className="bg-white rounded-2xl border border-slate-100 p-4 mb-5">
       <div className="flex items-center justify-between mb-1">
         <h3 className="text-base font-bold text-slate-900">{t.dashboard.orderPipeline}</h3>
-        {onViewAll && <button onClick={onViewAll} className="text-xs text-primary-600 font-medium px-2 py-1 rounded-lg active:bg-primary-50 transition-colors">View all</button>}
+        {onViewAll && <button onClick={onViewAll} className="text-xs text-primary-600 font-medium px-2 py-1 rounded-lg active:bg-primary-50 transition-colors">{t.dashboard.viewAll}</button>}
       </div>
       <div className="mb-3">
         <span className="text-2xl font-bold text-slate-900">{total}</span>
-        <span className="text-xs text-slate-500 ml-1.5">orders in queue</span>
+        <span className="text-xs text-slate-500 ml-1.5">{t.dashboard.ordersInQueue}</span>
       </div>
 
       {/* Stacked bar */}
@@ -366,7 +366,11 @@ function OrderPipeline({ stats, t, onViewAll }: { stats: any; t: any; onViewAll?
         {segments.map(s => {
           const pct = Math.round((s.count / total) * 100);
           return (
-            <div key={s.key} className={`${PIPELINE_COLORS[s.key].bg} rounded-xl p-3`}>
+            <button
+              key={s.key}
+              onClick={() => onStatusClick?.(s.key)}
+              className={`${PIPELINE_COLORS[s.key].bg} rounded-xl p-3 text-left active:opacity-80 transition-opacity`}
+            >
               <div className="flex items-center gap-1.5 mb-0.5">
                 <div className={`w-2 h-2 rounded-full ${PIPELINE_COLORS[s.key].dot}`} />
                 <span className="text-xs font-medium text-slate-600">{s.label}</span>
@@ -375,7 +379,7 @@ function OrderPipeline({ stats, t, onViewAll }: { stats: any; t: any; onViewAll?
                 <span className={`text-xl font-bold ${PIPELINE_COLORS[s.key].text}`}>{s.count}</span>
                 <span className="text-xs text-slate-400">{pct}%</span>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>
@@ -564,7 +568,7 @@ function TopServices({ stats, months: _months, t, onViewAll }: { stats: any; mon
     <div className="bg-white rounded-2xl border border-slate-100 p-4 mb-5">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-base font-bold text-slate-900">{t.dashboard.topServices}</h3>
-        {onViewAll && <button onClick={onViewAll} className="text-xs text-primary-600 font-medium px-2 py-1 rounded-lg active:bg-primary-50 transition-colors">View all</button>}
+        {onViewAll && <button onClick={onViewAll} className="text-xs text-primary-600 font-medium px-2 py-1 rounded-lg active:bg-primary-50 transition-colors">{t.dashboard.viewAll}</button>}
       </div>
       <div className="space-y-3">
         {garments.map((g, i) => {

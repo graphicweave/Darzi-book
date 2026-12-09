@@ -31,6 +31,8 @@ const hi: Translations = {
     quickActions: 'त्वरित कार्य',
     searchPlaceholder: 'ग्राहक या ऑर्डर खोजें',
     orderPipeline: 'ऑर्डर पाइपलाइन',
+    ordersInQueue: 'ऑर्डर कतार में',
+    viewAll: 'सभी देखें',
     shopPerformance: 'दुकान का प्रदर्शन',
     topServices: 'लोकप्रिय सेवाएं',
   },

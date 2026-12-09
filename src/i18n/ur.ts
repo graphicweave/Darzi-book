@@ -31,6 +31,8 @@ const ur: Translations = {
     quickActions: 'فوری اقدامات',
     searchPlaceholder: 'گاہک یا آرڈرز تلاش کریں',
     orderPipeline: 'آرڈر پائپ لائن',
+    ordersInQueue: 'آرڈرز قطار میں',
+    viewAll: 'سب دیکھیں',
     shopPerformance: 'دکان کی کارکردگی',
     topServices: 'مقبول خدمات',
   },
