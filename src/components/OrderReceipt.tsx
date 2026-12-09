@@ -121,7 +121,7 @@ export default function OrderReceipt({ order, customer, tailor, familyMember, up
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <div className="bg-white rounded-2xl w-full max-w-sm max-h-[90dvh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         {/* Modal header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
@@ -222,7 +222,7 @@ export default function OrderReceipt({ order, customer, tailor, familyMember, up
         </div>
 
         {/* Action buttons */}
-        <div className="flex gap-3 px-4 pb-4">
+        <div className="flex gap-3 px-4 pb-4 mb-[env(safe-area-inset-bottom)]">
           <button
             onClick={handleDownload}
             disabled={downloading || sharing}
