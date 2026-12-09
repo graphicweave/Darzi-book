@@ -133,13 +133,13 @@ export default function Services() {
                 onClick={() => navigate('/services/new')}
                 className="px-6 py-3 bg-primary-600 text-white rounded-xl font-semibold text-sm active:bg-primary-700 transition-colors"
               >
-                Add service
+                {t.settings.addGarment}
               </button>
             }
           />
         ) : search.trim() ? (
           <div className="text-center py-8">
-            <p className="text-sm text-slate-400">No services match "{search}"</p>
+            <p className="text-sm text-slate-400">{(t.settings.noSearchResults || 'No services match "{query}"').replace('{query}', search)}</p>
           </div>
         ) : null}
       </div>
@@ -151,7 +151,7 @@ export default function Services() {
           className="flex items-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-full active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"
         >
           <Plus size={18} />
-          Add service
+          {t.settings.addGarment}
         </button>
       </div>
 
