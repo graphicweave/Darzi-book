@@ -340,6 +340,7 @@ const en = {
     phoneRequired: 'Phone number is required',
     pinRequired: 'PIN is required',
     addressRequired: 'Address is required',
+    shopNameRequired: 'Shop name is required',
     loggingIn: 'Logging in...',
     signingUp: 'Creating account...',
     logout: 'Logout',

@@ -341,6 +341,7 @@ const ur: Translations = {
     phoneRequired: 'فون نمبر درکار ہے',
     pinRequired: 'پن درکار ہے',
     addressRequired: 'پتہ درکار ہے',
+    shopNameRequired: 'دکان کا نام درکار ہے',
     loggingIn: 'لاگ ان ہو رہا ہے...',
     signingUp: 'اکاؤنٹ بنایا جا رہا ہے...',
     logout: 'لاگ آؤٹ',

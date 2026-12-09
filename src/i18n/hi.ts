@@ -341,6 +341,7 @@ const hi: Translations = {
     phoneRequired: 'फ़ोन नंबर ज़रूरी है',
     pinRequired: 'PIN ज़रूरी है',
     addressRequired: 'पता ज़रूरी है',
+    shopNameRequired: 'दुकान का नाम ज़रूरी है',
     loggingIn: 'लॉगिन हो रहा है...',
     signingUp: 'अकाउंट बन रहा है...',
     logout: 'लॉगआउट',

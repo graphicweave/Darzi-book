@@ -75,7 +75,9 @@ export default function Auth() {
     }
 
     if (mode === 'signup') {
-      if (isTailor && shopName.trim() && /[<>{}]/.test(shopName)) {
+      if (isTailor && !shopName.trim()) {
+        errors.shopName = t.auth.shopNameRequired || 'Shop name is required';
+      } else if (isTailor && /[<>{}]/.test(shopName)) {
         errors.shopName = t.auth.invalidChars;
       }
       if (isTailor && !address.trim()) {
