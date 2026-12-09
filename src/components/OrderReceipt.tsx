@@ -169,7 +169,7 @@ export default function OrderReceipt({ order, customer, tailor, familyMember, on
           <div className="mb-3">
             <div className="flex justify-between py-2 border-b border-slate-100">
               <span className="text-sm text-slate-600">{order.garmentName}</span>
-              <span className="text-sm font-semibold text-slate-800">₹{order.totalAmount.toLocaleString('en-IN')}</span>
+              <span dir="ltr" className="text-sm font-semibold text-slate-800">₹{order.totalAmount.toLocaleString('en-IN')}</span>
             </div>
           </div>
 
@@ -177,15 +177,15 @@ export default function OrderReceipt({ order, customer, tailor, familyMember, on
           <div className="space-y-1.5 mb-3">
             <div className="flex justify-between text-sm">
               <span className="text-slate-500">{t.payment.total}</span>
-              <span className="font-semibold text-slate-800">₹{order.totalAmount.toLocaleString('en-IN')}</span>
+              <span dir="ltr" className="font-semibold text-slate-800">₹{order.totalAmount.toLocaleString('en-IN')}</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-slate-500">{t.payment.paid}</span>
-              <span className="font-semibold text-emerald-600">₹{order.paidAmount.toLocaleString('en-IN')}</span>
+              <span dir="ltr" className="font-semibold text-emerald-600">₹{order.paidAmount.toLocaleString('en-IN')}</span>
             </div>
             <div className="flex justify-between text-sm pt-1.5 border-t border-slate-200">
               <span className="font-semibold text-slate-700">{t.order.balance}</span>
-              <span className={`font-bold ${balance > 0 ? 'text-rose-500' : 'text-emerald-600'}`}>
+              <span dir="ltr" className={`font-bold ${balance > 0 ? 'text-rose-500' : 'text-emerald-600'}`}>
                 ₹{balance.toLocaleString('en-IN')}
               </span>
             </div>

@@ -265,7 +265,7 @@ export default function OrderDetail() {
                 {familyMember && <span className="text-xs font-normal text-primary-600 ml-1">— {familyMember.name}</span>}
               </button>
               <p className="text-xs text-slate-400 mt-0.5">
-                {displayName} × {qty}{order.dueDate ? ` · due ${formatDate(order.dueDate)}` : ''}
+                {displayName} × {qty}{order.dueDate ? ` · ${t.order.duePrefix} ${formatDate(order.dueDate)}` : ''}
               </p>
             </div>
             <button
@@ -279,16 +279,16 @@ export default function OrderDetail() {
           {/* Financial summary */}
           <div className="mt-4 space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-sm text-slate-500">Total</span>
-              <span className="text-sm font-bold text-slate-900">₹{order.totalAmount.toLocaleString('en-IN')}</span>
+              <span className="text-sm text-slate-500">{t.payment.total}</span>
+              <span dir="ltr" className="text-sm font-bold text-slate-900">₹{order.totalAmount.toLocaleString('en-IN')}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-sm text-slate-500">Advance paid</span>
-              <span className="text-sm font-semibold text-primary-600">₹{order.paidAmount.toLocaleString('en-IN')}</span>
+              <span className="text-sm text-slate-500">{t.order.advancePaid}</span>
+              <span dir="ltr" className="text-sm font-semibold text-primary-600">₹{order.paidAmount.toLocaleString('en-IN')}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-sm text-slate-500">Balance due</span>
-              <span className={`text-sm font-bold ${pending > 0 ? 'text-rose-500' : 'text-primary-600'}`}>₹{pending.toLocaleString('en-IN')}</span>
+              <span className="text-sm text-slate-500">{t.order.balanceDue}</span>
+              <span dir="ltr" className={`text-sm font-bold ${pending > 0 ? 'text-rose-500' : 'text-primary-600'}`}>₹{pending.toLocaleString('en-IN')}</span>
             </div>
           </div>
         </div>
@@ -317,8 +317,8 @@ export default function OrderDetail() {
 
         {/* Update Status */}
         <div className="space-y-1">
-          <h3 className="text-sm font-bold text-slate-900">Update Status</h3>
-          <p className="text-xs text-slate-400">What are you stitching?</p>
+          <h3 className="text-sm font-bold text-slate-900">{t.order.updateStatus}</h3>
+          <p className="text-xs text-slate-400">{t.order.updateStatusHint}</p>
           <div className="flex items-center gap-2 mt-2">
             <div className="relative flex-1">
               <select
@@ -350,17 +350,17 @@ export default function OrderDetail() {
               }}
               className="px-5 py-3 bg-primary-600 text-white rounded-xl text-sm font-semibold active:bg-primary-700 transition-colors disabled:opacity-40"
             >
-              {statusUpdating ? '...' : 'Update'}
+              {statusUpdating ? '...' : t.order.update}
             </button>
           </div>
         </div>
 
         {/* Due date & payment */}
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-slate-900">Due date & payment</h3>
+          <h3 className="text-sm font-bold text-slate-900">{t.order.dueDatePayment}</h3>
 
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Delivery date</label>
+            <label className="block text-xs text-slate-400 mb-1">{t.order.deliveryDate}</label>
             <input
               type="date"
               value={order.dueDate}
@@ -371,14 +371,14 @@ export default function OrderDetail() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Total amount</label>
-              <div className="px-4 py-3 bg-white rounded-xl border border-slate-200 text-sm font-medium text-slate-900">
+              <label className="block text-xs text-slate-400 mb-1">{t.order.totalAmount}</label>
+              <div dir="ltr" className="px-4 py-3 bg-white rounded-xl border border-slate-200 text-sm font-medium text-slate-900">
                 ₹ {order.totalAmount.toLocaleString('en-IN')}
               </div>
             </div>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Advance paid</label>
-              <div className="px-4 py-3 bg-white rounded-xl border border-slate-200 text-sm font-medium text-slate-900">
+              <label className="block text-xs text-slate-400 mb-1">{t.order.advancePaid}</label>
+              <div dir="ltr" className="px-4 py-3 bg-white rounded-xl border border-slate-200 text-sm font-medium text-slate-900">
                 ₹ {order.paidAmount.toLocaleString('en-IN')}
               </div>
             </div>
@@ -389,9 +389,9 @@ export default function OrderDetail() {
             <div className="flex items-center justify-between px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl">
               <div className="flex items-center gap-2 text-sm text-amber-700">
                 <AlertCircle size={16} />
-                <span>Balance due on delivery</span>
+                <span>{t.order.balanceDueOnDelivery}</span>
               </div>
-              <span className="text-sm font-bold text-amber-700">₹{pending.toLocaleString('en-IN')}</span>
+              <span dir="ltr" className="text-sm font-bold text-amber-700">₹{pending.toLocaleString('en-IN')}</span>
             </div>
           )}
 
@@ -405,7 +405,7 @@ export default function OrderDetail() {
                     <span className="text-slate-500">{formatDateShort(p.date)}</span>
                     {p.note && <span className="text-slate-400 ml-2">({p.note})</span>}
                   </div>
-                  <span className="font-semibold text-primary-700">+₹{p.amount.toLocaleString('en-IN')}</span>
+                  <span dir="ltr" className="font-semibold text-primary-700">+₹{p.amount.toLocaleString('en-IN')}</span>
                 </div>
               ))}
             </div>
@@ -418,7 +418,7 @@ export default function OrderDetail() {
               className="flex items-center gap-2 text-sm font-semibold text-slate-600"
             >
               <Plus size={16} />
-              Add Pending Payment
+              {t.order.addPendingPayment}
             </button>
           )}
 
@@ -495,13 +495,13 @@ export default function OrderDetail() {
             </div>
           ) : (
             <div className="text-center py-4">
-              <p className="text-xs text-slate-400 mb-2">No measurements recorded</p>
+              <p className="text-xs text-slate-400 mb-2">{t.order.noMeasurements}</p>
               {customer && (
                 <button
                   onClick={() => navigate(`/customers/${customer.id}/measurements/new?garment=${order.garmentType}&order=${order.id}`)}
                   className="text-xs font-semibold text-primary-600"
                 >
-                  + Add measurements
+                  + {t.order.addMeasurements}
                 </button>
               )}
             </div>
@@ -559,7 +559,7 @@ export default function OrderDetail() {
           <div className="flex items-center justify-between py-2">
             <div className="flex items-center gap-2">
               <Camera size={14} className="text-slate-400" />
-              <span className="text-sm text-slate-400">Fabric photo not added</span>
+              <span className="text-sm text-slate-400">{t.order.fabricNotAdded}</span>
             </div>
             <button
               onClick={() => fabricPhotoInputRef.current?.click()}
@@ -598,7 +598,7 @@ export default function OrderDetail() {
           <div className="flex items-center justify-between py-2">
             <div className="flex items-center gap-2">
               <Camera size={14} className="text-slate-400" />
-              <span className="text-sm text-slate-400">Finished garment photo not added</span>
+              <span className="text-sm text-slate-400">{t.order.finishedNotAdded}</span>
             </div>
             {(order.status === 'ready' || order.status === 'delivered') ? (
               <button
@@ -609,7 +609,7 @@ export default function OrderDetail() {
                 {photoUploading ? '...' : t.order.addPhoto}
               </button>
             ) : (
-              <span className="text-[11px] text-slate-300">Available at ready status</span>
+              <span className="text-[11px] text-slate-300">{t.order.availableAtReady}</span>
             )}
           </div>
         )}

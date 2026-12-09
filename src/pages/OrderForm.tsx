@@ -501,9 +501,9 @@ export default function OrderForm() {
                     <div className="flex items-center justify-between px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl">
                       <div className="flex items-center gap-2 text-sm text-amber-700">
                         <AlertCircle size={16} />
-                        <span>Balance due on delivery</span>
+                        <span>{t.order.balanceDueOnDelivery}</span>
                       </div>
-                      <span className="text-sm font-bold text-amber-700">₹{balance.toLocaleString('en-IN')}</span>
+                      <span dir="ltr" className="text-sm font-bold text-amber-700">₹{balance.toLocaleString('en-IN')}</span>
                     </div>
                   );
                 }

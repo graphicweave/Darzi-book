@@ -14,17 +14,17 @@ import ScrollPills from '../components/ScrollPills';
 import MeasuringTape from '../components/MeasuringTape';
 import { formatDateShort } from '../utils/formatDate';
 
-function dueDateLabel(dueDate: string | null, status: string): { text: string; urgent: boolean } {
-  if (status === 'delivered') return { text: `Delivered`, urgent: false };
-  if (status === 'ready') return { text: 'Ready for pickup', urgent: false };
-  if (!dueDate) return { text: 'In progress', urgent: false };
+function dueDateLabel(dueDate: string | null, status: string, t: any): { text: string; urgent: boolean } {
+  if (status === 'delivered') return { text: t.status.delivered, urgent: false };
+  if (status === 'ready') return { text: t.order.readyForPickup, urgent: false };
+  if (!dueDate) return { text: t.order.inProgress, urgent: false };
   const now = new Date();
   const due = new Date(dueDate + 'T00:00:00');
   const diffDays = Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-  if (diffDays < 0) return { text: `Overdue`, urgent: true };
-  if (diffDays === 0) return { text: 'Due today', urgent: true };
-  if (diffDays === 1) return { text: 'Due tomorrow', urgent: true };
-  return { text: `Due ${formatDateShort(dueDate)}`, urgent: false };
+  if (diffDays < 0) return { text: t.order.overdue, urgent: true };
+  if (diffDays === 0) return { text: t.order.dueToday, urgent: true };
+  if (diffDays === 1) return { text: t.order.dueTomorrow, urgent: true };
+  return { text: `${t.order.duePrefix} ${formatDateShort(dueDate)}`, urgent: false };
 }
 
 const AVATAR_COLORS = [
@@ -88,7 +88,7 @@ export default function Orders() {
                 <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Search by name or phone"
+                  placeholder={t.order.searchPlaceholder}
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
@@ -96,7 +96,7 @@ export default function Orders() {
               </div>
               <button onClick={() => setShowFilters(v => !v)} className="flex items-center gap-1.5 shrink-0 px-3 py-2.5 text-xs font-medium text-slate-500">
                 <SlidersHorizontal size={14} className="text-slate-400" />
-                Filters
+                {t.order.filters}
               </button>
             </div>
 
@@ -208,19 +208,19 @@ export default function Orders() {
                 const displayName = garmentDisplayName(order.garmentType, apiGarments, t);
                 const qty = (order as any).quantity ?? 1;
                 const garmentLine = `${displayName} × ${qty}`;
-                const dueInfo = dueDateLabel(order.dueDate, order.status);
+                const dueInfo = dueDateLabel(order.dueDate, order.status, t);
                 const color = avatarColor(customerName);
 
                 let paymentLabel = '';
                 let paymentCls = 'text-slate-400';
                 if (balance <= 0) {
-                  paymentLabel = 'Fully paid';
+                  paymentLabel = t.order.fullyPaid;
                   paymentCls = 'text-slate-400';
                 } else if (order.paidAmount > 0) {
-                  paymentLabel = `₹${order.paidAmount.toLocaleString('en-IN')} paid`;
+                  paymentLabel = `₹${order.paidAmount.toLocaleString('en-IN')} ${t.order.paidSuffix}`;
                   paymentCls = 'text-slate-400';
                 } else {
-                  paymentLabel = `₹${balance.toLocaleString('en-IN')} due`;
+                  paymentLabel = `₹${balance.toLocaleString('en-IN')} ${t.order.dueSuffix}`;
                   paymentCls = 'text-rose-500';
                 }
 
@@ -251,8 +251,8 @@ export default function Orders() {
                         <span className={dueInfo.urgent ? 'text-rose-500 font-semibold' : 'text-slate-400'}>{dueInfo.text}</span>
                       </div>
                       <div className="text-right">
-                        <span className="text-sm font-bold text-slate-900">₹{order.totalAmount.toLocaleString('en-IN')}</span>
-                        <p className={`text-[10px] ${paymentCls}`}>{paymentLabel}</p>
+                        <span dir="ltr" className="text-sm font-bold text-slate-900">₹{order.totalAmount.toLocaleString('en-IN')}</span>
+                        <p dir="ltr" className={`text-[10px] ${paymentCls}`}>{paymentLabel}</p>
                       </div>
                     </div>
                   </button>
@@ -294,7 +294,7 @@ export default function Orders() {
                     <div className="flex items-center justify-between mt-3 pt-2 border-t border-slate-50">
                       <StatusBadge status={order.status} />
                       <div className="flex items-center gap-3 text-right">
-                        {balance > 0 && <span className="text-xs text-rose-500 font-semibold">₹{balance.toLocaleString('en-IN')}</span>}
+                        {balance > 0 && <span dir="ltr" className="text-xs text-rose-500 font-semibold">₹{balance.toLocaleString('en-IN')}</span>}
                         {order.dueDate && <div className="flex items-center gap-1 text-xs text-slate-400">
                           <Calendar size={11} />
                           {formatDateShort(order.dueDate)}
@@ -329,7 +329,7 @@ export default function Orders() {
           className="flex items-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-full active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"
         >
           <Plus size={18} />
-          New order
+          {t.order.newOrder}
         </button>
       </div>
     </div>

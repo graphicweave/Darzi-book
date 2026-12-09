@@ -183,7 +183,7 @@ export default function KarigarDetailOwner() {
               </div>
               <div className="flex gap-3 text-xs text-slate-400">
                 <span>{t.order.dueDate}: {formatDate(order.dueDate)}</span>
-                <span>₹{order.totalAmount}</span>
+                <span dir="ltr">₹{order.totalAmount}</span>
               </div>
             </div>
           ))}

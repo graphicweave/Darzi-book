@@ -241,7 +241,7 @@ export default function CustomerDetail() {
           </div>
           <div className="w-px h-8 bg-slate-200" />
           <div className="text-center">
-            <div className="text-xl font-bold text-rose-500">₹{outstandingAmount > 0 ? outstandingAmount.toLocaleString('en-IN') : '0'}</div>
+            <div dir="ltr" className="text-xl font-bold text-rose-500">₹{outstandingAmount > 0 ? outstandingAmount.toLocaleString('en-IN') : '0'}</div>
             <div className="text-[11px] text-slate-400">Outstanding</div>
           </div>
         </div>
@@ -492,7 +492,7 @@ export default function CustomerDetail() {
                           </div>
                           <div className="flex flex-col items-end gap-1 ml-3 shrink-0">
                             <StatusBadge status={order.status} />
-                            <span className="text-sm font-bold text-slate-900">₹{order.totalAmount.toLocaleString('en-IN')}</span>
+                            <span dir="ltr" className="text-sm font-bold text-slate-900">₹{order.totalAmount.toLocaleString('en-IN')}</span>
                           </div>
                         </div>
                       </button>

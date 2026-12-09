@@ -161,16 +161,16 @@ export default function KarigarOrderDetail() {
         <div className="flex gap-4 text-xs">
           <div>
             <span className="text-slate-400">{t.order.totalAmount}: </span>
-            <span className="font-semibold text-slate-700">₹{order.totalAmount}</span>
+            <span dir="ltr" className="font-semibold text-slate-700">₹{order.totalAmount}</span>
           </div>
           <div>
             <span className="text-slate-400">{t.studio.paid}: </span>
-            <span className="font-semibold text-emerald-600">₹{totalPaid}</span>
+            <span dir="ltr" className="font-semibold text-emerald-600">₹{totalPaid}</span>
           </div>
           {balance > 0 && (
             <div>
               <span className="text-slate-400">{t.studio.balance}: </span>
-              <span className="font-semibold text-red-500">₹{balance}</span>
+              <span dir="ltr" className="font-semibold text-red-500">₹{balance}</span>
             </div>
           )}
         </div>

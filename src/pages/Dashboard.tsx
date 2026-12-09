@@ -111,9 +111,9 @@ export default function Dashboard() {
             <div className="mb-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="text-3xl font-bold text-slate-900">₹ {formatAmount(periodStats?.totalRevenue ?? stats?.totalRevenue ?? 0)}</span>
+                  <span dir="ltr" className="text-3xl font-bold text-slate-900">₹ {formatAmount(periodStats?.totalRevenue ?? stats?.totalRevenue ?? 0)}</span>
                   <div className="flex items-center gap-1.5 mt-1">
-                    <span className="text-xs text-slate-400">Total Revenue</span>
+                    <span className="text-xs text-slate-400">{t.dashboard.totalRevenue}</span>
                     {revenueGrowth !== null && (
                       <span className={`text-xs font-semibold ${revenueGrowth >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
                         <TrendingUp size={10} className="inline" /> {revenueGrowth > 0 ? '+' : ''}{revenueGrowth}%
@@ -308,7 +308,7 @@ function StatCard({ icon, bg, iconBg, value, label, valueColor, labelColor, smal
           {icon}
         </div>
       </div>
-      <div className={`${small ? 'text-sm truncate' : 'text-2xl'} font-bold ${valueColor}`}>{value}</div>
+      <div dir={typeof value === 'string' && value.includes('₹') ? 'ltr' : undefined} className={`${small ? 'text-sm truncate' : 'text-2xl'} font-bold ${valueColor}`}>{value}</div>
       <div className={`text-xs ${labelColor} font-medium`}>{label}</div>
     </div>
   );
