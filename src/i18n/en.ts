@@ -33,6 +33,7 @@ const en = {
     viewAll: 'View all',
     shopPerformance: 'Shop performance',
     topServices: 'Top services',
+    newService: 'New service',
   },
 
   customer: {

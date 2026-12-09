@@ -35,6 +35,7 @@ const ur: Translations = {
     viewAll: 'سب دیکھیں',
     shopPerformance: 'دکان کی کارکردگی',
     topServices: 'مقبول خدمات',
+    newService: 'نئی سروس',
   },
 
   customer: {

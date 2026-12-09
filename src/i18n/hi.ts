@@ -35,6 +35,7 @@ const hi: Translations = {
     viewAll: 'सभी देखें',
     shopPerformance: 'दुकान का प्रदर्शन',
     topServices: 'लोकप्रिय सेवाएं',
+    newService: 'नई सेवा',
   },
 
   customer: {

@@ -150,7 +150,7 @@ export default function Dashboard() {
             <QuickAction
               icon={<Scissors size={20} className="text-rose-500" />}
               iconBg="bg-rose-50"
-              label={'New service'}
+              label={t.dashboard.newService}
               onClick={() => navigate('/services/new')}
             />
           </div>
@@ -268,7 +268,7 @@ export default function Dashboard() {
             className="flex-1 flex items-center justify-center gap-2 py-3 bg-white border-2 border-rose-200 text-rose-600 rounded-xl hover:bg-rose-50 transition-colors font-semibold text-sm"
           >
             <Scissors size={18} />
-            {'New service'}
+            {t.dashboard.newService}
           </button>
         </div>
 
