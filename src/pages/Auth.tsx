@@ -268,7 +268,7 @@ export default function Auth() {
           <div className="absolute top-0 left-0 right-0 h-48 bg-gradient-to-b from-emerald-50/80 via-emerald-50/40 to-transparent pointer-events-none" />
           <MeasuringTape />
 
-          <div className="px-5 pt-4 pb-2 relative z-10 flex items-center justify-between">
+          <div className="px-5 pt-4 pb-2 relative z-10 flex items-center justify-between max-w-lg mx-auto w-full">
             <button
               onClick={() => {
                 if (showBusinessPicker) { setShowBusinessPicker(false); return; }
@@ -336,7 +336,7 @@ export default function Auth() {
 
           {/* Back button + header for signup/forgot */}
           {(isSignup || mode === 'forgot') && (
-            <div className="px-5 relative z-10">
+            <div className="px-5 relative z-10 max-w-lg mx-auto w-full">
               <div className="pt-4 pb-2 flex items-center justify-between">
                 <button
                   onClick={() => {
@@ -359,7 +359,7 @@ export default function Auth() {
             </div>
           )}
 
-          <div className={`flex-1 px-5 pb-8 relative z-10 ${!isSignup && mode !== 'forgot' ? 'flex flex-col justify-center' : ''}`}>
+          <div className={`flex-1 px-5 pb-8 relative z-10 max-w-lg mx-auto w-full ${!isSignup && mode !== 'forgot' ? 'flex flex-col justify-center' : ''}`}>
             {/* Login header — logo + tagline */}
             {mode === 'login' && (
               <div className="pb-8 flex-shrink-0 text-center">
