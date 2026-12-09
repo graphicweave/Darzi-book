@@ -863,6 +863,7 @@ function OrderCard({ order, garments, customerName, customerPhone, tailor, t }: 
             customer={{ name: customerName, phone: customerPhone }}
             tailor={{ name: tailor.name, shopName: tailor.shopName }}
             familyMember={order.familyMember}
+            upiId={tailor.upiId}
             onClose={() => setShowReceipt(false)}
           />
         </div>

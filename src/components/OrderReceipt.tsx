@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { X, Download, Share2, Scissors, Loader2 } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { toPng } from 'html-to-image';
 import { useI18n } from '../i18n/context';
 import { useAuth } from '../auth/context';
@@ -34,10 +35,11 @@ interface ReceiptProps {
   customer: { name: string; phone: string };
   tailor?: { name: string; shopName?: string | null } | null;
   familyMember?: { name: string } | null;
+  upiId?: string | null;
   onClose: () => void;
 }
 
-export default function OrderReceipt({ order, customer, tailor, familyMember, onClose }: ReceiptProps) {
+export default function OrderReceipt({ order, customer, tailor, familyMember, upiId, onClose }: ReceiptProps) {
   const { t } = useI18n();
   const { user } = useAuth();
   const shopName = tailor?.shopName || user?.shopName || null;
@@ -196,6 +198,22 @@ export default function OrderReceipt({ order, customer, tailor, familyMember, on
             <span>{t.order.expectedReady}: {formatDate(order.dueDate)}</span>
             <span className="capitalize">{t.status[order.status as keyof typeof t.status]}</span>
           </div>
+
+          {/* UPI QR Code — only when balance due and UPI configured */}
+          {upiId && balance > 0 && (() => {
+            const payeeName = shopName || tailorName || 'DarziBook';
+            const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${balance.toFixed(2)}&cu=INR`;
+            return (
+              <div className="text-center mb-3 pt-3 border-t border-slate-100">
+                <p className="text-xs font-semibold text-slate-700 mb-2">{t.upi.scanToPay}</p>
+                <div className="inline-block bg-white p-2 rounded-xl border border-slate-200">
+                  <QRCodeSVG value={upiUri} size={120} level="M" />
+                </div>
+                <p className="text-[10px] text-slate-400 mt-1.5 font-mono">{upiId}</p>
+                <p dir="ltr" className="text-xs font-semibold text-slate-600 mt-0.5">₹{balance.toLocaleString('en-IN')}</p>
+              </div>
+            );
+          })()}
 
           {/* Footer */}
           <div className="text-center pt-3 border-t-2 border-dashed border-slate-200">

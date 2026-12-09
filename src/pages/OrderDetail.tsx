@@ -4,7 +4,7 @@ import {
   Ruler, Plus, ChevronLeft, AlertCircle,
   Trash2, Mic, Play, Pause, Camera, X, UsersRound, RefreshCw, MessageCircle, Receipt, ChevronDown
 } from 'lucide-react';
-import { useOrderLoading, useVoiceNote, useGarments, updateOrderStatus, addPayment, deleteOrder, uploadOrderPhoto, removeOrderPhoto, uploadFabricPhoto, removeFabricPhoto, useStudioMembers, assignOrder } from '../hooks/useDB';
+import { useOrderLoading, useVoiceNote, useGarments, useUpiId, updateOrderStatus, addPayment, deleteOrder, uploadOrderPhoto, removeOrderPhoto, uploadFabricPhoto, removeFabricPhoto, useStudioMembers, assignOrder } from '../hooks/useDB';
 import { imageUrl } from '../api/client';
 import { ORDER_STATUS_KEYS } from '../data/garments';
 import { useAuth } from '../auth/context';
@@ -37,6 +37,7 @@ export default function OrderDetail() {
   const orderParam = id;
   const { data: order, loading: _loading } = useOrderLoading(orderParam);
   const apiGarments = useGarments();
+  const { data: upiData } = useUpiId();
   const voiceNote = useVoiceNote('order', order?.id);
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -663,6 +664,7 @@ export default function OrderDetail() {
           }}
           customer={customer}
           familyMember={familyMember}
+          upiId={upiData?.upiId}
           onClose={() => setShowReceipt(false)}
         />
       )}

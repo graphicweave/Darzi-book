@@ -565,6 +565,7 @@ const en = {
 
   upi: {
     payViaUpi: 'Pay via UPI',
+    scanToPay: 'Scan to pay balance',
     scanQr: 'Scan QR code or copy UPI ID',
     copyUpi: 'Copy UPI ID',
     copied: 'Copied!',

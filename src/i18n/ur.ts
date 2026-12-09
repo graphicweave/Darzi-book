@@ -566,6 +566,7 @@ const ur: Translations = {
 
   upi: {
     payViaUpi: 'UPI سے ادائیگی',
+    scanToPay: 'بقایا ادا کرنے کے لیے سکین کریں',
     scanQr: 'QR کوڈ سکین کریں یا UPI آئی ڈی کاپی کریں',
     copyUpi: 'UPI آئی ڈی کاپی کریں',
     copied: 'کاپی ہوگئی!',
