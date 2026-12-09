@@ -222,7 +222,7 @@ export function useOrdersLoading(filters?: { status?: OrderStatus; customerId?: 
   return { data: allOrders, loading };
 }
 
-export function useOrder(id: number | undefined) {
+export function useOrder(id: string | number | undefined) {
   return useApiQuery<Order & {
     customer: Customer;
     familyMember: FamilyMember | null;
@@ -231,7 +231,7 @@ export function useOrder(id: number | undefined) {
   }>(id ? `/orders/${id}` : null);
 }
 
-export function useOrderLoading(id: number | undefined) {
+export function useOrderLoading(id: string | number | undefined) {
   return useApiLoading<Order & {
     customer: Customer;
     familyMember: FamilyMember | null;
@@ -392,7 +392,7 @@ export async function deleteMeasurement(id: number) {
 export async function addOrder(data: Omit<Order, 'id' | 'createdAt' | 'updatedAt'>) {
   const result = await api.post('/api/tailor/orders', data);
   notify();
-  return result.id;
+  return result as { id: number; orderNumber: string };
 }
 
 export async function updateOrder(id: number, data: Partial<Order>) {

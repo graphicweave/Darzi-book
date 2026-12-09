@@ -164,12 +164,12 @@ export default function KarigarDetailOwner() {
           {filteredOrders.map((order: any) => (
             <div
               key={order.id}
-              onClick={() => navigate(`/orders/${order.id}`)}
+              onClick={() => navigate(`/orders/${order.orderNumber || order.id}`)}
               className="bg-white border border-slate-200 rounded-2xl p-4 active:bg-slate-50 transition-colors cursor-pointer"
             >
               <div className="flex items-start justify-between mb-1.5">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-slate-800">#{order.id} · {order.garmentType}</p>
+                  <p className="text-sm font-bold text-slate-800">{order.orderNumber || `#${order.id}`} · {order.garmentType}</p>
                   <p className="text-xs text-slate-500 mt-0.5">
                     {order.customer?.name}
                     {order.familyMember && (

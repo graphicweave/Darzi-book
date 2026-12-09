@@ -227,7 +227,7 @@ export default function Orders() {
                 return (
                   <button
                     key={order.id}
-                    onClick={() => navigate(`/orders/${order.id}`)}
+                    onClick={() => navigate(`/orders/${order.orderNumber || order.id}`)}
                     className="w-full bg-white rounded-2xl border border-slate-100 p-4 active:bg-slate-50 transition-colors text-left"
                   >
                     <div className="flex items-start gap-3">
@@ -238,7 +238,7 @@ export default function Orders() {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2 min-w-0">
                             <span className="text-sm font-bold text-slate-900 truncate">{customerName}</span>
-                            <span className="text-xs text-slate-400 shrink-0">#{order.id}</span>
+                            <span className="text-xs text-slate-400 shrink-0">{order.orderNumber || `#${order.id}`}</span>
                           </div>
                           <StatusBadge status={order.status} />
                         </div>
@@ -273,7 +273,7 @@ export default function Orders() {
                 return (
                   <button
                     key={order.id}
-                    onClick={() => navigate(`/orders/${order.id}`)}
+                    onClick={() => navigate(`/orders/${order.orderNumber || order.id}`)}
                     className="bg-white rounded-2xl border border-slate-100 hover:bg-slate-50 transition-colors text-left p-4"
                   >
                     <div className="flex items-start gap-3">
@@ -286,7 +286,7 @@ export default function Orders() {
                             {customerName}
                             {familyMemberName && <span className="text-xs font-normal text-primary-600 ml-1">— {familyMemberName}</span>}
                           </span>
-                          <span className="text-xs text-slate-400 shrink-0 ml-2">#{order.id}</span>
+                          <span className="text-xs text-slate-400 shrink-0 ml-2">{order.orderNumber || `#${order.id}`}</span>
                         </div>
                         <p className="text-xs text-slate-500 mt-0.5">{displayName}</p>
                       </div>

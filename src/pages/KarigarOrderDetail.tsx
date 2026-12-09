@@ -94,7 +94,7 @@ export default function KarigarOrderDetail() {
       <div className="bg-white border border-slate-200 rounded-2xl p-4 mb-3">
         <div className="flex items-start justify-between mb-2">
           <div>
-            <p className="text-base font-bold text-slate-800">#{order.id} · {order.garmentType}</p>
+            <p className="text-base font-bold text-slate-800">{(order as any).orderNumber || `#${order.id}`} · {order.garmentType}</p>
             <p className="text-xs text-slate-400 mt-0.5">{t.order.dueDate}: {formatDate(order.dueDate)}</p>
           </div>
           <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${statusColors[order.status] || 'bg-slate-100 text-slate-500'}`}>

@@ -34,10 +34,10 @@ function avatarColor(name: string) {
 
 export default function OrderDetail() {
   const { id } = useParams();
-  const orderId = Number(id);
-  const { data: order, loading: _loading } = useOrderLoading(orderId);
+  const orderParam = id;
+  const { data: order, loading: _loading } = useOrderLoading(orderParam);
   const apiGarments = useGarments();
-  const voiceNote = useVoiceNote('order', orderId);
+  const voiceNote = useVoiceNote('order', order?.id);
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useI18n();
@@ -67,7 +67,7 @@ export default function OrderDetail() {
   useEffect(() => {
     try {
       const pending = sessionStorage.getItem('darzi-wa-prompt');
-      if (pending === String(orderId) && order?.status === 'ready') {
+      if (pending === String(order?.id) && order?.status === 'ready') {
         sessionStorage.removeItem('darzi-wa-prompt');
         setTimeout(() => setShowWhatsAppPrompt(true), 300);
       }
@@ -118,7 +118,7 @@ export default function OrderDetail() {
     const lines: string[] = [];
     lines.push(`🧵 *${shop}*`);
     lines.push(`━━━━━━━━━━━━━━━━`);
-    lines.push(`📋 *${t.order.order} #${orderId}*`);
+    lines.push(`📋 *${t.order.order} ${order.orderNumber || '#' + order.id}*`);
     lines.push('');
     lines.push(`👤 ${t.customer.customer}: *${custName}*`);
     lines.push(`👔 ${t.order.garmentLabel}: *${gName}*`);
@@ -164,7 +164,7 @@ export default function OrderDetail() {
   async function handleAddPayment() {
     const amt = parseFloat(paymentAmount);
     if (!amt || amt <= 0) return;
-    await addPayment({ orderId, amount: amt, date: new Date(), note: paymentNote.trim() });
+    await addPayment({ orderId: order!.id!, amount: amt, date: new Date(), note: paymentNote.trim() });
     setPaymentAmount('');
     setPaymentNote('');
     setShowPayment(false);
@@ -200,30 +200,30 @@ export default function OrderDetail() {
     const file = e.target.files?.[0];
     if (!file) return;
     setPhotoUploading(true);
-    try { await uploadOrderPhoto(orderId, file); toast(t.toast.photoUploaded); } catch { toast(t.toast.photoFailed); }
+    try { await uploadOrderPhoto(order!.id!, file); toast(t.toast.photoUploaded); } catch { toast(t.toast.photoFailed); }
     setPhotoUploading(false);
     if (photoInputRef.current) photoInputRef.current.value = '';
   }
 
   async function handlePhotoRemove() {
-    try { await removeOrderPhoto(orderId); toast(t.toast.photoRemoved); } catch { toast(t.toast.photoFailed); }
+    try { await removeOrderPhoto(order!.id!); toast(t.toast.photoRemoved); } catch { toast(t.toast.photoFailed); }
   }
 
   async function handleFabricPhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setFabricPhotoUploading(true);
-    try { await uploadFabricPhoto(orderId, file); toast(t.toast.photoUploaded); } catch { toast(t.toast.photoFailed); }
+    try { await uploadFabricPhoto(order!.id!, file); toast(t.toast.photoUploaded); } catch { toast(t.toast.photoFailed); }
     setFabricPhotoUploading(false);
     if (fabricPhotoInputRef.current) fabricPhotoInputRef.current.value = '';
   }
 
   async function handleFabricPhotoRemove() {
-    try { await removeFabricPhoto(orderId); toast(t.toast.photoRemoved); } catch { toast(t.toast.photoFailed); }
+    try { await removeFabricPhoto(order!.id!); toast(t.toast.photoRemoved); } catch { toast(t.toast.photoFailed); }
   }
 
   async function handleDelete() {
-    await deleteOrder(orderId);
+    await deleteOrder(order!.id!);
     toast(t.toast.orderDeleted);
     navigate('/orders', { replace: true });
   }
@@ -338,9 +338,9 @@ export default function OrderDetail() {
                 if (!selectedStatus || selectedStatus === order.status) return;
                 setStatusUpdating(true);
                 try {
-                  await updateOrderStatus(orderId, selectedStatus);
+                  await updateOrderStatus(order!.id!, selectedStatus);
                   if (selectedStatus === 'ready') {
-                    try { sessionStorage.setItem('darzi-wa-prompt', String(orderId)); } catch {}
+                    try { sessionStorage.setItem('darzi-wa-prompt', String(order!.id)); } catch {}
                   }
                   toast(t.toast.orderStatusUpdated);
                   setSelectedStatus(null);
@@ -498,7 +498,7 @@ export default function OrderDetail() {
               <p className="text-xs text-slate-400 mb-2">No measurements recorded</p>
               {customer && (
                 <button
-                  onClick={() => navigate(`/customers/${customer.id}/measurements/new?garment=${order.garmentType}&order=${orderId}`)}
+                  onClick={() => navigate(`/customers/${customer.id}/measurements/new?garment=${order.garmentType}&order=${order.id}`)}
                   className="text-xs font-semibold text-primary-600"
                 >
                   + Add measurements
@@ -519,7 +519,7 @@ export default function OrderDetail() {
               value={order.assignedTo?.id ?? ''}
               onChange={async (e) => {
                 const val = e.target.value ? Number(e.target.value) : null;
-                await assignOrder(orderId, val);
+                await assignOrder(order!.id!, val);
                 toast(val ? t.studio.orderAssigned : t.studio.orderUnassigned);
               }}
               className="w-full px-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -651,7 +651,8 @@ export default function OrderDetail() {
       {showReceipt && customer && (
         <OrderReceipt
           order={{
-            id: orderId,
+            id: order.id!,
+            orderNumber: order.orderNumber,
             garmentType: order.garmentType,
             garmentName: garmentDisplayName(order.garmentType, apiGarments, t),
             dueDate: order.dueDate,

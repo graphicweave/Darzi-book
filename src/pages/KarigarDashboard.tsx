@@ -95,7 +95,7 @@ export default function KarigarDashboard() {
       ) : (
         <div className="space-y-3">
           {orders.map(order => (
-            <OrderCard key={order.id} order={order} t={t} toast={toast} onTap={() => navigate(`/orders/${order.id}`)} />
+            <OrderCard key={order.id} order={order} t={t} toast={toast} onTap={() => navigate(`/orders/${(order as any).orderNumber || order.id}`)} />
           ))}
           {hasMore && (
             <button
@@ -140,7 +140,7 @@ function OrderCard({ order, t, toast, onTap }: { order: KarigarOrder; t: any; to
     <div className="bg-white border border-slate-200 rounded-2xl p-4 active:bg-slate-50 transition-colors cursor-pointer" onClick={onTap}>
       <div className="flex items-start justify-between mb-2">
         <div className="min-w-0">
-          <p className="text-sm font-bold text-slate-800">#{order.id} · {order.garmentType}</p>
+          <p className="text-sm font-bold text-slate-800">{(order as any).orderNumber || `#${order.id}`} · {order.garmentType}</p>
           <p className="text-xs text-slate-500 mt-0.5">
             {order.customer.name}
             {order.familyMember && (

@@ -25,3 +25,5 @@ dist-ssr
 .env
 .vercel
 .env*
+deploy.sh
+darzibook-release-key.jks

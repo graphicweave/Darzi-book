@@ -22,6 +22,7 @@ async function nativeSaveAndShare(base64: string, fileName: string, title?: stri
 interface ReceiptProps {
   order: {
     id: number;
+    orderNumber?: string | null;
     garmentType: string;
     garmentName: string;
     dueDate: string;
@@ -46,7 +47,8 @@ export default function OrderReceipt({ order, customer, tailor, familyMember, on
   const balance = order.totalAmount - order.paidAmount;
   const [downloading, setDownloading] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const fileName = `DarziBook-Receipt-${order.id}.png`;
+  const orderLabel = order.orderNumber || `#${order.id}`;
+  const fileName = `DarziBook-Receipt-${order.orderNumber || order.id}.png`;
 
   async function captureReceipt(): Promise<string | null> {
     if (!receiptRef.current) return null;
@@ -91,14 +93,14 @@ export default function OrderReceipt({ order, customer, tailor, familyMember, on
       if (!dataUrl) { setSharing(false); return; }
 
       if (isNativeApp) {
-        await nativeSaveAndShare(dataUrl.split(',')[1], fileName, `${t.order.receipt} #${order.id}`);
+        await nativeSaveAndShare(dataUrl.split(',')[1], fileName, `${t.order.receipt} ${orderLabel}`);
       } else {
         const res = await fetch(dataUrl);
         const blob = await res.blob();
         const file = new File([blob], fileName, { type: 'image/png' });
 
         if (navigator.share && navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ files: [file], title: `${t.order.receipt} #${order.id}` });
+          await navigator.share({ files: [file], title: `${t.order.receipt} ${orderLabel}` });
         } else {
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
@@ -146,7 +148,7 @@ export default function OrderReceipt({ order, customer, tailor, familyMember, on
 
           {/* Bill info */}
           <div className="flex justify-between text-xs text-slate-500 mb-3">
-            <span>{t.order.billNo}: #{order.id}</span>
+            <span>{t.order.billNo}: {orderLabel}</span>
             <span>{t.order.orderDate}: {formatDate(order.createdAt)}</span>
           </div>
 

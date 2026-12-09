@@ -52,6 +52,7 @@ export interface Measurement {
 
 export interface Order {
   id?: number;
+  orderNumber?: string | null;
   customerId: number;
   familyMemberId: number | null;
   garmentType: string;

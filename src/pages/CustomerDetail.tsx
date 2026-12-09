@@ -477,7 +477,7 @@ export default function CustomerDetail() {
                     return (
                       <button
                         key={order.id}
-                        onClick={() => navigate(`/orders/${order.id}`)}
+                        onClick={() => navigate(`/orders/${(order as any).orderNumber || order.id}`)}
                         className="w-full py-3.5 active:bg-slate-50 transition-colors text-left"
                       >
                         <div className="flex items-start justify-between">
@@ -487,7 +487,7 @@ export default function CustomerDetail() {
                               {personLabel && <span className="text-xs font-normal text-primary-600 ml-1">— {personLabel}</span>}
                             </span>
                             <div className="flex items-center gap-1.5 mt-1 text-xs text-slate-400">
-                              <span>{dueLabel} · #{order.id}</span>
+                              <span>{dueLabel} · {(order as any).orderNumber || `#${order.id}`}</span>
                             </div>
                           </div>
                           <div className="flex flex-col items-end gap-1 ml-3 shrink-0">

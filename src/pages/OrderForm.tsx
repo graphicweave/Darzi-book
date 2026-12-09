@@ -146,7 +146,7 @@ export default function OrderForm() {
       }
     }
 
-    const orderId = await addOrder({
+    const newOrder = await addOrder({
       customerId,
       familyMemberId,
       garmentType,
@@ -163,15 +163,15 @@ export default function OrderForm() {
     });
 
     if (fabricPhoto) {
-      await uploadFabricPhoto(orderId as number, fabricPhoto);
+      await uploadFabricPhoto(newOrder.id, fabricPhoto);
     }
 
     if (voiceBlob) {
-      await addVoiceNote({ entityType: 'order', entityId: orderId as number, audio: voiceBlob, duration: voiceDuration });
+      await addVoiceNote({ entityType: 'order', entityId: newOrder.id, audio: voiceBlob, duration: voiceDuration });
     }
 
     toast(t.toast.orderCreated);
-    navigate(`/orders/${orderId}`, { replace: true });
+    navigate(`/orders/${newOrder.orderNumber || newOrder.id}`, { replace: true });
     } finally {
       setSaving(false);
     }
