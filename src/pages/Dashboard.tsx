@@ -195,25 +195,84 @@ export default function Dashboard() {
       <div className="hidden md:block px-0 pt-8">
         <TrialBanner />
 
+        {/* Header row: greeting + search + bell */}
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-xl font-bold text-slate-900">{getGreeting()}, {user?.name?.split(' ')[0] || ''}</h1>
+            <p className="text-xs text-slate-400 mt-0.5">{formatTodayDate()} · DarziBook</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <form onSubmit={e => { e.preventDefault(); handleSearch(); }} className="relative">
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder={t.dashboard.searchPlaceholder}
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                className="w-64 pl-9 pr-4 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
+              />
+            </form>
+            <button onClick={() => navigate('/orders?status=overdue')} className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center relative hover:bg-slate-200 transition-colors">
+              <Bell size={18} className="text-slate-600" />
+              {(stats?.overdueCount ?? 0) > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-500 rounded-full text-[9px] text-white flex items-center justify-center font-bold">{stats!.overdueCount}</span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Revenue */}
+        {(stats?.totalRevenue ?? 0) > 0 && (
+          <div className="mb-6">
+            <div className="flex items-start justify-between">
+              <div>
+                <span dir="ltr" className="text-3xl font-bold text-slate-900">₹ {formatAmount(periodStats?.totalRevenue ?? stats?.totalRevenue ?? 0)}</span>
+                <div className="flex items-center gap-1.5 mt-1">
+                  <span className="text-xs text-slate-400">{t.dashboard.totalRevenue}</span>
+                  {revenueGrowth !== null && (
+                    <span className={`text-xs font-semibold ${revenueGrowth >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                      <TrendingUp size={10} className="inline" /> {revenueGrowth > 0 ? '+' : ''}{revenueGrowth}%
+                    </span>
+                  )}
+                </div>
+              </div>
+              <button
+                onClick={() => setPeriod(p => p === 'all' ? 'month' : p === 'month' ? 'year' : 'all')}
+                className="flex items-center gap-1 px-3 py-1.5 bg-slate-100 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-200 transition-colors"
+              >
+                {period === 'all' ? t.dashboard.allTime : period === 'month' ? t.dashboard.thisMonth : t.dashboard.thisYear}
+                <ChevronDown size={14} />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Quick actions */}
-        <div className="flex gap-3 mb-5">
+        <div className="flex gap-3 mb-6">
           <button
             onClick={() => navigate('/customers/new')}
-            className="flex-1 flex items-center justify-center gap-2 py-3 bg-primary-600 text-white rounded-xl active:bg-primary-700 md:hover:bg-primary-700 transition-colors shadow-sm font-semibold text-sm"
+            className="flex-1 flex items-center justify-center gap-2 py-3 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors shadow-sm font-semibold text-sm"
           >
             <UserPlus size={18} />
             {t.dashboard.addCustomer}
           </button>
           <button
             onClick={() => navigate('/orders/new')}
-            className="flex-1 flex items-center justify-center gap-2 py-3 bg-white border-2 border-primary-200 text-primary-700 rounded-xl active:bg-primary-50 md:hover:bg-primary-50 transition-colors font-semibold text-sm"
+            className="flex-1 flex items-center justify-center gap-2 py-3 bg-white border-2 border-primary-200 text-primary-700 rounded-xl hover:bg-primary-50 transition-colors font-semibold text-sm"
           >
             <Plus size={18} />
             {t.dashboard.newOrder}
           </button>
+          <button
+            onClick={() => navigate('/services/new')}
+            className="flex-1 flex items-center justify-center gap-2 py-3 bg-white border-2 border-rose-200 text-rose-600 rounded-xl hover:bg-rose-50 transition-colors font-semibold text-sm"
+          >
+            <Scissors size={18} />
+            {'New service'}
+          </button>
         </div>
 
-        {/* Stats */}
+        {/* Stats row */}
         <div className="grid grid-cols-4 gap-4 mb-6">
           <StatCard icon={<Users size={16} className="text-primary-700" />} bg="bg-primary-50" iconBg="bg-primary-100" value={stats?.totalCustomers ?? 0} label={t.dashboard.customers} valueColor="text-primary-800" labelColor="text-primary-600" />
           <StatCard icon={<Clock size={16} className="text-amber-600" />} bg="bg-amber-50" iconBg="bg-amber-100" value={stats?.pendingOrders ?? 0} label={t.dashboard.inProgress} valueColor="text-amber-700" labelColor="text-amber-600" />
@@ -221,26 +280,39 @@ export default function Dashboard() {
           <StatCard icon={<IndianRupee size={16} className="text-rose-500" />} bg="bg-rose-50" iconBg="bg-rose-100" value={`₹${formatAmount(stats?.pendingAmount ?? 0)}`} label={t.dashboard.pendingAmount} valueColor="text-rose-600" labelColor="text-rose-500" />
         </div>
 
-        {stats?.overdueCount != null && stats.overdueCount > 0 && (
-          <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 mb-6">
-            <div className="flex items-center gap-2 mb-2">
-              <AlertCircle size={18} className="text-rose-600" />
-              <span className="text-sm font-semibold text-rose-700">{t.dashboard.overdue}</span>
+        {/* Alerts */}
+        <div className="grid grid-cols-2 gap-4 mb-6">
+          {stats?.overdueCount != null && stats.overdueCount > 0 && (
+            <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <AlertCircle size={18} className="text-rose-600" />
+                <span className="text-sm font-semibold text-rose-700">{t.dashboard.overdue}</span>
+              </div>
+              <p className="text-sm text-rose-600">{t.dashboard.ordersOverdue.replace('{count}', String(stats.overdueCount))}</p>
             </div>
-            <p className="text-sm text-rose-600">{t.dashboard.ordersOverdue.replace('{count}', String(stats.overdueCount))}</p>
-          </div>
-        )}
+          )}
 
-        {stats?.dueTodayCount != null && stats.dueTodayCount > 0 && (
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6">
-            <div className="flex items-center gap-2 mb-2">
-              <AlertCircle size={18} className="text-amber-600" />
-              <span className="text-sm font-semibold text-amber-700">{t.dashboard.dueToday}</span>
+          {stats?.dueTodayCount != null && stats.dueTodayCount > 0 && (
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <AlertCircle size={18} className="text-amber-600" />
+                <span className="text-sm font-semibold text-amber-700">{t.dashboard.dueToday}</span>
+              </div>
+              <p className="text-sm text-amber-600">{t.dashboard.ordersDueToday.replace('{count}', String(stats.dueTodayCount))}</p>
             </div>
-            <p className="text-sm text-amber-600">{t.dashboard.ordersDueToday.replace('{count}', String(stats.dueTodayCount))}</p>
-          </div>
-        )}
+          )}
+        </div>
 
+        {/* Order Pipeline + Top Services side by side */}
+        <div className="grid grid-cols-2 gap-4 mb-6">
+          <OrderPipeline stats={stats} t={t} onViewAll={() => navigate('/orders')} onStatusClick={(status) => navigate(`/orders?status=${status}`)} />
+          <TopServices stats={periodStats ?? stats} months={months} t={t} onViewAll={() => navigate('/services')} />
+        </div>
+
+        {/* Shop Performance chart */}
+        <ShopPerformance months={months} totalCustomers={monthlyData?.totalCustomers ?? 0} totalOrders={monthlyData?.totalOrders ?? 0} t={t} />
+
+        {/* Analytics detail */}
         {stats && (stats.totalOrders > 0 || stats.totalMeasurements > 0) && (
           <div className="mb-6">
             <div className="flex items-center justify-between gap-3 mb-3">
