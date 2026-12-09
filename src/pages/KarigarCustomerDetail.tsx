@@ -42,7 +42,7 @@ export default function KarigarCustomerDetail() {
         <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-primary-600 font-semibold mb-4">
           <ArrowLeft size={16} /> {t.common.back}
         </button>
-        <p className="text-sm text-slate-500">Customer not found</p>
+        <p className="text-sm text-slate-500">{t.studio.customerNotFound}</p>
       </div>
     );
   }

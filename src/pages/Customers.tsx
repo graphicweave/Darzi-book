@@ -62,7 +62,7 @@ export default function Customers() {
                 <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Search by name or phone"
+                  placeholder={t.order.searchPlaceholder}
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
@@ -70,7 +70,7 @@ export default function Customers() {
               </div>
               <button onClick={() => setShowFilters(v => !v)} className="flex items-center gap-1.5 shrink-0 px-3 py-2.5 text-xs font-medium text-slate-500">
                 <SlidersHorizontal size={14} className="text-slate-400" />
-                Filters
+                {t.order.filters}
               </button>
             </div>
 
@@ -186,22 +186,22 @@ export default function Customers() {
 
                 let badge: { text: string; cls: string } | null = null;
                 if (customer.readyCount > 0) {
-                  badge = { text: `${customer.readyCount} ready`, cls: 'bg-emerald-50 text-emerald-700' };
+                  badge = { text: `${customer.readyCount} ${t.customer.readyBadge}`, cls: 'bg-emerald-50 text-emerald-700' };
                 } else if (customer.dueAmount > 0) {
-                  badge = { text: 'Due', cls: 'bg-amber-50 text-amber-700' };
+                  badge = { text: t.customer.dueBadge, cls: 'bg-amber-50 text-amber-700' };
                 } else if (customer.orderCount === 0) {
-                  badge = { text: 'New', cls: 'bg-teal-50 text-teal-700' };
+                  badge = { text: t.customer.newBadge, cls: 'bg-teal-50 text-teal-700' };
                 }
 
                 let subtitle = '';
                 if (customer.dueAmount > 0 && filter === 'dues') {
-                  subtitle = `${customer.orderCount} orders · Due ₹${new Intl.NumberFormat('en-IN').format(customer.dueAmount)}`;
+                  subtitle = `${customer.orderCount} ${t.order.title} · ${t.order.duePrefix} ₹${new Intl.NumberFormat('en-IN').format(customer.dueAmount)}`;
                 } else if (lastStr) {
-                  subtitle = `${customer.orderCount} orders · Last order ${lastStr}`;
+                  subtitle = `${customer.orderCount} ${t.order.title} · ${lastStr}`;
                 } else if (customer.orderCount > 0) {
-                  subtitle = `${customer.orderCount} orders`;
+                  subtitle = `${customer.orderCount} ${t.order.title}`;
                 } else {
-                  subtitle = `${customer.orderCount} orders · New customer`;
+                  subtitle = `${customer.orderCount} ${t.order.title} · ${t.customer.newCustomerBtn}`;
                 }
 
                 return (
@@ -242,7 +242,7 @@ export default function Customers() {
                         <span className="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center">
                           <Plus size={12} className="text-slate-400" />
                         </span>
-                        Add Order
+                        {t.order.addOrder}
                       </button>
                     </div>
                   </div>
@@ -277,13 +277,13 @@ export default function Customers() {
                     </div>
                     <div className="flex items-center justify-between mt-3 pt-2 border-t border-slate-50">
                       <span className="text-xs font-medium text-slate-500">
-                        {customer.orderCount} {customer.orderCount === 1 ? 'order' : 'orders'}
+                        {customer.orderCount} {customer.orderCount === 1 ? t.customer.orderSingular : t.customer.orderPlural}
                       </span>
                       <span
                         onClick={e => { e.stopPropagation(); navigate(`/orders/new?customer=${customer.id}`); }}
                         className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600"
                       >
-                        <Plus size={14} /> Add Order
+                        <Plus size={14} /> {t.order.addOrder}
                       </span>
                     </div>
                   </button>
@@ -314,7 +314,7 @@ export default function Customers() {
           className="flex items-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-full active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"
         >
           <Plus size={18} />
-          New customer
+          {t.customer.newCustomerBtn}
         </button>
       </div>
     </div>

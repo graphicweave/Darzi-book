@@ -9,7 +9,7 @@ const LANGUAGES: { value: Lang; native: string; english: string }[] = [
 ];
 
 export default function LanguagePicker({ onDone }: { onDone: () => void }) {
-  const { lang, setLang } = useI18n();
+  const { lang, setLang, t } = useI18n();
   const [open, setOpen] = useState(false);
 
   function pick(l: Lang) {
@@ -43,7 +43,7 @@ export default function LanguagePicker({ onDone }: { onDone: () => void }) {
       {/* Choose language */}
       <div className="flex items-center gap-2 text-white/80 mb-4">
         <Globe size={16} />
-        <span className="text-sm font-medium">Choose your language</span>
+        <span className="text-sm font-medium">{t.settings.chooseLanguage}</span>
       </div>
 
       {/* Dropdown */}

@@ -40,7 +40,7 @@ export default function KarigarDetailOwner() {
         <button onClick={() => navigate('/team')} className="flex items-center gap-1 text-sm text-primary-600 font-semibold mb-4">
           <ArrowLeft size={16} /> {t.studio.myTeam}
         </button>
-        <p className="text-sm text-slate-500">Karigar not found</p>
+        <p className="text-sm text-slate-500">{t.studio.karigarNotFound}</p>
       </div>
     );
   }
@@ -93,7 +93,7 @@ export default function KarigarDetailOwner() {
           )}
           <div className="flex items-center gap-1.5 text-xs text-slate-400">
             <User size={12} />
-            Joined {formatDate(karigar.createdAt)}
+            {t.studio.joined} {formatDate(karigar.createdAt)}
           </div>
         </div>
       </div>

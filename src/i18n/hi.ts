@@ -58,6 +58,11 @@ const hi: Translations = {
     outstanding: 'बकाया',
     recentOrders: 'हाल के ऑर्डर',
     newCustomerBtn: 'नया ग्राहक',
+    readyBadge: 'तैयार',
+    dueBadge: 'बकाया',
+    newBadge: 'नया',
+    orderSingular: 'ऑर्डर',
+    orderPlural: 'ऑर्डर',
   },
 
   family: {
@@ -163,6 +168,8 @@ const hi: Translations = {
     measurementRequired: 'कम से कम एक नाप ज़रूरी है',
     continueWith: 'जारी रखें',
     saved: 'सेव हुआ',
+    addNewCustomer: 'नया ग्राहक जोड़ें',
+    addOrder: 'ऑर्डर जोड़ें',
     whatsAppMessage: '🧵 *ऑर्डर अपडेट — {shop}*\n\nनमस्ते {customer},\nआपका *{garment}* ऑर्डर अब: *{status}*\n📅 तारीख: {due}\n💰 कुल: ₹{total}\n💳 चुकाया: ₹{paid}\n📊 बकाया: ₹{balance}\n\nधन्यवाद!\n— {shop}',
   },
 
@@ -542,6 +549,9 @@ const hi: Translations = {
     measurementFieldsDesc: 'हर बार जब आप यह ऑर्डर लें, पूछे जाएंगे',
     garmentIconDesc: 'आपको और आपके कारीगरों को पहचानने में मदद करता है',
     chooseLanguage: 'अपनी भाषा चुनें',
+    uploadGarmentPhoto: 'कपड़े की फ़ोटो अपलोड करें',
+    addMeasurementFieldBtn: 'नाप फ़ील्ड जोड़ें',
+    inchesUnit: 'इंच',
     measurementFieldCount: '{count} नाप फ़ील्ड',
   },
 
@@ -823,6 +833,9 @@ const hi: Translations = {
     ownerSubExpired: 'स्टूडियो सब्सक्रिप्शन समाप्त',
     ownerSubExpiredDesc: 'स्टूडियो मालिक की सब्सक्रिप्शन समाप्त हो गई है। काम जारी रखने के लिए उनसे संपर्क करें।',
     karigarNotFound: 'कारीगर नहीं मिला',
+    customerNotFound: 'ग्राहक नहीं मिला',
+    orderNotFound: 'ऑर्डर नहीं मिला',
+    joined: 'जुड़े',
   },
 
   toast: {

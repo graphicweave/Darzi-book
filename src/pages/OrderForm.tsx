@@ -120,7 +120,7 @@ export default function OrderForm() {
       if (!isNaN(n) && n > 0) numValues[k] = n;
     }
     if (Object.keys(numValues).length === 0) {
-      setMeasurementError('At least one measurement is required');
+      setMeasurementError(t.order.measurementRequired);
       return;
     }
     setMeasurementError('');
@@ -197,7 +197,7 @@ export default function OrderForm() {
                   onClick={() => navigate(-1)}
                   className="text-sm font-medium text-slate-500"
                 >
-                  Cancel
+                  {t.common.cancel}
                 </button>
               </div>
 
@@ -206,7 +206,7 @@ export default function OrderForm() {
                   <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="Search by name or phone"
+                    placeholder={t.order.searchPlaceholder}
                     value={customerSearch}
                     onChange={e => setCustomerSearch(e.target.value)}
                     className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
@@ -223,7 +223,7 @@ export default function OrderForm() {
                 className="flex items-center gap-2 mt-4 text-sm font-semibold text-primary-600"
               >
                 <Plus size={18} className="text-primary-600" />
-                Add a new customer
+                {t.order.addNewCustomer}
               </button>
             </div>
 
@@ -283,7 +283,7 @@ export default function OrderForm() {
                   onClick={handleContinueWithCustomer}
                   className="w-full py-3.5 bg-primary-600 text-white rounded-2xl font-semibold text-sm active:bg-primary-700 transition-colors shadow-lg shadow-primary-600/25"
                 >
-                  Continue with {selectedCustomerName || '...'}
+                  {t.order.continueWith} {selectedCustomerName || '...'}
                 </button>
               </div>
             )}
@@ -358,7 +358,7 @@ export default function OrderForm() {
                     <label className="text-sm font-semibold text-slate-700">{t.measurement.title}</label>
                   </div>
                   {measurementSource === 'existing' && (
-                    <span className="text-[10px] font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">Saved</span>
+                    <span className="text-[10px] font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">{t.order.saved}</span>
                   )}
                 </div>
 

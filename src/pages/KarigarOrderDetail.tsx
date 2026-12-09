@@ -43,7 +43,7 @@ export default function KarigarOrderDetail() {
         <button onClick={() => navigate('/', { replace: true })} className="flex items-center gap-1 text-sm text-primary-600 font-semibold mb-4">
           <ArrowLeft size={16} /> {t.studio.backToOrders}
         </button>
-        <p className="text-sm text-slate-500">Order not found</p>
+        <p className="text-sm text-slate-500">{t.studio.orderNotFound}</p>
       </div>
     );
   }

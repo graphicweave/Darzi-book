@@ -367,7 +367,7 @@ export default function Auth() {
                   <Scissors size={80} className="text-primary-800 mx-auto" strokeWidth={1.2} />
                 </div>
                 <p className="text-sm text-slate-500 leading-relaxed px-6">
-                  Your entire tailoring business in your pocket.{'\n'}customers, measurements, orders, payments &amp; team.
+                  {t.auth.loginTagline}
                 </p>
               </div>
             )}
@@ -514,12 +514,12 @@ export default function Auth() {
               {/* Enter Your Name — signup only */}
               {isSignup && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Enter Your Name</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1.5">{t.auth.enterName}</label>
                   <input
                     type="text"
                     value={name}
                     onChange={e => { setName(e.target.value); clearFieldError('name'); }}
-                    placeholder="Full Name"
+                    placeholder={t.auth.fullNamePlaceholder}
                     className={`w-full px-4 py-3 rounded-xl border ${fieldBorder('name')} focus:outline-none text-sm transition-colors`}
                   />
                   {fieldErrors.name && <p className="text-xs text-red-500 mt-1">{fieldErrors.name}</p>}
@@ -529,12 +529,12 @@ export default function Auth() {
               {/* Shop Name — tailor signup only */}
               {isSignup && isTailor && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Shop Name</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1.5">{t.auth.shopNameLabel}</label>
                   <input
                     type="text"
                     value={shopName}
                     onChange={e => { setShopName(e.target.value); clearFieldError('shopName'); }}
-                    placeholder="Your Shop Name"
+                    placeholder={t.auth.shopNamePlaceholder}
                     className={`w-full px-4 py-3 rounded-xl border ${fieldBorder('shopName')} focus:outline-none text-sm transition-colors`}
                   />
                   {fieldErrors.shopName && <p className="text-xs text-red-500 mt-1">{fieldErrors.shopName}</p>}
@@ -543,7 +543,7 @@ export default function Auth() {
 
               {/* Phone Number */}
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1.5">Phone Number</label>
+                <label className="block text-xs font-medium text-slate-500 mb-1.5">{t.auth.phoneLabel}</label>
                 <input
                   type="tel"
                   inputMode="numeric"
@@ -557,7 +557,7 @@ export default function Auth() {
 
               {/* Enter Pin */}
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1.5">Enter Pin</label>
+                <label className="block text-xs font-medium text-slate-500 mb-1.5">{t.auth.enterPin}</label>
                 <div className="relative">
                   <input
                     type={showPin ? 'text' : 'password'}
@@ -585,7 +585,7 @@ export default function Auth() {
                       onClick={() => { setMode('forgot'); setError(''); setFieldErrors({}); }}
                       className="text-sm font-semibold text-primary-600"
                     >
-                      Forgot PIN ?
+                      {t.auth.forgotPin}
                     </button>
                   </div>
                 )}
@@ -594,7 +594,7 @@ export default function Auth() {
               {/* Confirm Pin — signup only */}
               {isSignup && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Confirm Pin</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1.5">{t.auth.confirmPinLabel}</label>
                   <div className="relative">
                     <input
                       type={showPin ? 'text' : 'password'}
@@ -620,14 +620,14 @@ export default function Auth() {
               {/* Shop Address — signup only */}
               {isSignup && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Shop Address</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1.5">{t.auth.shopAddressLabel}</label>
                   <div className="relative">
                     <MapPin size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
                       value={address}
                       onChange={e => { setAddress(e.target.value); clearFieldError('address'); }}
-                      placeholder="Enter you Shop Address"
+                      placeholder={t.auth.shopAddressPlaceholder}
                       className={`w-full pl-10 pr-4 py-3 rounded-xl border ${fieldBorder('address')} focus:outline-none text-sm transition-colors`}
                     />
                   </div>
@@ -685,13 +685,13 @@ export default function Auth() {
               {/* Toggle mode */}
               <div className="pt-5">
                 <p className="text-center text-sm text-slate-500">
-                  {mode === 'login' ? "Don't have an account?" : 'Already have an account?'}{' '}
+                  {mode === 'login' ? t.auth.noAccount : t.auth.haveAccount}{' '}
                   <button
                     type="button"
                     onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); setFieldErrors({}); if (mode === 'signup') setBusinessType(null); }}
                     className="font-bold text-primary-600"
                   >
-                    {mode === 'login' ? 'Sign Up' : 'Login'}
+                    {mode === 'login' ? t.auth.signUpLink : t.auth.loginLink}
                   </button>
                 </p>
               </div>

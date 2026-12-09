@@ -57,6 +57,11 @@ const en = {
     outstanding: 'Outstanding',
     recentOrders: 'Recent orders',
     newCustomerBtn: 'New customer',
+    readyBadge: 'ready',
+    dueBadge: 'Due',
+    newBadge: 'New',
+    orderSingular: 'order',
+    orderPlural: 'orders',
   },
 
   family: {
@@ -162,6 +167,8 @@ const en = {
     measurementRequired: 'At least one measurement is required',
     continueWith: 'Continue with',
     saved: 'Saved',
+    addNewCustomer: 'Add a new customer',
+    addOrder: 'Add Order',
     whatsAppMessage: '🧵 *Order Update — {shop}*\n\nHi {customer},\nYour *{garment}* order is now: *{status}*\n📅 Due: {due}\n💰 Total: ₹{total}\n💳 Paid: ₹{paid}\n📊 Balance: ₹{balance}\n\nThank you!\n— {shop}',
   },
 
@@ -541,6 +548,9 @@ const en = {
     measurementFieldsDesc: 'Asked every time you take this order',
     garmentIconDesc: 'Helps you and your karigars identify it',
     chooseLanguage: 'Choose your language',
+    uploadGarmentPhoto: 'Upload garment photo',
+    addMeasurementFieldBtn: 'Add measurement field',
+    inchesUnit: 'inches',
     measurementFieldCount: '{count} measurement fields',
   },
 
@@ -868,6 +878,9 @@ const en = {
     ownerSubExpired: 'Studio Subscription Expired',
     ownerSubExpiredDesc: 'The studio owner\'s subscription has expired. Please ask them to renew so you can continue working.',
     karigarNotFound: 'Karigar not found',
+    customerNotFound: 'Customer not found',
+    orderNotFound: 'Order not found',
+    joined: 'Joined',
   },
 
   toast: {

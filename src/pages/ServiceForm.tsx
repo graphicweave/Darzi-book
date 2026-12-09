@@ -54,7 +54,7 @@ export default function ServiceForm() {
             <button onClick={() => navigate('/services')} className="p-2 -ml-2 rounded-xl active:bg-slate-200 transition-colors">
               <ChevronLeft size={22} />
             </button>
-            <h1 className="text-lg font-bold text-slate-900">Edit Service</h1>
+            <h1 className="text-lg font-bold text-slate-900">{t.settings.editGarment || 'Edit Service'}</h1>
           </div>
         </div>
         <DetailLoader />
@@ -177,14 +177,14 @@ export default function ServiceForm() {
                 disabled={uploading}
                 className="px-3 py-1.5 bg-white/90 backdrop-blur rounded-lg text-xs font-semibold text-slate-700 active:bg-white transition-colors shadow-sm"
               >
-                Change
+                {t.order.changePhoto}
               </button>
               <button
                 type="button"
                 onClick={() => setImgPath('')}
                 className="px-3 py-1.5 bg-white/90 backdrop-blur rounded-lg text-xs font-semibold text-rose-500 active:bg-white transition-colors shadow-sm"
               >
-                Remove
+                {t.order.removePhoto}
               </button>
             </div>
           </div>
@@ -201,20 +201,20 @@ export default function ServiceForm() {
               <ImagePlus size={28} className="text-slate-400" />
             )}
             <span className="text-sm font-medium text-slate-500">
-              {uploading ? (t.settings.uploading || 'Uploading...') : 'Upload garment photo'}
+              {uploading ? (t.settings.uploading || 'Uploading...') : t.settings.uploadGarmentPhoto}
             </span>
-            <span className="text-xs text-slate-400">Helps you and your karigars identify it</span>
+            <span className="text-xs text-slate-400">{t.settings.garmentIconDesc}</span>
           </button>
         )}
 
         {/* Garment name */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1.5">Garment Name</label>
+          <label className="block text-sm font-medium text-slate-700 mb-1.5">{t.settings.garmentNameLabel}</label>
           <input
             type="text"
             value={name}
             onChange={e => setName(e.target.value)}
-            placeholder="Garment Name"
+            placeholder={t.settings.garmentNamePlaceholder}
             className="w-full px-4 py-3 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
           />
         </div>
@@ -223,8 +223,8 @@ export default function ServiceForm() {
         <div>
           <div className="flex items-center justify-between mb-1">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Measurement fields</h3>
-              <p className="text-xs text-slate-400 mt-0.5">Asked every time you take this order</p>
+              <h3 className="text-sm font-bold text-slate-900">{t.settings.measurementFieldsLabel}</h3>
+              <p className="text-xs text-slate-400 mt-0.5">{t.settings.measurementFieldsDesc}</p>
             </div>
             <span className="text-xs font-semibold text-primary-600">{validFieldsCount} fields</span>
           </div>
@@ -240,7 +240,7 @@ export default function ServiceForm() {
                   placeholder={`Field name (e.g. Chest, Length)`}
                   className="flex-1 text-sm bg-transparent focus:outline-none placeholder:text-slate-400"
                 />
-                <span className="text-xs text-slate-400 shrink-0">inches</span>
+                <span className="text-xs text-slate-400 shrink-0">{t.settings.inchesUnit}</span>
                 <button
                   type="button"
                   onClick={() => removeField(i)}
@@ -258,7 +258,7 @@ export default function ServiceForm() {
             className="flex items-center gap-2 mt-3 w-full justify-center py-3 bg-white rounded-xl border border-dashed border-slate-200 text-sm font-semibold text-slate-600 active:bg-slate-50 transition-colors"
           >
             <Plus size={16} />
-            Add measurement field
+            {t.settings.addMeasurementFieldBtn}
           </button>
 
           {hasNoFields && name.trim() && (

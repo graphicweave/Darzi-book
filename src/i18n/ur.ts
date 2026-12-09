@@ -58,6 +58,11 @@ const ur: Translations = {
     outstanding: 'بقایا',
     recentOrders: 'حالیہ آرڈرز',
     newCustomerBtn: 'نیا گاہک',
+    readyBadge: 'تیار',
+    dueBadge: 'بقایا',
+    newBadge: 'نیا',
+    orderSingular: 'آرڈر',
+    orderPlural: 'آرڈرز',
   },
 
   family: {
@@ -163,6 +168,8 @@ const ur: Translations = {
     measurementRequired: 'کم از کم ایک پیمائش ضروری ہے',
     continueWith: 'جاری رکھیں',
     saved: 'محفوظ',
+    addNewCustomer: 'نیا گاہک شامل کریں',
+    addOrder: 'آرڈر شامل کریں',
     whatsAppMessage: '🧵 *آرڈر اپڈیٹ — {shop}*\n\nالسلام علیکم {customer},\nآپ کا *{garment}* آرڈر اب: *{status}*\n📅 تاریخ: {due}\n💰 کل: ₹{total}\n💳 ادا شدہ: ₹{paid}\n📊 بقایا: ₹{balance}\n\nشکریہ!\n— {shop}',
   },
 
@@ -542,6 +549,9 @@ const ur: Translations = {
     measurementFieldsDesc: 'ہر بار جب آپ یہ آرڈر لیں، پوچھے جائیں گے',
     garmentIconDesc: 'آپ اور آپ کے کاریگروں کو پہچاننے میں مدد کرتا ہے',
     chooseLanguage: 'اپنی زبان منتخب کریں',
+    uploadGarmentPhoto: 'لباس کی تصویر اپ لوڈ کریں',
+    addMeasurementFieldBtn: 'پیمائش کا خانہ شامل کریں',
+    inchesUnit: 'انچ',
     measurementFieldCount: '{count} پیمائش فیلڈز',
   },
 
@@ -823,6 +833,9 @@ const ur: Translations = {
     ownerSubExpired: 'اسٹوڈیو سبسکرپشن ختم',
     ownerSubExpiredDesc: 'اسٹوڈیو مالک کی سبسکرپشن ختم ہو چکی ہے۔ کام جاری رکھنے کے لیے ان سے رابطہ کریں۔',
     karigarNotFound: 'کاریگر نہیں ملا',
+    customerNotFound: 'گاہک نہیں ملا',
+    orderNotFound: 'آرڈر نہیں ملا',
+    joined: 'شامل ہوئے',
   },
 
   toast: {

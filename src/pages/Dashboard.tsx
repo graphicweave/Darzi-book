@@ -94,7 +94,7 @@ export default function Dashboard() {
               <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search customers or orders"
+                placeholder={t.dashboard.searchPlaceholder}
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 bg-slate-50 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
@@ -187,7 +187,7 @@ export default function Dashboard() {
           <TopServices stats={periodStats ?? stats} months={months} t={t} onViewAll={() => navigate('/services')} />
 
           {/* Shop Performance — line chart */}
-          <ShopPerformance months={months} totalCustomers={monthlyData?.totalCustomers ?? 0} totalOrders={monthlyData?.totalOrders ?? 0} />
+          <ShopPerformance months={months} totalCustomers={monthlyData?.totalCustomers ?? 0} totalOrders={monthlyData?.totalOrders ?? 0} t={t} />
         </div>
       </div>
 
@@ -342,7 +342,7 @@ function OrderPipeline({ stats, t, onViewAll }: { stats: any; t: any; onViewAll?
   return (
     <div className="bg-white rounded-2xl border border-slate-100 p-4 mb-5">
       <div className="flex items-center justify-between mb-1">
-        <h3 className="text-base font-bold text-slate-900">Order pipeline</h3>
+        <h3 className="text-base font-bold text-slate-900">{t.dashboard.orderPipeline}</h3>
         {onViewAll && <button onClick={onViewAll} className="text-xs text-primary-600 font-medium px-2 py-1 rounded-lg active:bg-primary-50 transition-colors">View all</button>}
       </div>
       <div className="mb-3">
@@ -385,7 +385,7 @@ function OrderPipeline({ stats, t, onViewAll }: { stats: any; t: any; onViewAll?
 
 /* ── Shop Performance — dual-line chart ── */
 
-function ShopPerformance({ months, totalCustomers, totalOrders }: { months: MonthlyBucket[]; totalCustomers: number; totalOrders: number }) {
+function ShopPerformance({ months, totalCustomers, totalOrders, t }: { months: MonthlyBucket[]; totalCustomers: number; totalOrders: number; t: any }) {
   const [perfMonths, setPerfMonths] = useState<3 | 6>(6);
   if (months.length < 2) return null;
 
@@ -405,7 +405,7 @@ function ShopPerformance({ months, totalCustomers, totalOrders }: { months: Mont
   return (
     <div className="bg-white rounded-2xl border border-slate-100 p-4 mb-5">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-base font-bold text-slate-900">Shop performance</h3>
+        <h3 className="text-base font-bold text-slate-900">{t.dashboard.shopPerformance}</h3>
         <button onClick={() => setPerfMonths(p => p === 6 ? 3 : 6)} className="text-xs text-slate-400 flex items-center gap-1 px-2 py-1 rounded-lg active:bg-slate-100 transition-colors">{perfMonths} months <ChevronDown size={12} /></button>
       </div>
 
@@ -552,7 +552,7 @@ function DualLineChart({ series1, series2, labels, color1, color2 }: {
 
 /* ── Top Services ── */
 
-function TopServices({ stats, months: _months, t: _t, onViewAll }: { stats: any; months: MonthlyBucket[]; t: any; onViewAll?: () => void }) {
+function TopServices({ stats, months: _months, t, onViewAll }: { stats: any; months: MonthlyBucket[]; t: any; onViewAll?: () => void }) {
   const garments: { name: string; count: number }[] = stats?.topGarments ?? (stats?.topGarment ? [stats.topGarment] : []);
   if (garments.length === 0) return null;
 
@@ -563,7 +563,7 @@ function TopServices({ stats, months: _months, t: _t, onViewAll }: { stats: any;
   return (
     <div className="bg-white rounded-2xl border border-slate-100 p-4 mb-5">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-base font-bold text-slate-900">Top services</h3>
+        <h3 className="text-base font-bold text-slate-900">{t.dashboard.topServices}</h3>
         {onViewAll && <button onClick={onViewAll} className="text-xs text-primary-600 font-medium px-2 py-1 rounded-lg active:bg-primary-50 transition-colors">View all</button>}
       </div>
       <div className="space-y-3">
