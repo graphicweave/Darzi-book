@@ -104,7 +104,7 @@ export default function Services() {
                   >
                     <h4 className="text-sm font-bold text-slate-900">{g.name}</h4>
                     <p className="text-xs text-slate-400 mt-0.5">
-                      {fieldsCount} measurement fields
+                      {(t.settings.measurementFieldCount || '{count} measurement fields').replace('{count}', String(fieldsCount))}
                     </p>
                   </button>
                   <button

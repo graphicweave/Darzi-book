@@ -13,6 +13,7 @@ const hi: Translations = {
     tailor: 'दर्ज़ी', customer: 'ग्राहक', next: 'अगला', loadMore: 'और लोड करें',
     close: 'बंद करें', play: 'चलाएं', pause: 'रोकें', stop: 'बंद',
     showPin: 'PIN दिखाएं', hidePin: 'PIN छुपाएं',
+    notFound: 'नहीं मिला',
   },
 
   dashboard: {
@@ -28,6 +29,10 @@ const hi: Translations = {
     overdue: 'देरी वाले ऑर्डर',
     ordersOverdue: '{count} ऑर्डर की तारीख निकल चुकी है',
     quickActions: 'त्वरित कार्य',
+    searchPlaceholder: 'ग्राहक या ऑर्डर खोजें',
+    orderPipeline: 'ऑर्डर पाइपलाइन',
+    shopPerformance: 'दुकान का प्रदर्शन',
+    topServices: 'लोकप्रिय सेवाएं',
   },
 
   customer: {
@@ -48,6 +53,11 @@ const hi: Translations = {
     filterUnpaidTip: 'जिन ग्राहकों की पेमेंट बाकी है',
     filterNoOrders: 'कोई ऑर्डर नहीं',
     filterNoOrdersTip: 'जिन ग्राहकों ने अभी तक कोई ऑर्डर नहीं दिया',
+    totalOrders: 'कुल ऑर्डर',
+    inProgressLabel: 'चल रहा है',
+    outstanding: 'बकाया',
+    recentOrders: 'हाल के ऑर्डर',
+    newCustomerBtn: 'नया ग्राहक',
   },
 
   family: {
@@ -150,6 +160,9 @@ const hi: Translations = {
     duePrefix: 'बाकी',
     searchPlaceholder: 'नाम या फ़ोन से खोजें',
     filters: 'फ़िल्टर',
+    measurementRequired: 'कम से कम एक नाप ज़रूरी है',
+    continueWith: 'जारी रखें',
+    saved: 'सेव हुआ',
     whatsAppMessage: '🧵 *ऑर्डर अपडेट — {shop}*\n\nनमस्ते {customer},\nआपका *{garment}* ऑर्डर अब: *{status}*\n📅 तारीख: {due}\n💰 कुल: ₹{total}\n💳 चुकाया: ₹{paid}\n📊 बकाया: ₹{balance}\n\nधन्यवाद!\n— {shop}',
   },
 
@@ -398,6 +411,18 @@ const hi: Translations = {
     createPin: '4 अंकों का PIN बनाएं',
     signIn: 'साइन इन',
     signUp: 'साइन अप',
+    loginTagline: 'आपका पूरा सिलाई कारोबार आपकी जेब में। ग्राहक, नाप, ऑर्डर, पेमेंट और टीम।',
+    enterName: 'अपना नाम डालें',
+    fullNamePlaceholder: 'पूरा नाम',
+    shopNameLabel: 'दुकान का नाम',
+    shopNamePlaceholder: 'आपकी दुकान का नाम',
+    phoneLabel: 'फ़ोन नंबर',
+    enterPin: 'PIN डालें',
+    confirmPinLabel: 'PIN दोबारा डालें',
+    shopAddressLabel: 'दुकान का पता',
+    shopAddressPlaceholder: 'अपनी दुकान का पता डालें',
+    signUpLink: 'साइन अप',
+    loginLink: 'लॉगिन',
   },
 
   businessType: {
@@ -511,6 +536,13 @@ const hi: Translations = {
     upiSaved: 'UPI ID सेव हो गई',
     upiRemoved: 'UPI ID हटा दी गई',
     removeUpi: 'UPI ID हटाएं',
+    garmentNameLabel: 'कपड़े का नाम',
+    garmentNamePlaceholder: 'कपड़े का नाम',
+    measurementFieldsLabel: 'नाप फ़ील्ड',
+    measurementFieldsDesc: 'हर बार जब आप यह ऑर्डर लें, पूछे जाएंगे',
+    garmentIconDesc: 'आपको और आपके कारीगरों को पहचानने में मदद करता है',
+    chooseLanguage: 'अपनी भाषा चुनें',
+    measurementFieldCount: '{count} नाप फ़ील्ड',
   },
 
   upi: {
@@ -790,6 +822,7 @@ const hi: Translations = {
     balance: 'बाकी',
     ownerSubExpired: 'स्टूडियो सब्सक्रिप्शन समाप्त',
     ownerSubExpiredDesc: 'स्टूडियो मालिक की सब्सक्रिप्शन समाप्त हो गई है। काम जारी रखने के लिए उनसे संपर्क करें।',
+    karigarNotFound: 'कारीगर नहीं मिला',
   },
 
   toast: {

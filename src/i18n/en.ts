@@ -11,6 +11,7 @@ const en = {
     tailor: 'Tailor', customer: 'Customer', next: 'Next', loadMore: 'Load more',
     close: 'Close', play: 'Play', pause: 'Pause', stop: 'Stop',
     showPin: 'Show PIN', hidePin: 'Hide PIN',
+    notFound: 'Not found',
   },
 
   dashboard: {
@@ -26,6 +27,10 @@ const en = {
     overdue: 'Overdue Orders',
     ordersOverdue: '{count} order(s) are past their due date',
     quickActions: 'Quick Actions',
+    searchPlaceholder: 'Search customers or orders',
+    orderPipeline: 'Order pipeline',
+    shopPerformance: 'Shop performance',
+    topServices: 'Top services',
   },
 
   customer: {
@@ -47,6 +52,11 @@ const en = {
     filterUnpaidTip: 'Customers who have pending payments',
     filterNoOrders: 'No orders yet',
     filterNoOrdersTip: 'Customers who haven\'t placed any order yet',
+    totalOrders: 'Total orders',
+    inProgressLabel: 'In progress',
+    outstanding: 'Outstanding',
+    recentOrders: 'Recent orders',
+    newCustomerBtn: 'New customer',
   },
 
   family: {
@@ -149,6 +159,9 @@ const en = {
     duePrefix: 'Due',
     searchPlaceholder: 'Search by name or phone',
     filters: 'Filters',
+    measurementRequired: 'At least one measurement is required',
+    continueWith: 'Continue with',
+    saved: 'Saved',
     whatsAppMessage: '🧵 *Order Update — {shop}*\n\nHi {customer},\nYour *{garment}* order is now: *{status}*\n📅 Due: {due}\n💰 Total: ₹{total}\n💳 Paid: ₹{paid}\n📊 Balance: ₹{balance}\n\nThank you!\n— {shop}',
   },
 
@@ -397,6 +410,18 @@ const en = {
     createPin: 'Create a 4-digit PIN',
     signIn: 'Sign In',
     signUp: 'Sign Up',
+    loginTagline: 'Your entire tailoring business in your pocket. Customers, measurements, orders, payments & team.',
+    enterName: 'Enter Your Name',
+    fullNamePlaceholder: 'Full Name',
+    shopNameLabel: 'Shop Name',
+    shopNamePlaceholder: 'Your Shop Name',
+    phoneLabel: 'Phone Number',
+    enterPin: 'Enter Pin',
+    confirmPinLabel: 'Confirm Pin',
+    shopAddressLabel: 'Shop Address',
+    shopAddressPlaceholder: 'Enter your shop address',
+    signUpLink: 'Sign Up',
+    loginLink: 'Login',
   },
 
   businessType: {
@@ -510,6 +535,13 @@ const en = {
     upiSaved: 'UPI ID saved',
     upiRemoved: 'UPI ID removed',
     removeUpi: 'Remove UPI ID',
+    garmentNameLabel: 'Garment Name',
+    garmentNamePlaceholder: 'Garment Name',
+    measurementFieldsLabel: 'Measurement fields',
+    measurementFieldsDesc: 'Asked every time you take this order',
+    garmentIconDesc: 'Helps you and your karigars identify it',
+    chooseLanguage: 'Choose your language',
+    measurementFieldCount: '{count} measurement fields',
   },
 
   upi: {
@@ -835,6 +867,7 @@ const en = {
     balance: 'Balance',
     ownerSubExpired: 'Studio Subscription Expired',
     ownerSubExpiredDesc: 'The studio owner\'s subscription has expired. Please ask them to renew so you can continue working.',
+    karigarNotFound: 'Karigar not found',
   },
 
   toast: {

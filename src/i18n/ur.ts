@@ -13,6 +13,7 @@ const ur: Translations = {
     tailor: 'درزی', customer: 'گاہک', next: 'اگلا', loadMore: 'مزید لوڈ کریں',
     close: 'بند کریں', play: 'چلائیں', pause: 'روکیں', stop: 'رکیں',
     showPin: 'پن دکھائیں', hidePin: 'پن چھپائیں',
+    notFound: 'نہیں ملا',
   },
 
   dashboard: {
@@ -28,6 +29,10 @@ const ur: Translations = {
     overdue: 'تاخیر والے آرڈرز',
     ordersOverdue: '{count} آرڈر کی تاریخ گزر چکی ہے',
     quickActions: 'فوری اقدامات',
+    searchPlaceholder: 'گاہک یا آرڈرز تلاش کریں',
+    orderPipeline: 'آرڈر پائپ لائن',
+    shopPerformance: 'دکان کی کارکردگی',
+    topServices: 'مقبول خدمات',
   },
 
   customer: {
@@ -48,6 +53,11 @@ const ur: Translations = {
     filterUnpaidTip: 'جن گاہکوں کی ادائیگی باقی ہے',
     filterNoOrders: 'کوئی آرڈر نہیں',
     filterNoOrdersTip: 'جن گاہکوں نے ابھی تک کوئی آرڈر نہیں دیا',
+    totalOrders: 'کل آرڈرز',
+    inProgressLabel: 'جاری ہے',
+    outstanding: 'بقایا',
+    recentOrders: 'حالیہ آرڈرز',
+    newCustomerBtn: 'نیا گاہک',
   },
 
   family: {
@@ -150,6 +160,9 @@ const ur: Translations = {
     duePrefix: 'واجب',
     searchPlaceholder: 'نام یا فون سے تلاش کریں',
     filters: 'فلٹرز',
+    measurementRequired: 'کم از کم ایک پیمائش ضروری ہے',
+    continueWith: 'جاری رکھیں',
+    saved: 'محفوظ',
     whatsAppMessage: '🧵 *آرڈر اپڈیٹ — {shop}*\n\nالسلام علیکم {customer},\nآپ کا *{garment}* آرڈر اب: *{status}*\n📅 تاریخ: {due}\n💰 کل: ₹{total}\n💳 ادا شدہ: ₹{paid}\n📊 بقایا: ₹{balance}\n\nشکریہ!\n— {shop}',
   },
 
@@ -398,6 +411,18 @@ const ur: Translations = {
     createPin: '4 ہندسوں کا PIN بنائیں',
     signIn: 'سائن ان',
     signUp: 'سائن اپ',
+    loginTagline: 'آپ کا پورا سلائی کاروبار آپ کی جیب میں۔ گاہک، پیمائشیں، آرڈرز، ادائیگیاں اور ٹیم۔',
+    enterName: 'اپنا نام درج کریں',
+    fullNamePlaceholder: 'پورا نام',
+    shopNameLabel: 'دکان کا نام',
+    shopNamePlaceholder: 'آپ کی دکان کا نام',
+    phoneLabel: 'فون نمبر',
+    enterPin: 'پن درج کریں',
+    confirmPinLabel: 'پن کی تصدیق',
+    shopAddressLabel: 'دکان کا پتہ',
+    shopAddressPlaceholder: 'اپنی دکان کا پتہ درج کریں',
+    signUpLink: 'سائن اپ',
+    loginLink: 'لاگ ان',
   },
 
   businessType: {
@@ -511,6 +536,13 @@ const ur: Translations = {
     upiSaved: 'UPI آئی ڈی محفوظ ہوگئی',
     upiRemoved: 'UPI آئی ڈی ہٹا دی گئی',
     removeUpi: 'UPI آئی ڈی ہٹائیں',
+    garmentNameLabel: 'لباس کا نام',
+    garmentNamePlaceholder: 'لباس کا نام',
+    measurementFieldsLabel: 'پیمائش فیلڈز',
+    measurementFieldsDesc: 'ہر بار جب آپ یہ آرڈر لیں، پوچھے جائیں گے',
+    garmentIconDesc: 'آپ اور آپ کے کاریگروں کو پہچاننے میں مدد کرتا ہے',
+    chooseLanguage: 'اپنی زبان منتخب کریں',
+    measurementFieldCount: '{count} پیمائش فیلڈز',
   },
 
   upi: {
@@ -790,6 +822,7 @@ const ur: Translations = {
     balance: 'باقی',
     ownerSubExpired: 'اسٹوڈیو سبسکرپشن ختم',
     ownerSubExpiredDesc: 'اسٹوڈیو مالک کی سبسکرپشن ختم ہو چکی ہے۔ کام جاری رکھنے کے لیے ان سے رابطہ کریں۔',
+    karigarNotFound: 'کاریگر نہیں ملا',
   },
 
   toast: {
