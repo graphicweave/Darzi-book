@@ -487,6 +487,7 @@ const en = {
     editGarment: 'Edit Garment',
     newGarment: 'New Garment',
     addGarment: 'Add Garment',
+    searchServices: 'Search services',
     deleteGarmentTitle: 'Delete Garment?',
     deleteGarmentMessage: '"{name}" will be permanently deleted.',
     uploadImage: 'Upload Image',

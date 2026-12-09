@@ -488,6 +488,7 @@ const ur: Translations = {
     editGarment: 'لباس میں ترمیم',
     newGarment: 'نیا لباس',
     addGarment: 'لباس شامل کریں',
+    searchServices: 'خدمات تلاش کریں',
     deleteGarmentTitle: 'لباس حذف کریں؟',
     deleteGarmentMessage: '"{name}" مستقل طور پر حذف ہو جائے گا۔',
     uploadImage: 'تصویر اپ لوڈ',

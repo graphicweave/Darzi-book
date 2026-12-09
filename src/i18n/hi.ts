@@ -488,6 +488,7 @@ const hi: Translations = {
     editGarment: 'कपड़ा बदलें',
     newGarment: 'नया कपड़ा',
     addGarment: 'कपड़ा जोड़ें',
+    searchServices: 'सेवाएं खोजें',
     deleteGarmentTitle: 'कपड़ा हटाएं?',
     deleteGarmentMessage: '"{name}" हमेशा के लिए हट जाएगा।',
     uploadImage: 'फ़ोटो अपलोड',
