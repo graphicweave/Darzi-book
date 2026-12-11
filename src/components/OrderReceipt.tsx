@@ -61,7 +61,6 @@ export default function OrderReceipt({ order, customer, tailor, familyMember, up
         cacheBust: true,
       });
     } catch (err) {
-      console.error('Capture error:', err);
       return null;
     }
   }
@@ -82,8 +81,8 @@ export default function OrderReceipt({ order, customer, tailor, familyMember, up
         link.click();
         document.body.removeChild(link);
       }
-    } catch (err) {
-      console.error('Download error:', err);
+    } catch {
+      // download failed
     }
     setDownloading(false);
   }
@@ -114,8 +113,8 @@ export default function OrderReceipt({ order, customer, tailor, familyMember, up
           URL.revokeObjectURL(url);
         }
       }
-    } catch (err) {
-      console.error('Share error:', err);
+    } catch {
+      // share failed
     }
     setSharing(false);
   }

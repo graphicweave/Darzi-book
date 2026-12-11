@@ -109,5 +109,7 @@ export const api = {
 export function imageUrl(path: string | null | undefined): string | null {
   if (!path) return null;
   if (path.startsWith('http')) return path;
-  return `${API_URL}${path}`;
+  const token = localStorage.getItem('darzibook-token');
+  const sep = path.includes('?') ? '&' : '?';
+  return `${API_URL}${path}${token ? `${sep}token=${encodeURIComponent(token)}` : ''}`;
 }

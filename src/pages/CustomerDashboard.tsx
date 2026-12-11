@@ -57,8 +57,8 @@ export default function CustomerDashboard() {
         ]);
         setStats(s);
         setTailors(tl);
-      } catch (e) {
-        console.error('Failed to load customer data:', e);
+      } catch {
+        // load failed
       } finally {
         setLoading(false);
       }

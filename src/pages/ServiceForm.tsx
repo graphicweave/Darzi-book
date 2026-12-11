@@ -69,8 +69,8 @@ export default function ServiceForm() {
     try {
       const path = await uploadGarmentImage(file);
       setImgPath(path);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // upload failed silently
     } finally {
       setUploading(false);
     }
@@ -121,8 +121,8 @@ export default function ServiceForm() {
           navigate('/services', { replace: true });
         }
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // save failed silently
     } finally {
       setSaving(false);
     }

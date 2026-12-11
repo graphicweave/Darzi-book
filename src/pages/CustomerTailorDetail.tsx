@@ -83,8 +83,8 @@ export default function CustomerTailorDetail() {
       setTailor(data.tailor);
       setCustomer(data.customer);
       setGarments(data.garments ?? []);
-    } catch (e) {
-      console.error(e);
+    } catch {
+      // load failed
     } finally {
       setLoading(false);
     }
@@ -517,8 +517,8 @@ function CustomerFamilyForm({ tailorId, existing, onSaved, onCancel, t }: {
         });
       }
       onSaved();
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // save failed
     } finally {
       setSaving(false);
     }
@@ -624,8 +624,8 @@ function CustomerMeasurementForm({ tailorId, familyMembers, customerName, garmen
         });
       }
       onSaved();
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // save failed
     } finally {
       setSaving(false);
     }
