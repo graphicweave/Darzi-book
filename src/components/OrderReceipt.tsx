@@ -204,7 +204,8 @@ export default function OrderReceipt({ order, customer, tailor, familyMember, up
             const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${balance.toFixed(2)}&cu=INR`;
             return (
               <div className="text-center mb-3 pt-3 border-t border-slate-100">
-                <p className="text-xs font-semibold text-slate-700 mb-2">{t.upi.scanToPay}</p>
+                <p className="text-xs font-semibold text-slate-700 mb-1">{t.upi.scanToPay}</p>
+                <p className="text-sm font-bold text-slate-900 mb-2">{payeeName}</p>
                 <div className="inline-block bg-white p-2 rounded-xl border border-slate-200">
                   <QRCodeSVG value={upiUri} size={120} level="M" />
                 </div>
