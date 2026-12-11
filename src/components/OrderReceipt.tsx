@@ -206,9 +206,14 @@ export default function OrderReceipt({ order, customer, tailor, familyMember, up
               <div className="text-center mb-3 pt-3 border-t border-slate-100">
                 <p className="text-xs font-semibold text-slate-700 mb-2">{t.upi.scanToPay}</p>
                 <div className="inline-block bg-white p-2 rounded-xl border border-slate-200 relative">
-                  <QRCodeSVG value={upiUri} size={140} level="H" />
+                  <QRCodeSVG
+                    value={upiUri}
+                    size={140}
+                    level="H"
+                    imageSettings={{ src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>', width: 56, height: 18, excavate: true }}
+                  />
                   <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <span className="bg-white px-1.5 py-0.5 text-[8px] font-bold text-slate-800 leading-tight text-center max-w-[60px] truncate">{payeeName}</span>
+                    <span className="text-[9px] font-extrabold text-emerald-700 leading-none text-center max-w-[54px] truncate tracking-tight">{payeeName}</span>
                   </span>
                 </div>
                 <p className="text-[10px] text-slate-400 mt-1.5 font-mono">{upiId}</p>
