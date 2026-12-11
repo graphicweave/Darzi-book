@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
 import { useAuth } from './auth/context';
 import { setSubscriptionExpiredHandler } from './api/client';
 import { useSubscriptionStatus } from './hooks/useSubscription';
@@ -66,6 +67,32 @@ function AdminGuard() {
 function ScrollToTop() {
   const location = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [location.key]);
+  return null;
+}
+
+function BackButtonHandler() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    let listener: { remove: () => void } | null = null;
+
+    import('@capacitor/app').then(({ App }) => {
+      App.addListener('backButton', ({ canGoBack }) => {
+        const isRoot = location.pathname === '/' || location.pathname === '/auth';
+        if (canGoBack && !isRoot) {
+          navigate(-1);
+        } else {
+          App.exitApp();
+        }
+      }).then(l => { listener = l; });
+    });
+
+    return () => { listener?.remove(); };
+  }, [navigate, location.pathname]);
+
   return null;
 }
 
@@ -294,6 +321,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <BackButtonHandler />
       <AppRoutes />
     </BrowserRouter>
   );
