@@ -21,8 +21,8 @@ export default function BottomNav() {
   }
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-[env(safe-area-inset-bottom)]">
-      <div className="flex justify-around items-center max-w-lg mx-auto bg-white rounded-2xl shadow-lg shadow-slate-200/60 border border-slate-100">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-[max(8px,env(safe-area-inset-bottom))]">
+      <div className="flex justify-around items-center max-w-lg mx-auto bg-white rounded-full shadow-lg shadow-slate-200/60 border border-slate-100 px-2">
         {tabs.map(tab => {
           const active = isActive(tab.path);
           return (
