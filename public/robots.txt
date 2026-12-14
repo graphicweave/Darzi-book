@@ -1,9 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /dashboard
-Disallow: /orders
-Disallow: /customers
-Disallow: /settings
-Disallow: /admin
 
 Sitemap: https://darzibook.in/sitemap.xml
