@@ -1,4 +1,4 @@
-import { Home, Users, ClipboardList, Settings } from 'lucide-react';
+import { Home, Users, ClipboardList, Scissors, Settings } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useI18n } from '../i18n/context';
 
@@ -11,6 +11,7 @@ export default function BottomNav() {
     { path: '/', icon: Home, label: t.nav.home },
     { path: '/customers', icon: Users, label: t.nav.customers },
     { path: '/orders', icon: ClipboardList, label: t.nav.orders },
+    { path: '/services', icon: Scissors, label: t.nav.services },
     { path: '/settings', icon: Settings, label: t.nav.settings },
   ];
 
@@ -20,20 +21,20 @@ export default function BottomNav() {
   }
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-50 pb-[env(safe-area-inset-bottom)]">
-      <div className="flex justify-around items-center max-w-lg mx-auto">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-[env(safe-area-inset-bottom)]">
+      <div className="flex justify-around items-center max-w-lg mx-auto bg-white rounded-2xl shadow-lg shadow-slate-200/60 border border-slate-100">
         {tabs.map(tab => {
           const active = isActive(tab.path);
           return (
             <button
               key={tab.path}
               onClick={() => navigate(tab.path)}
-              className={`flex flex-col items-center py-2 px-4 min-w-[64px] transition-colors ${
+              className={`flex flex-col items-center py-2.5 px-3 min-w-[56px] transition-colors ${
                 active ? 'text-primary-600' : 'text-slate-400'
               }`}
             >
-              <tab.icon size={24} strokeWidth={active ? 2.5 : 1.5} />
-              <span className={`text-xs mt-0.5 ${active ? 'font-semibold' : 'font-medium'}`}>
+              <tab.icon size={22} strokeWidth={active ? 2.5 : 1.5} />
+              <span className={`text-[10px] mt-0.5 ${active ? 'font-semibold' : 'font-medium'}`}>
                 {tab.label}
               </span>
             </button>

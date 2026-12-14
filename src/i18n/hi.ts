@@ -3,7 +3,18 @@ import type { Translations } from './en';
 const hi: Translations = {
   app: { name: 'DarziBook', tagline: 'आपका सिलाई रजिस्टर' },
 
-  nav: { home: 'होम', customers: 'ग्राहक', orders: 'ऑर्डर', services: 'सेवाएं', settings: 'सेटिंग्स' },
+  nav: { home: 'होम', customers: 'ग्राहक', orders: 'ऑर्डर', services: 'सेवाएं', settings: 'सेटिंग्स', notifications: 'सूचनाएं' },
+
+  notifications: {
+    title: 'सूचनाएं',
+    overdueOrders: 'देर से ऑर्डर',
+    dueTodayOrders: 'आज देय',
+    noNotifications: 'सब ठीक है!',
+    noNotificationsDesc: 'अभी कोई बकाया ऑर्डर नहीं।',
+    daysOverdue: '{n} दिन की देरी',
+    dayOverdue: '1 दिन की देरी',
+    balance: 'बकाया',
+  },
 
   common: {
     save: 'सेव करें', cancel: 'रद्द करें', delete: 'हटाएं', add: 'जोड़ें', edit: 'बदलें',
@@ -76,7 +87,7 @@ const hi: Translations = {
 
   family: {
     title: 'परिवार', noMembers: 'कोई परिवार का सदस्य नहीं जोड़ा',
-    addMember: 'जोड़ें', memberName: 'नाम', memberNamePlaceholder: 'परिवार के सदस्य का नाम',
+    addMember: 'परिवार जोड़ें', memberName: 'नाम', memberNamePlaceholder: 'परिवार के सदस्य का नाम',
     relation: 'रिश्ता', phone: 'फ़ोन', phonePlaceholder: 'फ़ोन (वैकल्पिक)',
     nameRequired: 'नाम ज़रूरी है।',
     whoIsThisFor: 'यह किसके लिए है?',
@@ -91,7 +102,7 @@ const hi: Translations = {
   },
 
   measurement: {
-    title: 'नाप', newMeasurement: 'नई नाप', editMeasurement: 'नाप बदलें',
+    title: 'नाप', addMeasurement: 'नाप जोड़ें', newMeasurement: 'नई नाप', editMeasurement: 'नाप बदलें',
     selectGarment: 'कपड़े का प्रकार चुनें', inInches: '(इंच में)', inches: 'इंच',
     noMeasurements: 'कोई नाप सेव नहीं',
     notesPlaceholder: 'इस नाप के बारे में नोट्स...',

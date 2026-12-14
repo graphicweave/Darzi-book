@@ -3,7 +3,18 @@ import type { Translations } from './en';
 const ur: Translations = {
   app: { name: 'DarziBook', tagline: 'آپ کا سلائی رجسٹر' },
 
-  nav: { home: 'ہوم', customers: 'گاہک', orders: 'آرڈرز', services: 'خدمات', settings: 'سیٹنگز' },
+  nav: { home: 'ہوم', customers: 'گاہک', orders: 'آرڈرز', services: 'خدمات', settings: 'سیٹنگز', notifications: 'اطلاعات' },
+
+  notifications: {
+    title: 'اطلاعات',
+    overdueOrders: 'وقت گزرے آرڈرز',
+    dueTodayOrders: 'آج واجب الادا',
+    noNotifications: 'سب ٹھیک ہے!',
+    noNotificationsDesc: 'اس وقت کوئی واجب الادا آرڈر نہیں۔',
+    daysOverdue: '{n} دن تاخیر',
+    dayOverdue: '1 دن تاخیر',
+    balance: 'بقایا',
+  },
 
   common: {
     save: 'محفوظ', cancel: 'منسوخ', delete: 'حذف', add: 'شامل', edit: 'ترمیم',
@@ -76,7 +87,7 @@ const ur: Translations = {
 
   family: {
     title: 'خاندان', noMembers: 'کوئی خاندان کا فرد شامل نہیں',
-    addMember: 'شامل', memberName: 'نام', memberNamePlaceholder: 'خاندان کے فرد کا نام',
+    addMember: 'خاندان شامل', memberName: 'نام', memberNamePlaceholder: 'خاندان کے فرد کا نام',
     relation: 'رشتہ', phone: 'فون', phonePlaceholder: 'فون (اختیاری)',
     nameRequired: 'نام ضروری ہے۔',
     whoIsThisFor: 'یہ کس کے لیے ہے؟',
@@ -91,7 +102,7 @@ const ur: Translations = {
   },
 
   measurement: {
-    title: 'پیمائش', newMeasurement: 'نئی پیمائش', editMeasurement: 'پیمائش میں ترمیم',
+    title: 'پیمائش', addMeasurement: 'پیمائش شامل', newMeasurement: 'نئی پیمائش', editMeasurement: 'پیمائش میں ترمیم',
     selectGarment: 'لباس کی قسم منتخب کریں', inInches: '(انچ میں)', inches: 'انچ',
     noMeasurements: 'کوئی پیمائش محفوظ نہیں',
     notesPlaceholder: 'اس پیمائش کے بارے میں نوٹس...',

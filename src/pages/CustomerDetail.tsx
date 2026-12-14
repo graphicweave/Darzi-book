@@ -246,8 +246,8 @@ export default function CustomerDetail() {
           </div>
         </div>
 
-        {/* Tabs — underline style with icons */}
-        <div className="flex border-b border-slate-200">
+        {/* Tabs — segmented pill style with icons */}
+        <div className="flex bg-slate-100 rounded-xl p-1">
           {(['orders', 'family', 'measurements'] as const).map(tab => {
             const icon = tab === 'orders'
               ? <ClipboardList size={14} />
@@ -259,15 +259,12 @@ export default function CustomerDetail() {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-semibold transition-colors relative ${
-                  activeTab === tab ? 'text-slate-900' : 'text-slate-400'
+                className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-sm font-semibold rounded-lg transition-all ${
+                  activeTab === tab ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400'
                 }`}
               >
                 {icon}
                 {label}
-                {activeTab === tab && (
-                  <span className="absolute bottom-0 left-4 right-4 h-0.5 bg-slate-900 rounded-full" />
-                )}
               </button>
             );
           })}
@@ -372,7 +369,7 @@ export default function CustomerDetail() {
                   className="flex items-center gap-1 px-3 py-1.5 bg-primary-50 text-primary-700 rounded-lg text-xs font-semibold active:bg-primary-100 transition-colors shrink-0"
                 >
                   <Plus size={14} />
-                  {t.common.add}
+                  {t.measurement.addMeasurement}
                 </button>
               </div>
 
@@ -452,14 +449,7 @@ export default function CustomerDetail() {
 
               {visible.length === 0 ? (
                 <div className="text-center py-8">
-                  <p className="text-sm text-slate-400 mb-3">{t.order.noOrders}</p>
-                  <button
-                    onClick={() => navigate(`/orders/new?customer=${customerId}`)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary-600 text-white text-sm font-semibold rounded-xl active:bg-primary-700 transition-colors"
-                  >
-                    <Plus size={16} />
-                    {t.order.newOrder}
-                  </button>
+                  <p className="text-sm text-slate-400">{t.order.noOrders}</p>
                 </div>
               ) : (
                 <div className="divide-y divide-slate-100">

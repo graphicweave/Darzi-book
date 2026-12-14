@@ -276,6 +276,26 @@ export function useStatsLoading(period: StatsPeriod = 'all') {
   return useApiLoading<Stats>(path, [period]);
 }
 
+type NotificationOrder = {
+  id: number;
+  orderNumber: string | null;
+  garmentType: string;
+  dueDate: string;
+  status: string;
+  totalAmount: number;
+  paidAmount: number;
+  customer: { id: number; name: string; phone: string };
+};
+
+type NotificationsData = {
+  overdue: NotificationOrder[];
+  dueToday: NotificationOrder[];
+};
+
+export function useNotifications() {
+  return useApiLoading<NotificationsData>('/notifications');
+}
+
 export type MonthlyBucket = {
   key: string;
   label: string;

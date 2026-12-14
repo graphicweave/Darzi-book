@@ -663,6 +663,7 @@ export default function OrderDetail() {
             status: order.status,
           }}
           customer={customer}
+          tailor={(customer as any).tailor ?? null}
           familyMember={familyMember}
           upiId={upiData?.upiId}
           onClose={() => setShowReceipt(false)}

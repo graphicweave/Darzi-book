@@ -26,7 +26,7 @@ type CustomerFilter = 'all' | 'dues' | 'new';
 export default function Customers() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<CustomerFilter>('all');
-  const [showFilters, setShowFilters] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
   const debouncedSearch = useDebouncedValue(search);
   const { data: customers, loading, loadingMore, hasMore, loadMore } = useCustomersPaginated(debouncedSearch);
   const navigate = useNavigate();
@@ -225,7 +225,9 @@ export default function Customers() {
                         </div>
                         <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>
                       </div>
-                      <ArrowRight size={18} className="text-primary-600 shrink-0" />
+                      <div className="w-9 h-9 rounded-full bg-primary-600 flex items-center justify-center shrink-0">
+                        <ArrowRight size={16} className="text-white" />
+                      </div>
                     </button>
 
                     {/* Bottom row: badge + add order */}
@@ -237,11 +239,9 @@ export default function Customers() {
                       </div>
                       <button
                         onClick={() => navigate(`/orders/new?customer=${customer.id}`)}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 rounded-full text-xs font-semibold text-slate-600"
                       >
-                        <span className="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center">
-                          <Plus size={12} className="text-slate-400" />
-                        </span>
+                        <Plus size={12} className="text-slate-500" />
                         {t.order.addOrder}
                       </button>
                     </div>

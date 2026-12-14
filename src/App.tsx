@@ -51,6 +51,7 @@ import AdminResetPassword from './pages/admin/AdminResetPassword';
 import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
 import Refund from './pages/Refund';
+import Notifications from './pages/Notifications';
 import NotFound from './pages/NotFound';
 import AnnouncementBanner from './components/AnnouncementBanner';
 import OfferModal from './components/OfferModal';
@@ -249,6 +250,7 @@ function AppRoutes() {
           <Route path="/services/:id/edit" element={<ServiceForm />} />
           <Route path="/team" element={<MyTeam />} />
           <Route path="/team/:userId" element={<KarigarDetailOwner />} />
+          <Route path="/notifications" element={<Notifications />} />
           <Route path="/settings" element={<Settings />} />
         </Route>
       </Route>

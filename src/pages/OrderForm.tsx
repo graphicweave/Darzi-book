@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, Ruler, Plus, Camera, X, UsersRound, Search, SlidersHorizontal, Check, AlertCircle } from 'lucide-react';
+import { ChevronLeft, Ruler, Plus, Camera, X, UsersRound, Search, Check, AlertCircle } from 'lucide-react';
 import { addOrder, addMeasurement, addVoiceNote, uploadFabricPhoto, useCustomersLoading, useCustomerLoading, useMeasurements, useGarmentsLoading, useDebouncedValue, useStudioMembers } from '../hooks/useDB';
 import PersonPicker from '../components/PersonPicker';
 import VoiceRecorder from '../components/VoiceRecorder';
@@ -201,20 +201,15 @@ export default function OrderForm() {
                 </button>
               </div>
 
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="text"
-                    placeholder={t.order.searchPlaceholder}
-                    value={customerSearch}
-                    onChange={e => setCustomerSearch(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
-                  />
-                </div>
-                <button className="flex items-center justify-center shrink-0 w-10 h-10 rounded-xl border border-slate-200">
-                  <SlidersHorizontal size={16} className="text-slate-400" />
-                </button>
+              <div className="relative">
+                <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder={t.order.searchPlaceholder}
+                  value={customerSearch}
+                  onChange={e => setCustomerSearch(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder:text-slate-400"
+                />
               </div>
 
               {/* Add new customer link */}

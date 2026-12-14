@@ -1,7 +1,18 @@
 const en = {
   app: { name: 'DarziBook', tagline: 'Your tailoring register' },
 
-  nav: { home: 'Home', customers: 'Customers', orders: 'Orders', services: 'Services', settings: 'Settings' },
+  nav: { home: 'Home', customers: 'Customers', orders: 'Orders', services: 'Services', settings: 'Settings', notifications: 'Notifications' },
+
+  notifications: {
+    title: 'Notifications',
+    overdueOrders: 'Overdue Orders',
+    dueTodayOrders: 'Due Today',
+    noNotifications: 'All caught up!',
+    noNotificationsDesc: 'No overdue or due-today orders right now.',
+    daysOverdue: '{n} days overdue',
+    dayOverdue: '1 day overdue',
+    balance: 'Balance',
+  },
 
   common: {
     save: 'Save', cancel: 'Cancel', delete: 'Delete', add: 'Add', edit: 'Edit',
@@ -75,7 +86,7 @@ const en = {
 
   family: {
     title: 'Family', noMembers: 'No family members added',
-    addMember: 'Add', memberName: 'Name', memberNamePlaceholder: 'Family member name',
+    addMember: 'Add Family', memberName: 'Name', memberNamePlaceholder: 'Family member name',
     relation: 'Relation', phone: 'Phone', phonePlaceholder: 'Phone (optional)',
     nameRequired: 'Name is required.',
     whoIsThisFor: 'Who is this for?',
@@ -90,7 +101,7 @@ const en = {
   },
 
   measurement: {
-    title: 'Measurements', newMeasurement: 'New Measurement', editMeasurement: 'Edit Measurement',
+    title: 'Measurements', addMeasurement: 'Add Measurement', newMeasurement: 'New Measurement', editMeasurement: 'Edit Measurement',
     selectGarment: 'Select Garment Type', inInches: '(in inches)', inches: 'in',
     noMeasurements: 'No measurements saved',
     notesPlaceholder: 'Any notes about this measurement...',

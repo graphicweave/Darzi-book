@@ -59,7 +59,7 @@ export default function Orders() {
   const [searchParams] = useSearchParams();
   const initialStatus = searchParams.get('status') as OrderStatus | null;
   const [filter, setFilter] = useState<OrderStatus | undefined>(initialStatus && ORDER_STATUS_KEYS.includes(initialStatus) ? initialStatus : undefined);
-  const [showFilters, setShowFilters] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
   const [search, setSearch] = useState('');
   const [dateRange, setDateRange] = useState<DateRange>('all');
   const debouncedSearch = useDebouncedValue(search);
