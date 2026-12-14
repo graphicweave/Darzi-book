@@ -356,17 +356,19 @@ export default function CustomerDetail() {
           return (
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
-                <ScrollPills
-                  options={[
-                    { key: 'all' as const, label: t.measurement.all },
-                    ...(familyMembers?.map(fm => ({ key: fm.id as number, label: fm.name })) ?? []),
-                  ]}
-                  value={measureFilter}
-                  onChange={k => { setMeasureFilter(k); setMeasureLimit(10); }}
-                />
+                {(measurements?.length ?? 0) > 0 && (familyMembers?.length ?? 0) > 0 && (
+                  <ScrollPills
+                    options={[
+                      { key: 'all' as const, label: t.measurement.all },
+                      ...(familyMembers?.map(fm => ({ key: fm.id as number, label: fm.name })) ?? []),
+                    ]}
+                    value={measureFilter}
+                    onChange={k => { setMeasureFilter(k); setMeasureLimit(10); }}
+                  />
+                )}
                 <button
                   onClick={() => navigate(`/customers/${id}/measurements/new`)}
-                  className="flex items-center gap-1 px-3 py-1.5 bg-primary-50 text-primary-700 rounded-lg text-xs font-semibold active:bg-primary-100 transition-colors shrink-0"
+                  className="flex items-center gap-1 px-3 py-1.5 bg-primary-50 text-primary-700 rounded-lg text-xs font-semibold active:bg-primary-100 transition-colors shrink-0 ml-auto"
                 >
                   <Plus size={14} />
                   {t.measurement.addMeasurement}
