@@ -54,22 +54,20 @@ function MobileBottomNav() {
   const tabs = useTabs();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 z-50 pb-[env(safe-area-inset-bottom)]">
-      <div className="flex items-center overflow-x-auto no-scrollbar">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 px-5 pb-[max(12px,env(safe-area-inset-bottom))]">
+      <div className="flex items-center justify-around max-w-md mx-auto bg-white rounded-full shadow-[0_2px_20px_rgba(0,0,0,0.1)] border border-slate-100/80 px-3 py-1">
         {tabs.map(tab => {
           const active = isActive(tab.path, location.pathname);
           return (
             <button
               key={tab.path}
               onClick={() => navigate(tab.path)}
-              className="flex flex-col items-center py-2 px-1.5 min-w-[64px] flex-1 transition-colors shrink-0"
+              className={`flex flex-col items-center py-2 px-3 min-w-[48px] transition-colors ${
+                active ? 'text-primary-600' : 'text-slate-400'
+              }`}
             >
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
-                active ? 'bg-primary-50' : ''
-              }`}>
-                <tab.icon size={20} strokeWidth={active ? 2.5 : 1.5} className={active ? 'text-primary-600' : 'text-slate-400'} />
-              </div>
-              <span className={`text-[11px] ${active ? 'font-bold text-slate-900' : 'font-medium text-slate-400'}`}>
+              <tab.icon size={22} strokeWidth={active ? 2.5 : 1.5} />
+              <span className={`text-[10px] mt-0.5 ${active ? 'font-semibold' : 'font-medium'}`}>
                 {tab.label}
               </span>
             </button>
