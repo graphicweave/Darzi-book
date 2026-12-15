@@ -8,6 +8,7 @@ import { useI18n } from '../i18n/context';
 import { StatsLoader, CardLoader } from '../components/PageLoader';
 import AppTour, { useShouldShowTour, markTourDone } from '../components/AppTour';
 import TrialBanner from '../components/TrialBanner';
+import MeasuringTape from '../components/MeasuringTape';
 
 function formatAmount(amount: number) {
   if (amount >= 10_00_000) return `${(amount / 10_00_000).toFixed(1).replace(/\.0$/, '')}M`;
@@ -73,6 +74,10 @@ export default function Dashboard() {
     <div className="relative">
       {/* Mobile view */}
       <div className="md:hidden pb-4">
+        <div className="relative">
+          <div className="absolute inset-0 bg-gradient-to-b from-primary-50 via-primary-50/60 to-white pointer-events-none" />
+          <MeasuringTape />
+        </div>
         {/* Header */}
         <div className="px-5 pt-6 pb-4">
           <div className="flex items-start justify-between">

@@ -15,6 +15,7 @@ import { HAS_SPEECH, startSpeech } from '../hooks/useSpeech';
 import { wordToNumber } from '../utils/numberWords';
 import type { SpeechSession } from '../hooks/useSpeech';
 import { Trash2, Plus, X, Mic, MicOff } from 'lucide-react';
+import MeasuringTape from '../components/MeasuringTape';
 
 export default function MeasurementForm() {
   const { t } = useI18n();
@@ -131,6 +132,10 @@ export default function MeasurementForm() {
 
   return (
     <div>
+      <div className="relative md:hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-primary-50 via-primary-50/60 to-white pointer-events-none" />
+        <MeasuringTape />
+      </div>
       <PageHeader
         title={isEdit ? t.measurement.editMeasurement : t.measurement.newMeasurement}
         back

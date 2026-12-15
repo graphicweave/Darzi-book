@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { UserPlus, Phone, Trash2, ClipboardList, Loader2, Users, X, Eye, EyeOff, Lock, ChevronRight } from 'lucide-react';
 import { useStudioMembers, addKarigar, removeKarigar, type StudioMember } from '../hooks/useDB';
 import { useI18n } from '../i18n/context';
+import MeasuringTape from '../components/MeasuringTape';
 
 export default function MyTeam() {
   const navigate = useNavigate();
@@ -23,6 +24,10 @@ export default function MyTeam() {
 
   return (
     <div className="px-4 pt-6 pb-4 md:px-0 md:pt-8">
+      <div className="relative md:hidden -mx-4 -mt-6 mb-0">
+        <div className="absolute inset-0 bg-gradient-to-b from-primary-50 via-primary-50/60 to-white pointer-events-none" />
+        <MeasuringTape />
+      </div>
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
