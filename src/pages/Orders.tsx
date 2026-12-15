@@ -247,7 +247,7 @@ export default function Orders() {
                         <p className="text-xs text-slate-500 mt-0.5">{garmentLine}</p>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 ml-14">
+                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
                       <div className="flex items-center gap-1 text-xs">
                         <Calendar size={12} className={dueInfo.urgent ? 'text-rose-500' : 'text-slate-400'} />
                         <span className={dueInfo.urgent ? 'text-rose-500 font-semibold' : 'text-slate-400'}>{dueInfo.text}</span>
