@@ -12,7 +12,7 @@ const navItems = [
   { to: '/admin/announcements', icon: Megaphone, label: 'Announce', end: false },
   { to: '/admin/plans', icon: IndianRupee, label: 'Plans', end: false },
   { to: '/admin/offers', icon: Tag, label: 'Offers', end: false },
-  { to: '/admin/messages', icon: MessageCircle, label: 'Messages', end: false },
+  { to: '/admin/messages', icon: MessageCircle, label: 'Queries', end: false },
   { to: '/admin/analytics', icon: Activity, label: 'Analytics', end: false },
   { to: '/admin/settings', icon: Settings, label: 'Settings', end: false },
 ];

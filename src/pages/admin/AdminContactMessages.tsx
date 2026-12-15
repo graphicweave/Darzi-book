@@ -94,7 +94,7 @@ export default function AdminContactMessages() {
         <div className="flex items-center gap-3">
           <MessageCircle size={22} className="text-primary-600" />
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Contact Messages</h1>
+            <h1 className="text-xl font-bold text-slate-900">Customer Queries</h1>
             <p className="text-xs text-slate-400 mt-0.5">{total} message{total !== 1 ? 's' : ''}</p>
           </div>
         </div>
@@ -107,7 +107,7 @@ export default function AdminContactMessages() {
       ) : messages.length === 0 ? (
         <div className="text-center py-20">
           <MessageCircle size={40} className="text-slate-200 mx-auto mb-3" />
-          <p className="text-sm text-slate-400">No contact messages yet</p>
+          <p className="text-sm text-slate-400">No customer queries yet</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
