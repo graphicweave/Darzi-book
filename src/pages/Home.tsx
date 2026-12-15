@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { useCountUp } from 'react-countup';
 import { useInView } from 'react-intersection-observer';
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState, type FormEvent } from 'react';
 import { useI18n } from '../i18n/context';
 import { formatNumber } from '../utils/formatNumber';
 import LangDropdown from '../components/LangDropdown';
@@ -200,28 +200,7 @@ export default function Home() {
       <FaqSection />
 
       {/* ── Contact ── */}
-      <section id="contact" className="py-14 md:py-20">
-        <div className="max-w-3xl mx-auto px-5 text-center">
-          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 mb-3">{t.settings.contactUs}</h2>
-          <p className="text-sm md:text-base text-slate-400 mb-8">{t.home.contactDesc}</p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <a
-              href="mailto:support@darzibook.in"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors"
-            >
-              ✉️ support@darzibook.in
-            </a>
-            <a
-              href="https://wa.me/917006123498"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-xl font-semibold text-sm hover:bg-green-700 transition-colors"
-            >
-              💬 WhatsApp
-            </a>
-          </div>
-        </div>
-      </section>
+      <ContactSection />
 
       {/* ── Footer ── */}
       <footer className="py-8 bg-slate-50 border border-slate-100">
@@ -566,5 +545,153 @@ function FaqItem({ q, a }: { q: string; a: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3050';
+
+function ContactSection() {
+  const { t } = useI18n();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [hp, setHp] = useState('');
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [errorMsg, setErrorMsg] = useState('');
+  const loadedAt = useRef(Date.now());
+
+  const nameErr = name.trim().length > 0 && name.trim().length < 2;
+  const emailErr = email.trim().length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const msgErr = message.trim().length > 0 && message.trim().length < 10;
+  const canSubmit = name.trim().length >= 2 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && message.trim().length >= 10;
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!canSubmit || status === 'sending') return;
+
+    setStatus('sending');
+    setErrorMsg('');
+    try {
+      const res = await fetch(`${API_URL}/api/public/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          message: message.trim(),
+          _hp: hp,
+          _t: loadedAt.current,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error || 'Failed to send');
+      }
+      setStatus('sent');
+      setName('');
+      setEmail('');
+      setMessage('');
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Something went wrong. Please try again.');
+      setStatus('error');
+    }
+  }
+
+  if (status === 'sent') {
+    return (
+      <section id="contact" className="py-14 md:py-20">
+        <div className="max-w-xl mx-auto px-5 text-center">
+          <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+            <Check size={28} className="text-green-600" />
+          </div>
+          <h2 className="text-2xl font-extrabold text-slate-900 mb-2">{t.home.contactSent}</h2>
+          <p className="text-sm text-slate-500">{t.home.contactSentDesc}</p>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section id="contact" className="py-14 md:py-20 bg-slate-50">
+      <div className="max-w-xl mx-auto px-5">
+        <div className="text-center mb-8">
+          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 mb-3">{t.settings.contactUs}</h2>
+          <p className="text-sm md:text-base text-slate-400">{t.home.contactDesc}</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200 p-5 md:p-8 space-y-5">
+          {/* Honeypot — hidden from real users */}
+          <input
+            type="text"
+            name="website"
+            value={hp}
+            onChange={e => setHp(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: 'absolute', left: '-9999px', opacity: 0, height: 0 }}
+          />
+
+          <div>
+            <label htmlFor="contact-name" className="block text-sm font-medium text-slate-700 mb-1.5">{t.home.contactName}</label>
+            <input
+              id="contact-name"
+              type="text"
+              maxLength={100}
+              value={name}
+              onChange={e => setName(e.target.value)}
+              placeholder={t.home.contactNamePh}
+              className={`w-full px-4 py-3 rounded-xl border ${nameErr ? 'border-rose-300 bg-rose-50' : 'border-slate-200'} text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-colors`}
+            />
+            {nameErr && <p className="text-xs text-rose-500 mt-1">{t.home.contactNameErr}</p>}
+          </div>
+
+          <div>
+            <label htmlFor="contact-email" className="block text-sm font-medium text-slate-700 mb-1.5">{t.home.contactEmail}</label>
+            <input
+              id="contact-email"
+              type="email"
+              maxLength={200}
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              placeholder={t.home.contactEmailPh}
+              className={`w-full px-4 py-3 rounded-xl border ${emailErr ? 'border-rose-300 bg-rose-50' : 'border-slate-200'} text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-colors`}
+            />
+            {emailErr && <p className="text-xs text-rose-500 mt-1">{t.home.contactEmailErr}</p>}
+          </div>
+
+          <div>
+            <label htmlFor="contact-message" className="block text-sm font-medium text-slate-700 mb-1.5">{t.home.contactMessage}</label>
+            <textarea
+              id="contact-message"
+              maxLength={2000}
+              rows={4}
+              value={message}
+              onChange={e => setMessage(e.target.value)}
+              placeholder={t.home.contactMessagePh}
+              className={`w-full px-4 py-3 rounded-xl border ${msgErr ? 'border-rose-300 bg-rose-50' : 'border-slate-200'} text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-colors resize-none`}
+            />
+            <div className="flex items-center justify-between mt-1">
+              {msgErr ? <p className="text-xs text-rose-500">{t.home.contactMessageErr}</p> : <span />}
+              <span className="text-xs text-slate-300">{message.length}/2000</span>
+            </div>
+          </div>
+
+          {status === 'error' && (
+            <div className="bg-rose-50 border border-rose-200 rounded-xl px-4 py-3">
+              <p className="text-sm text-rose-600">{errorMsg}</p>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={!canSubmit || status === 'sending'}
+            className="w-full py-3 bg-primary-600 text-white font-semibold text-sm rounded-xl hover:bg-primary-700 active:bg-primary-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            {status === 'sending' ? t.home.contactSending : t.home.contactSubmit}
+          </button>
+        </form>
+      </div>
+    </section>
   );
 }
