@@ -108,10 +108,8 @@ function hasLangChosen() {
   } catch { return false; }
 }
 
-function isMobileDevice() {
-  if (typeof window === 'undefined') return false;
-  if (navigator.userAgent.includes('DarziBook')) return true;
-  return window.innerWidth < 768;
+function isNativeApp() {
+  return Capacitor.isNativePlatform();
 }
 
 function AppRoutes() {
@@ -162,13 +160,13 @@ function AppRoutes() {
   }
 
   if (!user) {
-    const mobile = isMobileDevice();
+    const native = isNativeApp();
     return (
       <>
         <AnnouncementBanner />
         <OfferModal />
         <Routes>
-          <Route path="/" element={mobile ? <Auth /> : <Home />} />
+          <Route path="/" element={native ? <Auth /> : <Home />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
