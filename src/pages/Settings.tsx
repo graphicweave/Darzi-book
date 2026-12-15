@@ -16,7 +16,7 @@ const LANGUAGES: { value: Lang; native: string }[] = [
   { value: 'ur', native: 'اردو' },
 ];
 
-const SITE_URL = 'https://mydarzibook.vercel.app';
+const BASE_URL = 'https://mydarzibook.vercel.app';
 
 function openExternal(url: string) {
   if (Capacitor.isNativePlatform()) {
@@ -146,7 +146,7 @@ export default function Settings() {
 
             {/* About Darzi */}
             <button
-              onClick={() => openExternal(`${SITE_URL}/#about`)}
+              onClick={() => openExternal(`${BASE_URL}/home#about`)}
               className="w-full flex items-center gap-3 px-4 py-3.5 active:bg-slate-50 transition-colors text-left"
             >
               <Scissors size={18} className="text-slate-500" />
@@ -156,7 +156,7 @@ export default function Settings() {
 
             {/* Contact Us */}
             <button
-              onClick={() => openExternal(`${SITE_URL}/#contact`)}
+              onClick={() => openExternal(`${BASE_URL}/home#contact`)}
               className="w-full flex items-center gap-3 px-4 py-3.5 active:bg-slate-50 transition-colors text-left"
             >
               <MessageCircle size={18} className="text-slate-500" />
@@ -166,7 +166,7 @@ export default function Settings() {
 
             {/* FAQ */}
             <button
-              onClick={() => openExternal(`${SITE_URL}/#faq`)}
+              onClick={() => openExternal(`${BASE_URL}/home#faq`)}
               className="w-full flex items-center gap-3 px-4 py-3.5 active:bg-slate-50 transition-colors text-left"
             >
               <HelpCircle size={18} className="text-slate-500" />
@@ -176,7 +176,7 @@ export default function Settings() {
 
             {/* Legal & Policies */}
             <button
-              onClick={() => openExternal(`${SITE_URL}/terms`)}
+              onClick={() => openExternal(`${BASE_URL}/terms`)}
               className="w-full flex items-center gap-3 px-4 py-3.5 active:bg-slate-50 transition-colors text-left rounded-b-2xl"
             >
               <FileText size={18} className="text-slate-500" />

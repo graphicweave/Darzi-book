@@ -191,6 +191,7 @@ function AppRoutes() {
           <Route path="/tailor/:tailorId" element={<CustomerTailorDetail />} />
           <Route path="/settings" element={<CustomerSettings />} />
         </Route>
+        <Route path="/home" element={<Home />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/refund" element={<Refund />} />
@@ -207,6 +208,7 @@ function AppRoutes() {
       <AnnouncementBanner />
       <OfferModal />
       <Routes>
+        <Route path="/home" element={<Home />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/refund" element={<Refund />} />
@@ -229,6 +231,7 @@ function AppRoutes() {
     <AnnouncementBanner />
     <OfferModal />
     <Routes>
+      <Route path="/home" element={<Home />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/refund" element={<Refund />} />
