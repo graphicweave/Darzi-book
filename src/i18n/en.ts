@@ -572,6 +572,11 @@ const en = {
     addMeasurementFieldBtn: 'Add measurement field',
     inchesUnit: 'inches',
     measurementFieldCount: '{count} measurement fields',
+    profile: 'Profile',
+    aboutDarzi: 'About Darzi',
+    contactUs: 'Contact Us',
+    faq: 'FAQ',
+    legalPolicies: 'Legal & Policies',
   },
 
   upi: {

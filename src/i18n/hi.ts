@@ -573,6 +573,11 @@ const hi: Translations = {
     addMeasurementFieldBtn: 'नाप फ़ील्ड जोड़ें',
     inchesUnit: 'इंच',
     measurementFieldCount: '{count} नाप फ़ील्ड',
+    profile: 'प्रोफ़ाइल',
+    aboutDarzi: 'दर्ज़ी के बारे में',
+    contactUs: 'हमसे संपर्क करें',
+    faq: 'अक्सर पूछे जाने वाले प्रश्न',
+    legalPolicies: 'कानूनी और नीतियाँ',
   },
 
   upi: {

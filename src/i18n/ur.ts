@@ -573,6 +573,11 @@ const ur: Translations = {
     addMeasurementFieldBtn: 'پیمائش کا خانہ شامل کریں',
     inchesUnit: 'انچ',
     measurementFieldCount: '{count} پیمائش فیلڈز',
+    profile: 'پروفائل',
+    aboutDarzi: 'درزی کے بارے میں',
+    contactUs: 'ہم سے رابطہ کریں',
+    faq: 'عمومی سوالات',
+    legalPolicies: 'قانونی اور پالیسیاں',
   },
 
   upi: {
