@@ -284,6 +284,7 @@ const en = {
     feat11Desc: 'Speak the sizes — no typing needed while measuring',
     feat12: 'Studio & Team',
     feat12Desc: 'Add karigars, assign orders, and track everyone\'s work',
+    contactDesc: 'Have questions or need help? Reach out to us anytime.',
     faqTitle: 'Frequently Asked Questions',
     faqShowMore: 'Show More Questions',
     faqShowLess: 'Show Less',

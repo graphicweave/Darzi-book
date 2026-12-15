@@ -16,6 +16,8 @@ const LANGUAGES: { value: Lang; native: string }[] = [
   { value: 'ur', native: 'اردو' },
 ];
 
+const SITE_URL = 'https://mydarzibook.vercel.app';
+
 function openExternal(url: string) {
   if (Capacitor.isNativePlatform()) {
     import('@capacitor/browser').then(({ Browser }) => Browser.open({ url }));
@@ -144,7 +146,7 @@ export default function Settings() {
 
             {/* About Darzi */}
             <button
-              onClick={() => openExternal('https://mydarzibook.vercel.app')}
+              onClick={() => openExternal(`${SITE_URL}/#about`)}
               className="w-full flex items-center gap-3 px-4 py-3.5 active:bg-slate-50 transition-colors text-left"
             >
               <Scissors size={18} className="text-slate-500" />
@@ -154,7 +156,7 @@ export default function Settings() {
 
             {/* Contact Us */}
             <button
-              onClick={() => openExternal('mailto:support@darzibook.in')}
+              onClick={() => openExternal(`${SITE_URL}/#contact`)}
               className="w-full flex items-center gap-3 px-4 py-3.5 active:bg-slate-50 transition-colors text-left"
             >
               <MessageCircle size={18} className="text-slate-500" />
@@ -164,7 +166,7 @@ export default function Settings() {
 
             {/* FAQ */}
             <button
-              onClick={() => openExternal('https://mydarzibook.vercel.app/faq')}
+              onClick={() => openExternal(`${SITE_URL}/#faq`)}
               className="w-full flex items-center gap-3 px-4 py-3.5 active:bg-slate-50 transition-colors text-left"
             >
               <HelpCircle size={18} className="text-slate-500" />
@@ -174,7 +176,7 @@ export default function Settings() {
 
             {/* Legal & Policies */}
             <button
-              onClick={() => openExternal('https://mydarzibook.vercel.app/terms')}
+              onClick={() => openExternal(`${SITE_URL}/terms`)}
               className="w-full flex items-center gap-3 px-4 py-3.5 active:bg-slate-50 transition-colors text-left rounded-b-2xl"
             >
               <FileText size={18} className="text-slate-500" />

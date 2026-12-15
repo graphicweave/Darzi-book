@@ -152,7 +152,7 @@ export default function Home() {
       </section>
 
       {/* ── Why DarziBook ── */}
-      <section className="py-14 md:py-20">
+      <section id="about" className="py-14 md:py-20">
         <div className="max-w-5xl mx-auto px-5">
           <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 text-center mb-10">{t.home.whyTitle}</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
@@ -198,6 +198,30 @@ export default function Home() {
 
       {/* ── FAQ ── */}
       <FaqSection />
+
+      {/* ── Contact ── */}
+      <section id="contact" className="py-14 md:py-20">
+        <div className="max-w-3xl mx-auto px-5 text-center">
+          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 mb-3">{t.settings.contactUs}</h2>
+          <p className="text-sm md:text-base text-slate-400 mb-8">{t.home.contactDesc}</p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <a
+              href="mailto:support@darzibook.in"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors"
+            >
+              ✉️ support@darzibook.in
+            </a>
+            <a
+              href="https://wa.me/917006123498"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-xl font-semibold text-sm hover:bg-green-700 transition-colors"
+            >
+              💬 WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
 
       {/* ── Footer ── */}
       <footer className="py-8 bg-slate-50 border border-slate-100">
@@ -503,7 +527,7 @@ function FaqSection() {
   const visible = showAll ? faqs : faqs.slice(0, 5);
 
   return (
-    <section className="py-14 md:py-20 bg-slate-50">
+    <section id="faq" className="py-14 md:py-20 bg-slate-50">
       <div className="max-w-3xl mx-auto px-5">
         <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 text-center mb-10">{t.home.faqTitle}</h2>
         <div className="space-y-3">
