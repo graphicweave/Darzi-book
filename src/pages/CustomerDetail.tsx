@@ -527,10 +527,10 @@ export default function CustomerDetail() {
       />
 
       {/* Floating bottom action — mobile */}
-      <div className="md:hidden fixed bottom-20 left-0 right-0 px-5 z-30">
+      <div className="md:hidden fixed bottom-20 right-0 flex justify-end px-5 z-30">
         <button
           onClick={() => navigate(`/orders/new?customer=${id}`)}
-          className="w-full flex items-center justify-center gap-2 py-3.5 bg-primary-600 text-white rounded-2xl active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"
+          className="flex items-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-full active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"
         >
           <Plus size={18} />
           New order for {customer.name.split(' ')[0]}

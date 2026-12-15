@@ -325,7 +325,7 @@ export default function Orders() {
       </div>
 
       {/* Floating add button — mobile only */}
-      <div className="md:hidden fixed bottom-20 left-0 right-0 flex justify-center z-30">
+      <div className="md:hidden fixed bottom-20 right-0 flex justify-end px-5 z-30">
         <button
           onClick={() => navigate('/orders/new')}
           className="flex items-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-full active:bg-primary-700 transition-colors font-semibold text-sm shadow-lg shadow-primary-600/25"

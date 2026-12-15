@@ -273,10 +273,10 @@ export default function OrderForm() {
 
             {/* Fixed continue button */}
             {selectedForContinue && (
-              <div className="fixed bottom-20 left-0 right-0 px-5 pb-4 z-30 md:static md:px-5 md:py-4">
+              <div className="fixed bottom-20 right-0 flex justify-end px-5 pb-4 z-30 md:static md:px-5 md:py-4">
                 <button
                   onClick={handleContinueWithCustomer}
-                  className="w-full py-3.5 bg-primary-600 text-white rounded-2xl font-semibold text-sm active:bg-primary-700 transition-colors shadow-lg shadow-primary-600/25"
+                  className="flex items-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-full font-semibold text-sm active:bg-primary-700 transition-colors shadow-lg shadow-primary-600/25"
                 >
                   {t.order.continueWith} {selectedCustomerName || '...'}
                 </button>
